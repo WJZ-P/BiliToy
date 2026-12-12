@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+import { emulatePointerLock } from './pointer-lock.mjs'
+
+assert(process.platform==='linux' && process.env.PHOEBE_QA_CLOUD==='1',
+  'Browser QA is cloud-only. Run on the cloud runner with PHOEBE_QA_CLOUD=1; do not run it on the player PC.')
+const software=process.env.PHOEBE_QA_SOFTWARE==='1'
+const args=software?['--enable-unsafe-swiftshader','--use-angle=swiftshader']:['--disable-software-rasterizer']
+const browser=await chromium.launch({
+  ...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),
+  headless:true,ignoreDefaultArgs:software?[]:['--enable-unsafe-swiftshader'],args,timeout:12000
+})
+const coreDeadline=setTimeout(()=>{
+  console.error('Core browser QA exceeded its 55-second budget.')
+  void browser.close().finally(()=>process.exit(1))
+  setTimeout(()=>process.exit(1),2000).unref()
+},55000)
+let prod
+try {
+  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1})
+  page.setDefaultTimeout(9000)
+  const faults=[]
+  page.on('pageerror',error=>faults.push(error.message))
+  await page.addInitScript(emulatePointerLock)
+  const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
+  const mini='#ah-map[data-mode="mini"]:not([hidden])'
+  const intro='.ah-panel[data-scene="intro"] .ah-action'
+  const pause='.ah-panel[data-scene="pause"]'
+  const enter=async url=>{
+    await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000})
+    await visible(intro)
+    await page.locator(intro).click()
+    await visible(mini)
+  }
+  prod=await preview({preview:{host:'127.0.0.1',port:0},logLevel:'error'})
+  await enter(prod.resolvedUrls.local[0])
+  const gl=await page.evaluate(()=>{
+    const c=document.querySelector('#game canvas')
+    const gl=c?.getContext('webgl2'), ext=gl?.getExtension('WEBGL_debug_renderer_info')
+    return {width:c?.width,height:c?.height,active:!!gl&&!gl.isContextLost(),path:c?.dataset.renderPath,fpsLimit:Number(c?.dataset.fpsLimit),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null}
+  })
+  assert(gl.active && gl.width>100 && gl.height>100,'Production WebGL2 did not initialize')
+  if(software&&/swiftshader/i.test(gl.renderer??'')) {
+    assert.equal(gl.path,'software')
+    assert(gl.width<=800 && gl.height<=500 && gl.fpsLimit<=24,'Software render caps not applied')
+  }
+  if(!software) assert(!/swiftshader|llvmpipe|softpipe|software/i.test(gl.renderer??''),'Unexpected software rasterizer')
+  assert.equal(await page.evaluate(()=>typeof window.__PHOEBE_TEST__),'undefined')
+  await page.keyboard.press('Tab')
+  await visible('.ah-panel[data-scene="inventory"]')
+  assert.equal(await page.locator('.ah-panel[data-scene="inventory"] .ah-grid9 [data-slot]').count(),9)
+  await page.keyboard.press('Shift+ArrowDown')
+  await visible('.ah-grid9 [data-slot="3"][data-item="light"]')
+  await page.keyboard.press('Shift+ArrowUp')
+  await visible('.ah-grid9 [data-slot="0"][data-item="light"]')
+  assert.equal(await page.evaluate(()=>!!document.pointerLockElement),false)
+  await page.keyboard.press('Tab')
+  await visible(mini)
+  await page.keyboard.press('m')
+  await visible('#ah-map[data-mode="full"]:not([hidden])')
+  await page.keyboard.press('Escape')
+  await visible(mini)
+  await page.keyboard.press('Escape')
+  await visible(pause)
+  await page.locator(pause+' [data-action="settings"]').click()
+  await visible(pause+'[data-sub="settings"] .ah-render-info')
+  console.log('PRODUCTION OK:',gl,'Tab nine-slot inventory, M map, Esc settings')
+  await page.keyboard.press('Escape')
+  await visible(pause+'[data-sub="root"]')
+  await page.locator(pause+' [data-action="resume"]').click()
+  await visible(mini)
+  await page.keyboard.press('2')
+  await page.waitForFunction(()=>document.querySelector('.ah-mag small').textContent.includes('潮音匣'))
+  const marker=await page.locator('#ah-map-player').getAttribute('transform')
+  await page.keyboard.down('w')
+  try{
+    await page.waitForFunction(before=>document.querySelector('#ah-map-player').getAttribute('transform')!==before,
+      marker,{timeout:7000})
+  }finally{await page.keyboard.up('w')}
+  await page.keyboard.press('Escape')
+  await visible(pause+'[data-sub="root"]')
+  assert.deepEqual(faults,[])
+  console.log('CORE OK: weapon switch, real WASD movement, minimap follows, pause; no uncaught page errors.')
+} finally {
+  clearTimeout(coreDeadline)
+  await browser.close()
+  await new Promise(resolve=>prod?prod.httpServer.close(resolve):resolve())
+}

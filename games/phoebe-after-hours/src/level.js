@@ -4,10 +4,12 @@ import * as T from 'three';
 export function createLevel(scene) {
   const markers = {
     spawn:[0,5], exit:[0,5], panel:[-5,-1], tank:[5,-3],
-    supplies:[[-4,3],[4,1],[-12.9,-9.55],[.52,-12.84],[8.65,-1.35],[17.8,10.18],[25.85,3.75]],
+    // The two counterfoils share pickup IDs with their supplies. The player
+    // never has to carry a third item, or sacrifice a slot to finish the story.
+    supplies:[[-4,3],[4,1],[-12.9,-9.55],[5.86,-12.48],[11.88,-12.15],[17.8,10.18],[25.85,3.75]],
     supplyTypes:['light','tide','medkit','flash','bubble','light','tide'],
     enemies:[[4,-3],[-4,-5]],
-    archive:[-9.25,-4.35], locker:[-11.2,-1.8],
+    archive:[-9.25,-4.35], locker:[-12.04,-1.8],
     lockers:[[-13,-3.9],[-13,-1.8],[-13,.3]], // shell / whale / star
     door:[6.3,1], office:[-11.8,-4.8], keeper:[-9,-10], pump:[-3,-11],
     arcade:[11,8], arenaApproach:[21,5.5], arena:[21,2], arenaSpawn:[21,-.65], seal:[21,0],
@@ -35,7 +37,9 @@ export function createLevel(scene) {
     {minX:-7,maxX:1.6,minZ:-14,maxZ:-7,name:'北侧泵房',tag:'PUMP STATION',tint:'#356951',label:[-2.97,-13.21]},
     {minX:7,maxX:14,minZ:-2.5,maxZ:11,name:'游艺回廊',tag:'PENNY ARCADE',tint:'#753555',label:[11.35,-1.67]},
     {minX:14,maxX:24.6,minZ:7.5,maxZ:11,name:'剧场检票口',tag:'BOX OFFICE',tint:'#753555'},
-    {minX:15,maxX:27,minZ:-4,maxZ:7.5,name:'潮汐剧场',tag:'TIDE THEATRE',tint:'#524f85',label:[21,-3.12]}
+    {minX:15,maxX:27,minZ:-4,maxZ:7.5,name:'潮汐剧场',tag:'TIDE THEATRE',tint:'#524f85',label:[21,-3.12]},
+    {minX:1.6,maxX:7,minZ:-14,maxZ:-7,name:'饼干房',tag:'BAKERY',tint:'#966443',label:[3.87,-13.22]},
+    {minX:7,maxX:14,minZ:-14,maxZ:-2.5,name:'打包间',tag:'DISPATCH',tint:'#416077',label:[9.48,-13.16]}
   ];
   const bounds={minX:-14,maxX:27,minZ:-14,maxZ:11};
   // Painted guidance doubles as map data. No path crosses a sealed shutter.
@@ -46,7 +50,10 @@ export function createLevel(scene) {
     {color:'#98e7ac',points:[[-11.8,-4.8],[-11.8,-8.85],[-3,-8.85],markers.pump]},
     {color:'#a3efd0',gate:'pump',points:[[-5,-8.85],[-5,-4.3]]},
     {color:'#ffa9c9',gate:'door',points:[[6.3,1],[11,1],[11,8.1],[21,8.1],[21,7.6]]},
-    {color:'#cab7ff',gate:'arena',points:[[21,7.6],[21,5.5],[21,2]]}
+    {color:'#cab7ff',gate:'arena',points:[[21,7.6],[21,5.5],[21,2]]},
+    {color:'#ffdb95',points:[[-3,-10.3],[5.86,-10.3],markers.supplies[3]]},
+    {color:'#ffdb95',points:[[10,1],[10,-4.7],[11.88,-4.7],markers.supplies[4]]},
+    {color:'#92dec9',gate:'dispatch',points:[[5.86,-10.3],[11.88,-10.3]]}
   ];
   const colliders = [];
   const stage = new T.Group();
@@ -537,12 +544,19 @@ export function createLevel(scene) {
   const hwall=(a,b,z,c)=>partition((a+b)*.5,z,b-a,.3,c);
   const vwall=(x,a,b,c)=>partition(x,(a+b)*.5,.3,b-a,c);
   vwall(-14.15,-14.3,-6,sage);
-  hwall(-14.3,1.9,-14.15,sage);
+  hwall(-14.3,14.3,-14.15,sage);
   vwall(-7.15,-14.18,-9.96,sage);
   vwall(-7.15,-7.74,-6,sage);
-  vwall(1.75,-14.3,-7,sage);
+  // The two halves of order 071 are only connected after the theatre
+  // shutters release. Until then, this must not bypass the freight gate.
+  vwall(1.75,-14.3,-11.38,sage);
+  vwall(1.75,-9.22,-7,sage);
+  vwall(7.15,-14.3,-11.38,rust);
+  vwall(7.15,-9.22,-7,rust);
+  vwall(14.15,-14.3,-2.5,navy);
   vwall(7.15,7,11.2,berry);
-  hwall(7,14.3,-2.65,berry);
+  hwall(7,8.92,-2.65,berry);
+  hwall(11.08,14.3,-2.65,berry);
   vwall(14.15,-2.8,7.5,berry);
   hwall(7,24.9,11.15,berry);
   vwall(24.75,7.5,11.2,berry);
@@ -609,6 +623,8 @@ export function createLevel(scene) {
   roomFloor(4,'#462c46','#ffacc3',[[8,1,2.7,'#fb9971'],[12,3,3,'#55b6c4'],[9.5,8.5,4,'#ee4e96']]);
   roomFloor(5,'#462c46','#ffacc3',[[15,9.5,2.4,'#ee4e96'],[21,7.5,3.5,'#a89afb']]);
   roomFloor(6,'#282947','#bfacd183',[[21,-1,5,'#947bdd'],[16,2,4,'#4499b7'],[26,2,4,'#da5c96']]);
+  roomFloor(7,'#46312b','#ffe196',[[3.4,-12.8,3.2,'#f69346'],[6,-10.3,2.3,'#f3c97c']]);
+  roomFloor(8,'#253342','#8ccbec',[[12,-12,3.8,'#64dbcc'],[10,-3.5,3,'#c27691']]);
 
   // Every shutter controls both collision and the surface seen by the player.
   // Gate references never change; AI and minimap read wall.active on updates.
@@ -639,7 +655,8 @@ export function createLevel(scene) {
     const messages={
       pump:['泵房控制','SERVICE   /   LOCKED'],
       door:['货运闸门','ARCADE   /   LOCKED'],
-      arena:['剧场封闭','PERFORMANCE IN PROGRESS']
+      arena:['剧场封闭','PERFORMANCE IN PROGRESS'],
+      dispatch:['闭店后通行','AFTER LAST SHOW']
     };
     const badge=sign(...messages[gateName],0,1.97,.149,width*.65,.48,'#ffdfb8',0,'#59293c');
     barrier.add(badge);
@@ -655,6 +672,9 @@ export function createLevel(scene) {
   portal(-5,-7.15,2.3,false,'维修通道','SERVICE   /   04','返回展厅',mint,'pump');
   portal(7.15,1,2.7,true,'货运闸门','ARCADE   /   05','水族展厅',coral,'door');
   portal(21,7.5,2.90,false,'潮汐剧场','THEATRE   /   06','游艺回廊',lilac,'arena');
+  portal(1.75,-10.3,2.16,true,'饼干房','BAKERY   /   071','北侧泵房',warm);
+  portal(10,-2.65,2.16,false,'打包间','DISPATCH   /   071','游艺回廊',warm);
+  portal(7.15,-10.3,2.16,true,'打包间','DISPATCH   /   071','饼干房',mint,'dispatch');
   function setDoor(open){gates.door.set(!!open)}
   function setArena(active){gates.arena.set(!active)}
 
@@ -748,7 +768,7 @@ export function createLevel(scene) {
     box(x,2.3,-13.94,1.09,3.01,.068,sage);
     for(let j=0;j<4;j++)box(x,.51+j*.74,-13.825,.24,.081,.22,brass);
   }
-  for(const z of [-12.65,-10.3,-8.2]){
+  for(const z of [-12.65,-8.2]){
     box(1.54,2,z,.09,4,1.99,cypress);
     box(1.446,2.71,z,.089,.071,1.92,mint,1);
   }
@@ -783,6 +803,50 @@ export function createLevel(scene) {
     mesh(stage,cube,pumpLamp,x,.646,-11.733,.304,.166,.086);
   }
   function setPump(open){gates.pump.set(!!open);pumpLamp.color.set(open?mint:rose)}
+
+  // Order 071: a warm, empty bakery and a much colder dispatch belt.
+  // Push these props into the two existing instance batches, not separate
+  // meshes or extra dynamic lights. The matching stubs are on the racks.
+  fixture(3.65,-13.26,2.63,1.26,2.34,rust);
+  for(let n=0;n<3;n++){
+    const y=.56+n*.71;
+    box(3.65,y,-12.60,2.42,.59,.07,metal);
+    box(3.47,y,-12.55,1.93,.44,.05,deep);
+    box(3.47,y-.13,-12.51,1.82,.04,.035,n===0?warm:brass,n===0?1:0);
+    box(4.65,y+.09,-12.52,.105,.105,.035,n===0?warm:rail,1);
+    box(4.65,y-.09,-12.52,.105,.105,.035,rail);
+    for(let k=0;k<5;k++)box(2.78+k*.34,y-.056,-12.49,.23,.094,.045,n===0?0xffc57e:0xa87553);
+  }
+  fixture(4.35,-8.03,3.42,1.04,.91,brick);
+  for(let i=0;i<3;i++){
+    const x=3.2+i*1.14;
+    box(x,1,-8.04,.91,.07,.66,metal);
+    for(let n=0;n<(i===2?1:6);n++){
+      const broken=i===1&&n===2;
+      box(x-.27+.27*(n%3),1.069,-8.17+.27*Math.floor(n/3),broken?.09:.19,.074,.19,0xe1ac6a,0,n*.19);
+    }
+  }
+  // Split islands leave a straight, wide cross-aisle at z=-10.30.
+  fixture(9.34,-7.16,2.94,3.81,.88,metal);
+  for(let n=0;n<17;n++)box(9.34,.91,-8.93+.22*n,2.82,.045,.16,n%2?rail:navy);
+  for(const [x,z,h] of [[8.7,-8.34,.66],[9.89,-7.21,.39],[8.85,-6.04,.52]]){
+    box(x,.94+h/2,z,1.04,h,.78,0xac7e59);
+    box(x,.946+h,z,.134,.015,.785,ivory);
+    box(x+.26,.949+h,z-.13,.23,.016,.25,0xf7dec4,0,-.17);
+  }
+  fixture(13.43,-7.42,.81,3.66,2.03,navy);
+  for(let row=0;row<3;row++)for(let col=0;col<6;col++){
+    const z=-8.91+col*.595,y=.42+row*.604;
+    box(13.004,y,z,.075,.53,.52,(row+col)%2?cypress:metal);
+    box(12.959,y+.12,z,.022,.097,.225,ivory);
+    box(12.948,y-.082,z,.04,.043,.19,brass);
+  }
+  for(const [x,z,c] of [[4.5,-11.6,0xffd298],[10,-4.65,0xf6aaba],[11.6,-9.88,0xb7edff]]){
+    box(x,3.84,z,2.48,.13,.51,rail);
+    box(x,3.75,z,2.21,.058,.35,c,1);
+  }
+  sign('饼干房　/　夜班','071    MILK BISCUITS',3.65,2.88,-13.88,2.98,.7,'#ffe4a6',0,'#683b2a');
+  sign('无人领取','DISPATCH    /    071',9.45,2.32,-13.88,2.82,.66,'#cef9ff',0,'#163342');
 
   // A procession of shuttered prize machines: one blind corner in each bend.
   fixture(8.65,3.21,2.72,1.05,2.31,velvet);
@@ -881,7 +945,12 @@ export function createLevel(scene) {
     doorMat.color.set(exitSeal?0x77ffbc:rose);
   }
   function setBossDefeated(on){
-    defeated=!!on;if(defeated)setArena(false);setSeal(defeated&&exitSeal);
+    defeated=!!on;
+    // This transition is followed by rebuildNav() in finishBoss/reset.
+    // Merely taking the ticket does not rebuild navigation.
+    gates.dispatch.set(defeated);
+    if(defeated)setArena(false);
+    setSeal(defeated&&exitSeal);
   }
 
   // Supply indices are stable across HUD, inventory and world pickup state.
@@ -899,6 +968,10 @@ export function createLevel(scene) {
       fixture(X,Z,dx ? .39 : 1.35,dx?1.35:.39,.82,metal);
       box(X,1.19,Z,dx ? .15 : 1.33,1.02,dx?1.33:.15,deep);
       sign(rackLabels[i],type.toUpperCase(),X-.1*Math.sign(dx),1.48,Z-.1*Math.sign(dz),1.19,.41,'#'+tint.toString(16),dir);
+      if(i===3||i===4){
+        const stub=i===3?'071　存根':'071　取货联';
+        sign(stub,'TAB  ›  J',X-.115*Math.sign(dx),1.98,Z-.115*Math.sign(dz),1.26,.5,'#563327',dir,'#ffe2ab');
+      }
       g.rotation.y=dir;x=X-.16*Math.sign(dx);z=Z-.16*Math.sign(dz);y=.91;
     }
     g.position.set(x,y,z);g.userData.baseY=y;

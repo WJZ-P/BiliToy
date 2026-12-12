@@ -69,6 +69,15 @@ function pressureChecks(){
   assert.equal(d.snapshot().queued,2)
   d.stalled()
   assert(d.snapshot().rest>=1.4)
+
+  const corner=createDirector(42,points)
+  corner.cue('entry');corner.candidate(0,()=>true)
+  corner.trigger({x:1,z:1},false,true)
+  corner.advance(.26,healthy)
+  assert.equal(corner.candidate(1,()=>true),null,'Corner bypassed the last spawn interval')
+  corner.advance(4,healthy)
+  assert.equal(corner.candidate(1,()=>true)?.stage,'entry','A stale ambush displaced the next ordinary wave')
+  assert(difficultyFor({...healthy,ammo:3,streak:5}).target<=.28,'Streak overrode low-supply relief')
   console.log('PASS: pressure [.08,.78], crowd cap 2..4, low-resource relief, sanctuary, cooldowns, single-trigger ambushes.')
 }
 
@@ -84,6 +93,11 @@ function seededChecks(){
   assert.equal(normal,run(42,.5,false),'Seed replay diverged')
   assert(Math.abs(normal/count-.23)<.01 && Math.abs(critical/count-.0506)<.007)
   assert(run(42,.08,false)<normal && normal<run(42,.78,false))
+  // Seed 12345 starts with a positive roll even at minimum pressure.
+  const [free,hurt,urgent]=Array.from({length:3},()=>createDirector(12345,{}))
+  hurt.hurt()
+  urgent.advance(.05,{hp:20,ammo:36,safe:false})
+  assert.deepEqual([free,hurt,urgent].map(d=>d.hatch(false)),[true,false,false],'Mercy must suppress new hatches')
   for(const seed of [42,12345,1972]){
     const director=createDirector(seed,{}),rng=makeRandom(seed)
     for(let n=0;n<100;n++)assert.equal(director.hatch(n%2===0),rollParasite(rng,{pressure:director.difficulty.pressure,headshot:n%2===0}))

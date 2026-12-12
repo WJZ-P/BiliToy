@@ -14,9 +14,9 @@ export const ITEMS = Object.freeze(Object.fromEntries(Object.entries({
   medkit: {name:'急救包',kind:'heal',limit:3,price:16,bundle:1,sellPrice:7,
     description:'药棉下压着一张猫咪贴纸。使用后恢复最多 35 点体力。'},
   bubble: {name:'泡泡雷',kind:'throw',limit:3,price:18,bundle:1,sellPrice:8,
-    description:'泡泡破开时，附近的回声会一同受伤。绑定快捷键后，可在探索中使用。'},
+    description:'泡泡破开时，附近的回声会一同受伤。用它击倒的回声不会孵化。'},
   flash: {name:'闪光弹',kind:'throw',limit:3,price:12,bundle:1,sellPrice:5,
-    description:'一瞬间亮起的星屑能让附近的回声短暂停顿。绑定快捷键后，可在探索中使用。'}
+    description:'星屑能让附近的回声短暂停顿。如果倒地的回声还在蠕动，趁它孵化前投出。'}
 }).map(([id,details])=>[id,Object.freeze({id,...details})])))
 
 const modelIds=['light','tide']
@@ -131,6 +131,24 @@ export function createInventory(){
     pack[slot]=null
     return changed(`已丢弃 ${ITEMS[s.id].name} ×${s.qty}`,{...s,slot})
   }
+  // Pack positions are independent of equipment keys, loaded charges and
+  // throw bindings. Exchanging cells must not trigger an equip or reload.
+  function move(slot,to){
+    const source=at(slot)
+    if(!source||!Number.isInteger(to)||to<0||to>=BAG_SIZE||slot===to)
+      return fail('请选择另一个背包格。')
+    const target=pack[to], item=ITEMS[source.id]
+    if(target?.id===source.id){
+      const n=Math.min(source.qty,item.limit-target.qty)
+      if(n===0)return fail('目标格已叠满。')
+      target.qty+=n
+      take(slot,n)
+      return changed(`已合并 ${item.name} ×${n}`,{slot,to,qty:n})
+    }
+    pack[to]=source
+    pack[slot]=target
+    return changed(target?`${item.name} 和 ${ITEMS[target.id].name} 已交换`:`${item.name} → 第 ${to+1} 格`,{slot,to})
+  }
   function sell(slot){
     const s=at(slot)
     if(!s||!offers.includes(s.id))return fail('随身装备不可出售。')
@@ -154,13 +172,14 @@ export function createInventory(){
     add(id,item.bundle)
     return changed(`购入 ${item.name} ×${item.bundle}　鲸币 −${item.price}`,{id,qty:item.bundle,amount:item.price})
   }
-  function action({action,slot,key,id}={},hp,maxHp=100){
+  function action({action,slot,key,id,to}={},hp,maxHp=100){
     const s=at(slot)
     if(!s||(id&&id!==s.id))return fail('物品已变化，请重新选择。')
     switch(action){
       case 'equip': return equip(ITEMS[s.id].slot)
       case 'use': return use(slot,hp,maxHp)
       case 'assign': return assign(slot,key)
+      case 'move': return move(slot,to)
       case 'drop': return drop(slot)
       case 'sell': return sell(slot)
       default: return fail('无法执行。')

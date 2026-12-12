@@ -27,7 +27,10 @@ const scenes = {
 export function createMusic() {
   let ctx, output, active, timer, loaded = false, disposed = false;
   let current = 'pause', master = .65, musicVolume = .35, away = false;
-  const buffers = new Map(), positions = new Map();
+  // Prefetch the small compressed clips, but don't decode the whole score
+  // alongside the first 3D frame. Only the requested mood consumes PCM.
+  const encoded = new Map(), buffers = new Map(), positions = new Map();
+  let decoding = false;
   const ramp = (param, value, seconds) => {
     const t = ctx.currentTime;
     if (typeof param.cancelAndHoldAtTime === 'function') param.cancelAndHoldAtTime(t);
@@ -42,7 +45,9 @@ export function createMusic() {
     const offset = (ctx.currentTime - voice.origin + fade) % voice.source.buffer.duration;
     positions.set(voice.name, offset);
     ramp(voice.gain.gain, 0, fade);
-    voice.source.onended = () => { voice.source.disconnect(); voice.gain.disconnect(); };
+    voice.source.onended = () => {
+      voice.source.disconnect(); voice.colour.disconnect(); voice.gain.disconnect();
+    };
     voice.source.stop(ctx.currentTime + fade + .03);
   }
 
@@ -68,6 +73,7 @@ export function createMusic() {
       return;
     }
     if (!buffers.has(name)) {
+      if (!decoding && encoded.has(name)) void decode(name);
       if (active) { retire(active, .55); active = null; }
       return;
     }
@@ -86,19 +92,36 @@ export function createMusic() {
     const offset = positions.get(name) ?? 0;
     const origin = ctx.currentTime - offset;
     source.start(0, offset);
-    active = {name, source, gain, amount, origin};
+    active = {name, source, colour, gain, amount, origin};
     ramp(gain.gain, amount, fade);
   }
 
-  async function decode(name, url) {
+  async function prefetch(name, url) {
     try {
       const response = await fetch(url);
       if (!response.ok || disposed) return;
-      const pcm = await ctx.decodeAudioData(await response.arrayBuffer());
+      const data = await response.arrayBuffer();
       if (disposed) return;
-      buffers.set(name,pcm);
-      if (scenes[current]?.[0] === name) sync();
-    } catch { /* Unsupported audio format/device: leave the base soundscape intact. */ }
+      encoded.set(name, data);
+      if (!muted() && scenes[current]?.[0] === name) sync();
+    } catch { /* A missing file leaves the base soundscape intact. */ }
+  }
+
+  async function decode(name) {
+    // decodeAudioData consumes its buffer. Remove it before awaiting and
+    // serialize requests so rapid gate/menu transitions cannot start a batch.
+    const data = encoded.get(name);
+    encoded.delete(name);
+    decoding = true;
+    try {
+      const pcm = await ctx.decodeAudioData(data);
+      if (!disposed) buffers.set(name, pcm);
+    } catch { /* Unsupported format/device: retain procedural ambience. */ }
+    finally {
+      decoding = false;
+      // Only the latest mood may start. A late decode cannot unmute a menu.
+      if (!disposed && !muted()) sync();
+    }
   }
 
   function unlock() {
@@ -120,7 +143,7 @@ export function createMusic() {
       if (ctx.state !== 'running') ctx.resume().catch(() => {});
       if (!loaded) {
         loaded = true;
-        for (const [name, url] of Object.entries(files)) void decode(name,url);
+        for (const [name, url] of Object.entries(files)) void prefetch(name,url);
       }
       sync();
     } catch { /* Audio disabled by device policy; the game remains playable. */ }
@@ -157,6 +180,7 @@ export function createMusic() {
     window.removeEventListener('pagehide', blur);
     window.removeEventListener('pageshow', focus);
     positions.clear();
+    encoded.clear();
     buffers.clear();
     ctx?.close().catch(() => {});
   }

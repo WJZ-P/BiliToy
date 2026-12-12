@@ -16,6 +16,8 @@ import { checkFraming, observeRenderer } from './visual.mjs'
 import { checkDesktop, checkProductionControls } from './controls.mjs'
 import { createServer as createViteServer } from 'vite'
 
+assert(process.platform==='linux' && process.env.PHOEBE_QA_CLOUD==='1' && process.env.PHOEBE_QA_FULL==='1',
+  'Full browser QA is cloud-only and opt-in; use the core test by default.')
 const root = fileURLToPath(new URL('../', import.meta.url))
 const dist = resolve(root, process.env.PHOEBE_QA_STAGE === '1' ? 'test-results/chapter1-candidate' : 'dist')
 const prefix = '/toy/after-hours/nested/'
@@ -63,8 +65,8 @@ await new Promise((done, fail) => server.once('error', fail).listen(0, '127.0.0.
 let browser, dev
 try {
   browser = await chromium.launch({
-    ...(process.env.CHROMIUM_PATH ? { executablePath:process.env.CHROMIUM_PATH } : { channel:'msedge' }),
-    headless:true, args:['--enable-webgl','--enable-unsafe-swiftshader','--use-angle=swiftshader']
+    ...(process.env.CHROMIUM_PATH ? { executablePath:process.env.CHROMIUM_PATH } : {}),
+    headless:true, ignoreDefaultArgs:['--enable-unsafe-swiftshader'], args:['--disable-software-rasterizer']
   })
   const page = await browser.newPage({ viewport:{width:1280,height:720},deviceScaleFactor:1 })
   await page.addInitScript(emulatePointerLock)

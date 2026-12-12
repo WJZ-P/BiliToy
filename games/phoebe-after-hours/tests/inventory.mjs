@@ -27,7 +27,46 @@ function ledger(bag){
   assert.deepEqual(s.quickCounts,s.quickSlots.map(id=>units(s,id)))
 }
 
+// Short, browser-free core path; also called from the full ledger suite.
+export function checkPackMove(){
+  const bag=createInventory()
+  const move=(slot,to,id=bag.snapshot().pack[slot]?.id)=>bag.action({action:'move',slot,to,id})
+  const start=bag.snapshot()
+  assert(move(0,8).ok)
+  assert.equal(bag.snapshot().pack[8].id,'light')
+  assert.equal(bag.snapshot().pack[0],null)
+  assert(move(8,1).ok)
+  assert.equal(bag.snapshot().pack[1].equipped,true)
+  assert.equal(bag.snapshot().pack[8].id,'tide')
+  assert.deepEqual(bag.snapshot().weapons,start.weapons)
+  assert(bag.fire().ok)
+  assert(bag.reload().ok)
+  assert.deepEqual(bag.snapshot().weapons.map(w=>w.reserve),[15,8])
+  refused(bag,'action',{action:'move',slot:1,id:'tide',to:4})
+  for(const to of [-1,1,9,1.5,undefined])refused(bag,'action',{action:'move',slot:1,to})
+  refused(bag,'action',{action:'move',slot:0,to:2})
+  assert(move(5,6).ok)
+  assert.equal(bag.quick(0).id,'bubble')
+  assert.equal(bag.snapshot().pack[5].id,'flash')
+  assert.equal(bag.snapshot().pack[6],null)
+  assert(bag.buy('flash').ok)
+  assert.equal(bag.snapshot().pack[5].qty,2)
+  assert(bag.pick('lightAmmo',12).ok)
+  const before=bag.snapshot(), full=2, partial=0
+  assert.equal(before.pack[full].qty,24)
+  assert.equal(before.pack[partial].qty,3)
+  refused(bag,'action',{action:'move',slot:partial,to:full})
+  assert(move(full,partial).ok)
+  const after=bag.snapshot()
+  assert.equal(after.pack[full].qty,3)
+  assert.equal(after.pack[partial].qty,24)
+  assert.deepEqual(after.weapons,before.weapons)
+  assert.equal(after.credits,before.credits)
+  ledger(bag)
+}
+
 export function checkInventory(){
+  checkPackMove()
   const a=createInventory(), start=a.snapshot()
   assert.deepEqual(start.weapons.map(w=>[w.ammo,w.reserve]),[[8,16],[4,8]])
   assert.equal(start.credits,48)

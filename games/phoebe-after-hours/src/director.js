@@ -14,9 +14,11 @@ export function makeRandom(seed=42){
 // a committed wind-up, or the position of anything already on screen.
 export function difficultyFor({hp=100,ammo=36,struggle=0,streak=0,pressure}={}){
   const health=clamp((hp-20)/70,0,1), supply=clamp(ammo/22,0,1);
-  const target=clamp(.16+.21*health+.15*supply+.04*Math.min(5,streak)-.08*struggle,.08,.78);
-  const q=clamp(pressure??target,.08,.78);
   const urgent=hp<=28||ammo<=3;
+  // A clean streak on the last few charges isn't a reason to crank things up.
+  // The target drops immediately; existing movement still eases into it.
+  const target=clamp(.16+.21*health+.15*supply+.04*Math.min(5,streak)-.08*struggle,.08,urgent?.28:.78);
+  const q=clamp(pressure??target,.08,.78);
   return {
     pressure:q,target,urgent,
     cap:urgent||q<.34?2:q<.64?3:4,
@@ -41,14 +43,14 @@ export const WAVES=Object.freeze({
 
 export function createDirector(seed,markers){
   const random=makeRandom(seed),queued=[],events=new Set(),seen=new Set();
-  let struggle=0,streak=0,rest=0,interval=0,defeated=0,parasites=0;
+  let struggle=0,streak=0,streakTime=0,rest=0,interval=0,defeated=0,parasites=0;
   let difficulty=difficultyFor();
   function cue(stage){
     if(events.has(stage))return;
     events.add(stage);
     // Never let an obsolete room's tickets starve the return encounter.
-    // A fresh hit's respite still wins over the new sector.
-    queued.length=0;interval=0;
+    // Keep the spacing from a very recent spawn, even across a doorway.
+    queued.length=0;
     const places=markers.encounters?.[stage]||[];
     const roster=WAVES[stage]||[];
     places.forEach((at,i)=>{
@@ -58,12 +60,22 @@ export function createDirector(seed,markers){
   function advance(dt,{hp,ammo,safe}){
     struggle=Math.max(0,struggle-dt/22);
     rest=Math.max(0,rest-dt);interval=Math.max(0,interval-dt);
+    if(streak>0&&(streakTime-=dt)<=0)streak=0;
+    // A blocked corner is a missed opportunity, not a delayed ambush to
+    // be sprung minutes later when the player backtracks past it.
+    for(let i=queued.length-1;i>=0;i--){
+      if(queued[i].ambush&&(queued[i].ttl-=dt)<=0)queued.splice(i,1);
+    }
     const stats={hp,ammo,struggle,streak};
     const target=difficultyFor(stats).target;
     // Ease off faster than we turn up pressure. Safety rooms never ratchet it up.
     const prior=difficulty.pressure;
     const next=target>prior&&safe?prior:prior+(target-prior)*(1-Math.exp(-dt*(target<prior?.75:.13)));
+    const wasUrgent=difficulty.urgent;
     difficulty=difficultyFor({...stats,pressure:next});
+    // harm() notifies us just before subtracting health. Honor the longer
+    // critical-health respite on the very hit that crossed the threshold.
+    if(!wasUrgent&&difficulty.urgent&&rest>0)rest=Math.max(rest,difficulty.respite);
     return difficulty;
   }
   function trigger(point,gateOpen,pumpKey){
@@ -72,8 +84,8 @@ export function createDirector(seed,markers){
       if(events.has(key)||!(i===0?pumpKey&&!gateOpen:gateOpen))return;
       if(Math.hypot(point.x-ambush.trigger[0],point.z-ambush.trigger[1])>1.72)return;
       events.add(key);
-      queued.unshift({stage:key,at:ambush.spawn,variant:['stalker','mimic','sprinter'][i%3],ambush:true});
-      interval=Math.min(.25,interval);
+      // Priority, not permission to bypass the spacing of the last arrival.
+      queued.unshift({stage:key,at:ambush.spawn,variant:['stalker','mimic','sprinter'][i%3],ambush:true,ttl:4});
     });
   }
   function candidate(count,permitted){
@@ -90,13 +102,18 @@ export function createDirector(seed,markers){
   }
   function stalled(){struggle=Math.min(6,struggle+.7);rest=Math.max(rest,1.4);}
   function defeat(){
-    defeated++;streak=Math.min(5,streak+1);
+    defeated++;streak=Math.min(5,streak+1);streakTime=15;
   }
   function announce(variant){
     seen.add(variant);
     if(variant==='parasite')parasites++;
   }
-  function hatch(headshot){return rollParasite(random,{headshot,pressure:difficulty.pressure});}
+  function hatch(headshot){
+    // Consume the same seeded roll even when mercy applies; don't shift
+    // every subsequent outcome in a replay. Active hatches are untouched.
+    const rolled=rollParasite(random,{headshot,pressure:difficulty.pressure});
+    return rolled&&!difficulty.urgent&&rest<=0;
+  }
   function snapshot(){
     return {events:[...events],seen:[...seen],queued:queued.length,defeated,parasites,rest,streak,struggle};
   }

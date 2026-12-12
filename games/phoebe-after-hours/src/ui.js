@@ -7,6 +7,7 @@ import {musicCredits} from './music.js'
 const portraits = import.meta.glob('./ui-art/phoebe-armory.webp', {eager:true,query:'?url',import:'default'})
 const armory = Object.values(portraits)[0]
 const cover=Object.values(import.meta.glob('./ui-art/chapter-cover.webp',{eager:true,query:'?url',import:'default'}))[0]
+const afterglow=Object.values(import.meta.glob('./ui-art/afterglow.webp',{eager:true,query:'?url',import:'default'}))[0]
 for(const url of [cover,armory].filter(Boolean)){
   const poster=new Image()
   poster.src=url
@@ -32,7 +33,8 @@ const keys=[
   ['W A S D','走动'],['Shift','奔跑'],['Alt / V + 鼠标','环视角色'],['方向键','转动视角'],
   ['左键','射击'],['右键','瞄准'],['1 / 2 或滚轮','切换装备'],['R','补充能量'],
   ['E','交互 / 拾取'],['Tab','随行背包'],['M','楼层地图'],['Esc','暂停 / 返回'],
-  ['3 / 4','投掷 · 背包内绑定'],['J','背包内查看手记']
+  ['3 / 4','投掷 · 背包内绑定'],['J','背包内查看手记'],
+  ['拖放 / Shift + 方向键','背包内移动、交换或叠放'],['Delete','丢弃整组（需确认）']
 ]
 const controls='<div class="ah-controls">'+[0,2,4,5,8,9,10,11].map(i=>`<span><b>${keys[i][0]}</b> ${keys[i][1]}</span>`).join('')+'</div>'
 const pad=n=>String(Math.max(0,Math.ceil(Number(n)||0))).padStart(2,'0')
@@ -80,6 +82,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
   const snapshot={}, settings=loadSettings()
   const bossTitle=q('.ah-boss strong'),bossHp=q('.ah-boss span'),bossFill=q('.ah-boss-track i'),danger=q('.ah-danger')
   let lastSlot=0,pending=null,selling=false,offerSlot=-1,product='lightAmmo',lastQuick=''
+  let dragging=null, dropTarget=null, renderObserver=null, lastCooldown=0
   let previousHp=Infinity, active='', sub='root', selected=0, preview=null, storageOK=true
   ui.classList.toggle('ah-still',settings.reducedMotion)
   const getSettings=()=>({...settings})
@@ -121,6 +124,14 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         f.quickbar.innerHTML=s.quickSlots.map((id,k)=>`<span class="${s.quickCounts[k]?'':'ah-dry'}">
           <kbd>${k+3}</kbd>${packIcon(id)}<b>×${s.quickCounts[k]}</b><em>${ITEMS[id]?.name||'未绑定'}</em></span>`).join('')
       }
+      // Both quick slots share this cooldown. Only update at tenth-second
+      // boundaries, and leave the HUD rule static when throwing is available.
+      const cooldown=Math.ceil((s.quickDelay||0)*10)
+      if(cooldown!==lastCooldown){
+        lastCooldown=cooldown
+        if(cooldown>0)f.quickbar.dataset.wait=`冷却 ${(cooldown/10).toFixed(1)} s`
+        else delete f.quickbar.dataset.wait
+      }
     }
   }
   function setHUD(s={}) {
@@ -138,15 +149,23 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(s.ammo!=null){put(count,pad(s.ammo));f.mag.classList.toggle('ah-low',s.ammo<=2)}
     if(s.reserve!=null)put(reserve,' / '+pad(s.reserve))
     if(s.medkits!=null)put(medLabel,'＋ '+s.medkits)
-    put(slotLabel,`${snapshot.weapon===2?'鲸歌 · 潮音匣':'拾光 · 星灯芯'}　R 补能`)
+    const held=snapshot.weapons?.[snapshot.weapon-1], other=snapshot.weapons?.[2-snapshot.weapon]
+    if(held){
+      const hint=held.ammo||held.reserve?'R 补能':other?.ammo||other?.reserve?'滚轮换装':'能量耗尽'
+      put(slotLabel,`${held.name} · ${ITEMS[held.ammoId].name}　${hint}`)
+    }
     for(const k of ['objective','prompt','code','feedback'])if(k in s)put(f[k],s[k])
     f.hud.classList.toggle('ah-aim',!!s.aiming)
     f.hud.classList.toggle('ah-orbit',!!s.orbit)
   }
-  function disposeModel(){ if(preview){preview.dispose();preview=null} }
+  function releasePanelResources(){
+    if(preview){preview.dispose();preview=null}
+    renderObserver?.disconnect();renderObserver=null
+    clearDrag()
+  }
   function hidePanel(){
     f.reticle.hidden=true;pending=null
-    disposeModel();active='';sub='root';panel.hidden=true;panel.replaceChildren();f.hud.hidden=false
+    releasePanelResources();active='';sub='root';panel.hidden=true;panel.replaceChildren();f.hud.hidden=false
   }
   function focus(target) { (q(target)||q('.ah-panel button:not(:disabled)'))?.focus({preventScroll:true}) }
   const a=(cmd,name,more='')=>`<button type="button" data-action="${cmd}" ${more}>${name}</button>`
@@ -157,7 +176,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
   </div>`
   const top=title=>`<header class="ah-rail"><h2>${title}</h2><span>白鲸百货 <i></i> 01F</span><time aria-label="本局时长">${labelTime(snapshot.seconds)}</time>${a('back','×','class="ah-x" aria-label="返回"')}</header>`
   function present(name,inner,primary) {
-    disposeModel()
+    releasePanelResources()
     const browsing=(active==='inventory'||active==='merchant')&&!!q('.ah-case')
     sub=name;panel.dataset.sub=sub
     panel.innerHTML=`<div class="ah-case">${inner}</div>`
@@ -200,11 +219,25 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         ${range('musicVolume','背景音乐',0,100,5)}
         ${range('sensitivity','鼠标灵敏度',30,250,5)}
         ${range('quality','渲染比例',65,100,5)}
+        <div class="ah-render-info" hidden></div>
         ${check('invertY','反转垂直视角')}
         ${check('reducedMotion','减少镜头晃动和过场动效')}
       </div>
       <footer class="ah-legend"><span class="ah-autosave" aria-live="polite">${storageOK?'调整后自动保存':'当前仅在本次游戏内有效'}</span>
       ${a('reset','恢复默认')}${a('back','返回 <kbd>Esc</kbd>')}</footer>`,primary==='reset'?'[data-action="reset"]':`[data-setting="${primary}"]`)
+    const surface=document.querySelector('canvas#game, #game canvas'), info=q('.ah-render-info')
+    if(surface){
+      const report=()=>{
+        const {renderPath,fpsLimit}=surface.dataset
+        const label=renderPath==='software'?'软件渲染（CPU）':renderPath==='hardware-likely'?'可能使用硬件加速':'加速状态未知'
+        put(info,`WebGL 2 · ${label} · ${surface.width} × ${surface.height}${fpsLimit?' · 上限 '+fpsLimit+' FPS':''}`)
+        info.classList.toggle('ah-software',renderPath==='software')
+        info.hidden=false
+      }
+      report()
+      renderObserver=new MutationObserver(report)
+      renderObserver.observe(surface,{attributes:true,attributeFilter:['width','height','data-render-path','data-fps-limit']})
+    }
     for(const el of panel.querySelectorAll('input'))el.oninput=()=>{
       const key=el.dataset.setting,toggle=el.type==='checkbox'
       const value=toggle?el.checked:el.valueAsNumber/100
@@ -283,8 +316,10 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     const columns=pack.map((s,i)=>{
       const id=s?.id||'empty',bound=quickSlots.indexOf(id)
       const tag=s?.kind==='weapon'?`<kbd>${s.slot}</kbd>`:bound>=0?`<kbd>${bound+3}</kbd>`:''
-      const count=s?`${s.qty} / ${s.limit}`:''
-      return `<button type="button" data-slot="${i}" data-item="${id}" aria-pressed="${i===selected}" aria-label="第 ${i+1} 格，${s?.name||'空位'} ${count}${s?.equipped?'，已装备':''}">
+      const tool=s?.kind==='weapon'?snapshot.weapons[s.slot-1]:null
+      const count=tool?`${tool.ammo} / ${tool.reserve}`:s?`${s.qty} / ${s.limit}`:''
+      const amount=tool?`已装 ${tool.ammo}，备用 ${tool.reserve}`:count
+      return `<button type="button" data-slot="${i}" data-item="${id}" draggable="${!!s}" aria-pressed="${i===selected}" aria-label="第 ${i+1} 格，${s?.name||'空位'} ${amount}${s?.equipped?'，已装备':''}">
         ${s?`${tag}${s.equipped?'<i>已装备</i>':''}${packIcon(id)}
         <span>${s.name}</span><small>${count}</small>`:`<b>${pad(i+1)}</b>`}</button>`
     }).join('')
@@ -292,7 +327,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     const gear=item?.kind==='weapon', weapon=gear?snapshot.weapons[item.slot-1]:null
     const detail=note?body:item?.description||'拾取新物品时，相同物品会先叠放到未满的一格。'
     const text=note?'调查手记':item?.name||'空位'
-    const meta=note?name:gear?`${ITEMS[item.ammoId].name}　${weapon.ammo} / ${weapon.reserve}`:item?`本格 ${item.qty} / ${item.limit}`:'尚未使用'
+    const meta=note?name:gear?`${ITEMS[item.ammoId].name} · 备用 ${weapon.reserve}`:item?`本格 ${item.qty} / ${item.limit}`:'尚未使用'
     const caption=note?'随身记录 · 不占格':gear?'拖动 · 旋转查看':item?`每格上限 ${item.limit}`:''
     const full=hp>=maxHp
     let buttons=''
@@ -304,10 +339,12 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       if(item.kind==='heal')buttons+=a('use',full?'体力已满':'使用急救包',full?'disabled':'')
       if(item.kind==='throw')buttons+=[0,1].map(i=>a('assign',`${quickSlots[i]===item.id?'已绑':'绑定'} ${i+3}`,`data-bind="${i}" ${quickSlots[i]===item.id?'disabled':''}`)).join('')
     }else if(note)buttons=`<div class="ah-note-keys">${keys.length?keys.map(k=>`<span>${k}</span>`).join(''):'剧情道具单独保管，不占背包格。'}</div>`
-    const legend=html(msg)||(snapshot.occupied===BAG_SIZE?'背包已满 · 同类物品仍可叠放':'<kbd>方向键</kbd> 选格　<kbd>Enter</kbd> 操作　<kbd>J</kbd> 手记')
+    const legend=html(msg)||(snapshot.occupied===BAG_SIZE?'背包已满 · 同类物品仍可叠放':
+      item?.kind==='throw'?'按 <kbd>3</kbd> / <kbd>4</kbd> 交换快捷键　·　探索时按对应键投掷':
+      '<kbd>方向键</kbd> 选格　<kbd>Enter</kbd> 操作　拖放或 <kbd>Shift</kbd> + 方向键移格')
     present('root',`${packTitle('随行背包')}<div class="ah-pack">
       <aside class="ah-dossier">
-        <div class="ah-relic">${armory?`<img alt="菲比的帆布背包与两件星灯装备" src="${armory}">`:panelArt('intro')}</div>
+        <div class="ah-relic">${armory?`<img alt="菲比的帆布背包与两件星灯装备" src="${armory}">`:''}</div>
         <div class="ah-ident">菲比 <small>PHOEBE</small></div>
         <div class="ah-health" style="--life:${Math.max(0,Math.min(100,100*hp/maxHp))}%">体力 <strong>${pad(hp)} / ${maxHp}</strong></div>
         ${summary()}
@@ -316,6 +353,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       <div class="ah-pack-main">
         <nav class="ah-grid9" aria-label="九格随行背包">${columns}</nav>
         <div class="ah-binds">${bindings}</div>
+        <button type="button" class="ah-note-compact" data-action="note" aria-pressed="${note}">调查手记 <kbd>J</kbd>　·　体力 ${pad(hp)} / ${maxHp}</button>
       </div>
       <article class="ah-inspect">
         <div class="ah-cap"><i></i>${note?'随身档案':`物品栏　 /　 ${pad(selected+1)}`}</div>
@@ -327,12 +365,66 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       </article></div>
       <footer class="ah-legend"><span class="ah-flash" role="status">${legend}</span>
         ${a('resume','继续探索 <kbd>Tab</kbd>')}</footer>`,note?'[data-item=note]':`[data-slot="${selected}"]`)
+    if(note&&q('.ah-note-compact').getClientRects().length)focus('.ah-note-compact')
     if(gear){
       const canvas=q('.ah-rig')
       try {preview=mountWeaponPreview(canvas);preview.show(item.slot)}
-      catch {disposeModel();canvas.outerHTML=packIcon(item.id);put(q('.ah-study span'),'')}
+      catch {releasePanelResources();canvas.outerHTML=packIcon(item.id);put(q('.ah-study span'),'')}
     }
   }
+  // Dragging only records a local source. A cancelled drag, or one released
+  // over the floor, never discards an item or touches the inventory ledger.
+  function clearDrag(){
+    dragging?.cell.classList.remove('ah-drag-source')
+    dropTarget?.classList.remove('ah-drag-target')
+    dragging=dropTarget=null
+  }
+  function moveCell(slot,to){
+    const id=snapshot.pack[slot]?.id
+    if(!id||to===slot)return
+    const r=onInventoryAction?.({action:'move',slot,id,to})
+    if(r?.snapshot){
+      Object.assign(snapshot,r.snapshot)
+      // Follow the stack only if it moved. A full destination is a no-op.
+      selected=snapshot.pack[to]?.id===id && snapshot.pack[slot]?.id!==id?to:slot
+    }
+    inventory(r?.feedback||'暂时无法移动。')
+  }
+  panel.addEventListener('dragstart',e=>{
+    if(active!=='inventory')return
+    const cell=e.target.closest('[data-slot]'), slot=Number(cell?.dataset.slot)
+    if(pending||!snapshot.pack[slot]||!e.dataTransfer){e.preventDefault();return}
+    dragging={cell,slot}
+    e.dataTransfer.effectAllowed='move'
+    e.dataTransfer.setData('text/plain','')
+    cell.classList.add('ah-drag-source')
+  })
+  panel.addEventListener('dragover',e=>{
+    if(!dragging)return
+    const cell=e.target.closest('[data-slot]')
+    if(dropTarget!==cell){
+      dropTarget?.classList.remove('ah-drag-target')
+      dropTarget=cell
+      if(cell!==dragging.cell)cell?.classList.add('ah-drag-target')
+    }
+    if(!cell||cell===dragging.cell)return
+    e.preventDefault()
+    e.dataTransfer.dropEffect='move'
+  })
+  panel.addEventListener('dragleave',e=>{
+    if(dropTarget && !dropTarget.contains(e.relatedTarget)){
+      dropTarget.classList.remove('ah-drag-target')
+      dropTarget=null
+    }
+  })
+  panel.addEventListener('drop',e=>{
+    if(!dragging)return
+    e.preventDefault()
+    const slot=dragging.slot, cell=e.target.closest('[data-slot]')
+    clearDrag()
+    if(cell)moveCell(slot,Number(cell.dataset.slot))
+  })
+  panel.addEventListener('dragend',clearDrag)
   function merchant(msg=''){
     const list=selling?snapshot.pack.filter(s=>s?.droppable):snapshot.stock
     const row=list.find(s=>selling?s.index===offerSlot:s.id===product)||list[0]
@@ -344,10 +436,11 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         <span>${s.name} ×${s.qty}<small>${left}</small></span><strong>${amount} 鲸币</strong></button>`
     }).join('')
     const price=row&&(selling?row.sellPrice*row.qty:row.price)
-    const notice=!row?'没有可出售的物品。':selling?'出售整组，随身装备不可交易。':row.reason||`每份 ${row.qty} 个 · 已持有 ${row.owned} 个`
+    const notice=!row?'没有可出售的物品。':selling?`整组出售后余额：${snapshot.credits+price} 鲸币`:row.reason||
+      `持有 ${row.owned} → ${row.owned+row.qty}　·　购买后余 ${snapshot.credits-price} 鲸币`
     const selection=row?selling?`[data-sale="${offerSlot}"]`:`[data-product="${product}"]`:'[data-action=shopBuy]'
     present('root',`${packTitle('余晖补给站')}<div class="ah-shop">
-      <aside class="ah-keeper"><div class="ah-keeper-art">${keeperArt()}</div>
+      <aside class="ah-keeper"><div class="ah-keeper-art">${afterglow?`<img src="${afterglow}" alt="余晖在补给柜台后等你。">`:'余晖补给站'}</div>
         <div class="ah-cap"><i></i> 值班商人</div>
         <p>“还没打烊。水退之前，<br>够用就好。”</p></aside>
       <div class="ah-catalog">
@@ -363,7 +456,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         <section class="ah-detailrow">${row?a(selling?'sell':'buy',`${selling?'售出':'购买'}　${price} 鲸币`,!selling&&!row.available?'disabled':''):''}</section>
       </article>
       </div><footer class="ah-legend">
-      <span class="ah-flash" role="status">${html(msg)||'<kbd>←</kbd><kbd>→</kbd> 买卖　<kbd>↑</kbd><kbd>↓</kbd> 选择　<kbd>Enter</kbd> 确认'}</span>
+      <span class="ah-flash" role="status">${html(msg)||'<kbd>←</kbd><kbd>→</kbd> 买卖　<kbd>↑</kbd><kbd>↓</kbd> 选择　<kbd>Enter</kbd> 前往操作'}</span>
       ${a('back','离开 <kbd>Esc</kbd>')}</footer>`,selection)
     q(selection)?.scrollIntoView?.({block:'nearest'})
   }
@@ -379,7 +472,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       else if(e.detail===0)focusOperation()
       return
     }
-    if(d.item==='note'){toggleJournal();return}
+    if(d.item==='note'||d.action==='note'){toggleJournal();return}
     if(d.product||d.sale!=null){
       const current=d.product?product===d.product:offerSlot===Number(d.sale)
       if(current&&e.detail===0){focusOperation();return}
@@ -453,10 +546,15 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         else focus(`[data-slot="${selected}"]`)
         return
       }
-      if(selected===-1)selected=0
+      if(selected===-1)selected=lastSlot
       else{
         const shift=forward?1:-1
-        selected=horizontal?3*Math.floor(selected/3)+(selected%3+shift+3)%3:(selected+shift*3+BAG_SIZE)%BAG_SIZE
+        const to=horizontal?3*Math.floor(selected/3)+(selected%3+shift+3)%3:(selected+shift*3+BAG_SIZE)%BAG_SIZE
+        if(e.shiftKey&&snapshot.pack[selected]){
+          if(!e.repeat)moveCell(selected,to)
+          return
+        }
+        selected=to
       }
       inventory()
     }else{
@@ -518,7 +616,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       if(key==='archive'){Object.assign(snapshot,extra);syncArchive()}
       return
     }
-    disposeModel();pending=null;panel.classList.remove('ah-cover-on');active=key;sub='root';panel.dataset.scene=key;panel.dataset.sub=sub
+    releasePanelResources();pending=null;panel.classList.remove('ah-cover-on');active=key;sub='root';panel.dataset.scene=key;panel.dataset.sub=sub
     panel.hidden=key==='map'||key==='pump';f.hud.hidden=true
     if(panel.hidden){panel.replaceChildren();return}
     Object.assign(snapshot,extra)
@@ -533,9 +631,9 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(!pages[key]){hidePanel();return}
     const [index,name,title,body,quote,action]=pages[key]
     panel.setAttribute('aria-label',title)
-    const illustrated=key==='intro'&&!!cover
+    const illustrated=key==='intro'
     panel.classList.toggle('ah-cover-on',illustrated)
-    const image=illustrated?`<img class="ah-cover" src="${cover}" alt="">`:''
+    const image=illustrated&&(cover||armory)?`<img class="ah-cover" src="${cover||armory}" alt="">`:''
     panel.innerHTML=`<div class="ah-film"></div>
       ${illustrated?image:`
       <div class="ah-room"><span>白鯨<br>百貨</span></div>
@@ -549,12 +647,12 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         <button class="ah-action" type="button">${action} <span>⟶</span></button>
       </article>
       ${key==='intro'?controls:(key==='power'||key==='boss')?'<div class="ah-credit"><kbd>Esc</kbd> 跳过　<kbd>空格</kbd> 继续</div>':'<div class="ah-credit">PHOEBE　·　AFTER HOURS　 /　01</div>'}`
-    if(illustrated){
+    if(image){
       const img=q('.ah-cover')
       img.onerror=()=>{
         if(active!==key||!img.isConnected)return
-        panel.classList.remove('ah-cover-on')
-        img.outerHTML=`<div class="ah-hero">${panelArt('intro')}</div>`
+        if(armory&&img.getAttribute('src')!==armory){img.src=armory;return}
+        img.remove()
       }
     }
     const button=q('.ah-action')
@@ -822,42 +920,6 @@ function packIcon(id) {
   }
   return symbol[id]?`<svg viewBox="0 0 60 50" class="ah-symbol ah-glyph" aria-hidden="true" stroke-width="1.7" stroke-linejoin="round">${symbol[id]}</svg>`:icon(id)
 }
-function keeperArt() {
-  return `<svg viewBox="0 0 310 258" aria-hidden="true">
-    <defs>
-      <linearGradient id="ah-keeper-sky" x1="0" x2=".6" y2="1"><stop stop-color="#654736"/><stop offset="1" stop-color="#132538"/></linearGradient>
-      <linearGradient id="ah-keeper-coat"><stop stop-color="#e69f52"/><stop offset="1" stop-color="#b64b3f"/></linearGradient>
-    </defs>
-    <path d="M0 0H310V258H0Z" fill="url(#ah-keeper-sky)"/>
-    <path d="M0 64H310M0 118H310M0 176H310M38 0V179M255 0V179" fill="none" stroke="#151b28" stroke-width="8"/>
-    <path d="M0 54H310M0 109H310M0 167H310" stroke="#d79557" stroke-width="2" opacity=".7"/>
-    <path d="M79 0H219L312 243H0Z" fill="#ffc365" opacity=".12"/>
-    <path d="M40 4H85V29H40Z" fill="#f8ca82"/><path d="M146 0H281V27H146Z" fill="#142c37"/>
-    <path d="M22 28H71L80 54H22ZM240 71H292V107H239ZM8 131H61V165H8Z" fill="#86544c" stroke="#b58062" stroke-width="3"/>
-    <g stroke="#121f2d" stroke-width="4" stroke-linejoin="round">
-      <path d="M55 234Q59 169 111 153L200 157Q250 161 267 236Z" fill="url(#ah-keeper-coat)"/>
-      <path d="M99 162L123 226H177L214 166L191 148H112Z" fill="#19324a"/>
-      <path d="M120 173L166 219L187 174" fill="none" stroke="#f7d899" stroke-width="5"/>
-      <rect x="160" y="197" width="37" height="27" fill="#ffe9bb" transform="rotate(-7 176 210)"/><path d="M165 209l26-4" stroke="#b76558"/>
-      <path d="M78 95Q37 13 104 43L145 48L211 31Q251 12 224 103L210 146Q158 200 88 148Z" fill="#f7dfbe"/>
-      <path d="M80 73Q46 32 105 55L120 77M193 62Q233 24 218 78L197 100Z" fill="#ed986f"/>
-      <path d="M75 75Q87 23 151 28Q210 24 225 79L189 94H80Z" fill="#385768"/>
-      <path d="M70 74Q138 60 231 78L235 85Q208 98 172 95L70 85Z" fill="#122737"/>
-      <path d="M118 43Q140 52 159 39L183 44L172 61L126 64Z" fill="#ffc576"/>
-      <path d="M78 115Q65 126 79 141Q127 164 154 151L176 163Q226 156 231 123L215 103L195 125L168 111L136 123L105 105Z" fill="#f9e5c2" stroke="none"/>
-      <g class="ah-blink" fill="#183345"><circle cx="111" cy="114" r="17"/><circle cx="188" cy="114" r="17"/><path d="M128 111Q150 100 171 111" fill="none"/><path d="M99 116l17-8M177 116l17-8" stroke="#9bebd6" stroke-width="3"/></g>
-      <path d="M141 126L154 126L149 133Z" fill="#925045"/>
-      <path d="M132 137Q144 144 149 134Q154 144 166 137M85 130L61 128M87 139L62 146M213 131L233 126M211 141L236 146" fill="none" stroke-width="3"/>
-      <path d="M18 242Q28 208 66 200Q103 193 120 227L90 244Z" fill="#fae3bb"/><path d="M58 212L58 222M74 211L74 220" fill="none"/>
-      <path d="M225 204L236 164L260 167L262 213Z" fill="#b8ece3"/>
-      <path d="M210 233Q201 192 228 186L260 184L272 215L254 237Z" fill="#ffe0ad"/>
-      <path d="M216 206L240 200M223 216L245 208"/>
-    </g>
-    <path d="M0 226H310V258H0Z" fill="#281f2b"/><path d="M0 228H310" stroke="#e69a57" stroke-width="5"/>
-    <path d="M18 232H110V255H18Z" fill="#c8935d"/><text x="64" y="248" fill="#231f2e" text-anchor="middle" font-weight="bold" font-size="12">营业中</text>
-  </svg>`
-}
-
 function bossArt(){
   return `<svg class="ah-curtain" viewBox="0 0 620 600" aria-hidden="true">
     <defs>

@@ -11,11 +11,45 @@ import {ENEMY_TYPES} from './enemy-types.js';
 import {createMusic} from './music.js';
 
 const game=document.querySelector('#game');
-const renderer=new T.WebGLRenderer({canvas:game.tagName==='CANVAS'?game:undefined,antialias:false,powerPreference:'high-performance'});
+// The browser, not the page, chooses the adapter. Keep a software context
+// usable at a lower cost rather than silently asking it to push HD at 144 Hz.
+function createRenderer(){
+ try{
+   return new T.WebGLRenderer({canvas:game.tagName==='CANVAS'?game:undefined,antialias:false,powerPreference:'high-performance'});
+ }catch(error){
+   const notice=document.createElement('p');
+   notice.setAttribute('role','alert');
+   notice.textContent='无法启动 WebGL 2。请检查浏览器的图形加速设置，重启浏览器后再试。';
+   notice.style.cssText='max-width:30em;margin:0 auto;padding:25vh 2em 0;line-height:1.8';
+   game.replaceChildren(notice);
+   throw error;
+ }
+}
+const renderer=createRenderer();
 const canvas=renderer.domElement;
 if(canvas!==game) game.append(canvas);
 Object.assign(canvas.style,{width:'100%',height:'100%',display:'block',imageRendering:'pixelated',touchAction:'none'});
 canvas.tabIndex=0;
+function classifyRenderer(gl){
+ // Do not log, store or transmit the adapter identity. Some hosts intentionally
+ // mask it; a generic WebGL string is not proof of hardware acceleration.
+ try{
+   const ext=gl.getExtension('WEBGL_debug_renderer_info');
+   const id=(ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))||gl.getParameter(gl.RENDERER)||'';
+   if(/swiftshader|llvmpipe|softpipe|swrast|lavapipe|software (?:renderer|adapter|rasterizer)|microsoft basic render|\bwarp\b/i.test(id))return 'software';
+   if(/\b(?:nvidia|geforce|quadro|amd|radeon|intel|apple|adreno|mali|powervr|xclipse|tegra)\b/i.test(id))return 'hardware-likely';
+ }catch{ /* Restricted host: keep the conservative default. */ }
+ return 'unknown';
+}
+let renderPath,softwareRendering,fpsLimit;
+function refreshProfile(){
+ renderPath=classifyRenderer(renderer.getContext());
+ softwareRendering=renderPath==='software';
+ fpsLimit=softwareRendering?24:60;
+ canvas.dataset.renderPath=renderPath;
+ canvas.dataset.fpsLimit=String(fpsLimit);
+}
+refreshProfile();
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(58,1,.034,50);
 scene.background=new T.Color(0x0a1422);
 scene.fog=new T.FogExp2(0x102235,.043);
@@ -27,7 +61,18 @@ const at=(xz,y=0)=>vec(xz[0],y,xz[1]);
 const testing=import.meta.env.DEV&&new URLSearchParams(location.search).get('test')==='1';
 const audio=createAudio(),music=createMusic();
 let settings={volume:.65,musicVolume:.35,sensitivity:1,invertY:false,quality:1,reducedMotion:false};
-let repaint=true;
+let repaint=true,frameId=null,lastFrame=null,nextFrame=0,contextLost=false;
+function scheduleFrame(){
+ if(frameId===null&&!document.hidden&&!contextLost)frameId=requestAnimationFrame(drawFrame);
+}
+function invalidate(){
+ repaint=true;
+ scheduleFrame();
+}
+function stopFrames(){
+ if(frameId!==null)cancelAnimationFrame(frameId);
+ frameId=null;lastFrame=null;nextFrame=0;
+}
 function applySettings(next={}){
  const priorQuality=settings.quality;
  settings={...settings,...next};
@@ -35,15 +80,18 @@ function applySettings(next={}){
  music.setMusicVolume(settings.musicVolume??.35);
  if(settings.quality!==priorQuality)resize();
  if(settings.reducedMotion)shake=0;
- repaint=true;
 }
 const sound=name=>audio.play(name);
 function resize(){
-  const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;
-  const r=Math.min(1,1600/w,1000/h)*clamp(settings.quality,.6,1);
-  repaint=true;
-  renderer.setSize(Math.round(w*r),Math.round(h*r),false);
+  const w=Math.max(1,canvas.clientWidth||innerWidth),h=Math.max(1,canvas.clientHeight||innerHeight);
+  const scale=softwareRendering?Math.min(1,800/w,500/h):
+    renderPath==='hardware-likely'?Math.min(window.devicePixelRatio||1,1.5,1920/w,1200/h):
+    Math.min(1,1600/w,1000/h);
+  const r=scale*clamp(settings.quality,.6,1);
+  const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
+  if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
+  invalidate();
 }
 resize();window.addEventListener('resize',resize);
 const pixel = new T.BoxGeometry(1,1,1);
@@ -248,7 +296,8 @@ let orbit=false,orbitYaw=0,orbitPitch=0,orbitBlend=0;
 let wasLocked=false,lockPending=false,clickToCapture=false,lockRequested=false;
 let lockGeneration=0,ignoreLockMove=false,lockTime=-Infinity;
 let escapeFromLock=-Infinity;
-let inv=createInventory(),wheelDelay=0,shotDuration=.24,lastHit=null,fixtureTarget=null;
+let inv=createInventory(),shotDuration=.24,lastHit=null,fixtureTarget=null;
+const wheel={at:-Infinity,switched:-Infinity,amount:0,consumed:false};
 const ui=createUI({onStart:start,onRestart:start,onResume:resume,onSettingsChange:applySettings,
  onUseMedkit:useMedkit,onEquip:slot=>mode==='inventory'?equip(slot):null,
  onInventoryAction:inventoryAction,onMerchantBuy:buy,
@@ -270,7 +319,7 @@ function ledgerResult(result){
  if(result.ok){
    if(result.heal){hp=Math.min(maxHp,hp+result.heal);wound=0;}
    if(result.id==='light'||result.id==='tide'){
-     reload=0;hero.equip(inv.snapshot().weapon);repaint=true;
+     reload=0;hero.equip(inv.snapshot().weapon);invalidate();
    }
    sound(result.heal?'pickup':'interact');
  }
@@ -333,7 +382,7 @@ function updateMap(){
   x:p.x,z:p.z,yaw,power,rescued,...chapterFlags(),archive:frameFound,key:hasKey,supplies:grabbed.map(v=>!v),objective:target()});
 }
 function setScreen(next){
- mode=next;repaint=true;clearControls();clickToCapture=false;
+ mode=next;lastFrame=null;nextFrame=0;invalidate();clearControls();clickToCapture=false;
  if(next!=='pump')pumpDesk.hide();
  audio.setMood(next==='play'?(bossFight()?'boss':'play'):['map','inventory','pause','archive','merchant','pump'].includes(next)?'pause':next);
  const mood=next==='play'?(bossFight()?'encounter':safe?'safe':'play')
@@ -353,7 +402,7 @@ function setScreen(next){
 }
 function reset(){
  hp=maxHp;power=rescued=false;input=code=phase=answer=feedback='';
- inv=createInventory();wheelDelay=0;hero.equip(1);focus=backoff=0;
+ inv=createInventory();wheel.at=wheel.switched=-Infinity;hero.equip(1);focus=backoff=0;
  lastHit=fixtureTarget=null;trace.visible=false;
  frameFound=hasKey=false;archiveIndex=archive.frames.length-1;archiveFeedback='';
  shutterSeen=doorSeen=officeSeen=pumpKey=gateOpen=arcadeSeen=bossTriggered=bossDead=seal=safe=false;
@@ -607,11 +656,11 @@ const hazards=[],ringGeometry=new T.RingGeometry(.94,1,48);
 const orb=new T.Mesh(new T.IcosahedronGeometry(.115,1),new T.MeshBasicMaterial({color:0x9afffe}));
 orb.visible=false;scene.add(orb);
 function warn(message,duration=2.25){danger=message;dangerTime=duration;}
-function area(origin,radius,delay,damage,color=0xff725b){
+function area(origin,radius,delay,damage,color=0xff725b,caster=null){
  const mesh=new T.Mesh(ringGeometry,new T.MeshBasicMaterial({color,side:T.DoubleSide,
    transparent:true,depthWrite:false,opacity:.94}));
  mesh.rotation.x=-Math.PI/2;mesh.scale.setScalar(radius);mesh.position.copy(origin);mesh.position.y=.07;
- scene.add(mesh);hazards.push({mesh,radius,delay,left:delay,damage});
+ scene.add(mesh);hazards.push({mesh,radius,delay,left:delay,damage,caster});
 }
 function removeArea(index){
  const {mesh}=hazards[index];scene.remove(mesh);mesh.material.dispose();hazards.splice(index,1);
@@ -633,7 +682,10 @@ function damage(e,amount,part,pos){
  hit=critical?.44:.32;
  lastHit={part,amount,remaining:e.health,variant:e.variant,guard};
  burst(pos,critical?0xffd476:0x67e5e5,critical?13:7);
- if(e.health>0)return;
+ if(e.health>0){
+   if(e.boss&&e.phase===1&&e.health<=e.stats.hp/2)secondBroadcast(e);
+   return;
+ }
  director.defeat();inv.earn(e.stats.reward);
  burst(pos,0x9bf9ee,14);
  e.attack=e.lunge=0;e.action='fallen';
@@ -818,10 +870,18 @@ document.addEventListener('keyup',e=>{
 });
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('wheel',e=>{
- if(mode!=='play'||phase||orbit||e.ctrlKey||e.metaKey||e.altKey||!e.deltaY)return;
+ if(mode!=='play'||phase||orbit||orbitBlend>.12||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+ const units=e.deltaMode,dy=e.deltaY;
+ if(!dy||Math.abs(e.deltaX)>Math.abs(dy))return;
  e.preventDefault();
- if(wheelDelay>0)return;
- wheelDelay=.16;equip(3-inv.snapshot().weapon);
+ // Coalesce fine pixel deltas and their inertia into one gesture. Line/page
+ // wheels and separated mouse notches do not need to reach a pixel threshold.
+ const now=performance.now(),gapMs=now-wheel.at;
+ if(gapMs>125||wheel.amount*dy<0){wheel.amount=0;wheel.consumed=false;}
+ wheel.at=now;wheel.amount+=dy;
+ const notch=units!==0||(Math.abs(dy)>=90&&gapMs>80);
+ if(now-wheel.switched<160||(!notch&&(wheel.consumed||Math.abs(wheel.amount)<24)))return;
+ wheel.switched=now;wheel.consumed=true;equip(3-inv.snapshot().weapon);
 },{passive:false});
 canvas.addEventListener('mousedown',e=>{
  if(mode!=='play'||phase||orbit||orbitBlend>.12)return;
@@ -870,7 +930,16 @@ function suspend(){
  if(mode==='play')setScreen('pause');
 }
 window.addEventListener('blur',suspend);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){stopFrames();suspend();}
+ else invalidate(); // remain paused, and never reacquire the pointer here
+});
+canvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();contextLost=true;stopFrames();suspend();
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+ contextLost=false;refreshProfile();resize();
+});
 
 // A hidden marker is never enough on its own: require distance, no
 // overlap, and either hard cover or a location behind both view axes.
@@ -892,6 +961,8 @@ function enterSector(name){
  }
  scheduleEnemies(0);
 }
+// Leave a half-metre buffer: a ticket cannot immediately be retired at its spawn.
+const spawnRadius=12,retireRadius=spawnRadius+.5;
 function scheduleEnemies(dt){
  const ammo=inv.snapshot().weapons.reduce((sum,w)=>sum+w.ammo+w.reserve,0);
  const difficulty=director.advance(dt,{hp,ammo,safe});
@@ -901,14 +972,14 @@ function scheduleEnemies(dt){
  for(const e of agents){
    if(!e.active||e.boss)continue;
    // Retire only out-of-view stragglers. Never move an active foe.
-   if(e.health>0&&gap(e.pos,p)>12.5&&!seenFromHere(e.pos)){retire(e);continue;}
+   if(e.health>0&&gap(e.pos,p)>retireRadius&&!seenFromHere(e.pos)){retire(e);continue;}
    if(e.health>0||e.hatching)count++;
  }
  const ticket=director.candidate(count,order=>{
    if(order.stage==='detour'&&pumpKey||order.stage==='return'&&gateOpen)return false;
    if((order.stage==='arcade'||order.ambush)&&bossTriggered)return false;
    const point=at(order.at),d=gap(p,point);
-   if(d<(order.ambush?2.1:3.2)||d>14||inSafe(point)||!valid(point.x,point.z,.25))return false;
+   if(d<(order.ambush?2.1:3.2)||d>spawnRadius||inSafe(point)||!valid(point.x,point.z,.25))return false;
    if(agents.some(e=>e.active&&gap(e.pos,point)<1.1))return false;
    return !seenFromHere(point);
  });
@@ -947,15 +1018,20 @@ function resolveAction(e,d,sight,q){
  }
  e.cool=stats.cooldown*q.windup;e.action='recover';
 }
-function bossBeat(e,d,sight){
- if(e.health<=e.stats.hp/2&&e.phase===1){
-   e.phase=2;e.stun=1.05;e.attack=0;e.special=1.6;
-   burst(e.pos.clone().setY(1.8),0xffc473,14);
-   warn('第二次播报　·　脚下的回声来得更快了',2.4);sound('zombie');return;
+function secondBroadcast(e){
+ // Commit on the hit itself, before the next hazard tick. Let an interrupted
+ // first-broadcast ring fade gold without harming the player or other rings.
+ for(const h of hazards)if(h.caster===e){
+   h.damage=0;h.delay=h.left=.24;h.mesh.material.color.setHex(0xffc473);
  }
+ e.phase=2;e.stun=1.05;e.attack=0;e.special=1.6;
+ burst(e.pos.clone().setY(1.8),0xffc473,14);
+ warn('第二次播报　·　脚下的回声来得更快了',2.4);sound('zombie');
+}
+function bossBeat(e,d,sight){
  if(e.special>0||!sight||d>12||e.stun>0||e.attack>0)return;
  const second=e.phase===2,delay=second?1.14:1.52;
- area(p,second?1.82:1.64,delay,second?17:14);
+ area(p,second?1.82:1.64,delay,second?17:14,0xff725b,e);
  e.special=second?4.6:6.5;e.cool=delay;e.stun=.38;
  warn('广播锁定了脚下　·　快离开红圈！',delay);sound('knock');
 }
@@ -1126,18 +1202,24 @@ function updateGuide(){
  const showReticle=mode==='play'&&!phase&&!orbit&&orbitBlend<.15;
  const targetPart=showReticle?scan().part:'';
  canvas.style.filter=wound>0&&!settings.reducedMotion?'sepia(.38) saturate(1.7) brightness('+(1+wound*.4)+')':'';
- if(mode==='play')ui.setHUD({...toolsState(),...chapterFlags(),boss:bossInfo(),objective,prompt,code,aiming:aim&&!orbit,
+ if(mode==='play')ui.setHUD({...toolsState(),...chapterFlags(),quickDelay,boss:bossInfo(),objective,prompt,code,aiming:aim&&!orbit,
   danger:dangerTime>0?danger:'',showReticle,targetPart,hitPart:hit>0?lastHit?.part:'',hitAmount:hit>0?lastHit?.amount:0,
   feedback:!orbit&&feedbackTime>0?feedback:'',power,rescued,orbit});
 }
+function renderScene(){
+ const eye=camera.position;
+ if(hero.root.visible)hero.setDetail?.(0,softwareRendering);
+ if(fish.root.visible)fish.setDetail?.(eye.distanceToSquared(fish.root.position),softwareRendering);
+ for(const e of agents)if(e.actor.root.visible)e.actor.setDetail?.(eye.distanceToSquared(e.pos),softwareRendering);
+ renderer.render(scene,camera);
+}
+let mapElapsed=0;
 function tick(dt){
  // Do not advance simulation, scene particles or clock behind an overlay.
- updateMap();
  if(mode==='play'){
    clock+=dt;world.update(dt);age+=dt;
    // Simulation timers are paused with the game.
    shot=Math.max(0,shot-dt);step-=dt;invincible-=dt;wound-=dt;hit-=dt;noise-=dt;feedbackTime-=dt;shake=Math.max(0,shake-dt*.38);
-   wheelDelay=Math.max(0,wheelDelay-dt);
    if(reload>0){reload=Math.max(0,reload-dt);if(!reload)inv.reload();}
    move(dt);advanceChapter(dt);
    if(mode==='play'&&!phase)advanceItems(dt);
@@ -1145,19 +1227,34 @@ function tick(dt){
  }
  if(mode==='play'){
    advanceFX(dt);frameCamera(dt);updateGuide();
-   renderer.render(scene,camera);
+   // Opening a map/panel refreshes it synchronously in setScreen. During play
+   // the small route display does not need to recalculate on every frame.
+   mapElapsed+=dt;
+   if(repaint||mapElapsed>=.05){mapElapsed=0;updateMap();}
+   renderScene();
  }else if(repaint){
    guide.visible=false;
    if(!clock)frameCamera(0);
-   renderer.render(scene,camera);
+   renderScene();
  }
  repaint=false;
 }
+// One pending request at most. Static menus sleep after a single repaint;
+// throttling uses elapsed time, not a fixed simulation step per rendered frame.
+function drawFrame(now){
+ frameId=null;
+ if(document.hidden||contextLost||(!repaint&&mode!=='play'))return;
+ if(!repaint&&now+.75<nextFrame){scheduleFrame();return;}
+ const interval=1000/fpsLimit;
+ const dt=lastFrame===null?0:clamp((now-lastFrame)/1000,0,.067);
+ lastFrame=now;
+ // Carry fractional cadence (e.g. 24 on a 60 Hz display) but never catch up
+ // missed work after a slow frame, hidden tab or graphics context restore.
+ nextFrame=nextFrame===0||now-nextFrame>=interval||repaint?now+interval:nextFrame+interval;
+ tick(dt);
+ if(mode==='play')scheduleFrame();
+}
 reset();setScreen('intro');
-let last=performance.now();
-renderer.setAnimationLoop(now=>{
- const dt=clamp((now-last)/1000,.00001,.067);last=now;tick(dt);
-});
 if(testing)window.__PHOEBE_TEST__={
  start,resume,restart:start,interact,key:handle,harm,
  // Only in Vite dev mode with ?test=1: isolate a stationary, visible
@@ -1182,6 +1279,8 @@ if(testing)window.__PHOEBE_TEST__={
  state(){return {mode,...toolsState(),...chapterFlags(),boss:bossInfo(),safe,pump:pump.snapshot(),
   difficulty:{...director.difficulty},encounters:director.snapshot(),power,rescued,code,input,phase,answer,player:[p.x,p.z],markers:m,
   age,clock,aiming:aim,orbit,orbitYaw,heroYaw:hero.root.rotation.y,camera:camera.position.toArray(),reload,
+  rendering:{path:renderPath,fpsLimit,width:canvas.width,height:canvas.height,
+   frame:renderer.info.render.frame,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},
   archive:frameFound,key:hasKey,archiveIndex,archiveFeedback,
   grabbed:[...grabbed],settings:{...settings},lastHit:lastHit&&{...lastHit},
   quickDelay,flight:flight?.id??null,danger:dangerTime>0?danger:'',

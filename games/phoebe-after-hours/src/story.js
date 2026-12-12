@@ -11,7 +11,7 @@ export const pages = {
     '02 / 夜班', '白鲸百货 · 西侧配电箱', '请勿敲击玻璃',
     '灯亮了。东边的展缸里传来三声轻响。隔壁那扇玻璃也跟着响了三声。',
     '菲比：「……那我换个敲法呢？」',
-    '去东边看看'
+    '去失物招领处'
   ],
   fish: [
     '03 / 失物招领', '水族展区', '玻璃另一侧',
@@ -22,7 +22,7 @@ export const pages = {
   boss: [
     '04 / 闭店播报', '潮汐剧场', '最后一位顾客',
     '帷幕后伸出一只手，把「营业中」的牌子翻了过来。那只手还套着白鲸百货的工牌。',
-    '大肥鱼：「它每次都说最后一个，可它从来不数我。」',
+    '大肥鱼：「你看它手里。……那是我弟的号码牌。」',
     '走进剧场'
   ],
   win: [
@@ -39,9 +39,46 @@ export const pages = {
   ]
 }
 
-// The journal is optional. Nothing here gates the puzzle, and no stored number
-// is the answer: one of the two responses matches this attempt.
+// Two optional receipts hitch a ride on existing pickups. React to the
+// world's pickup flags, not stock in the bag: using or selling the contents
+// must not erase a lead. No counterfoil is a key or a puzzle password.
+function counterfoil(snapshot) {
+  const bakery=snapshot.grabbed?.[3], dispatch=snapshot.grabbed?.[4]
+  if (bakery && dispatch) {
+    return ['071 · 两联齐了', '两张纸拼在一起，铅笔字终于连上了：「来接姐姐的人，也要有一份。」后面画了三只歪歪扭扭的纸袋。']
+  }
+  if (bakery) return ['071 · 存根 1/2', '「牛奶饼干。整的留给弟弟。」下面还有一行小字，撕掉了半边。取货联送去了游艺回廊北边的打包间。']
+  if (dispatch) return ['071 · 取货联 1/2', '「……也要有一份。」这张取货联只剩后半句。存根留在了北侧泵房东边的饼干房。']
+  return null
+}
+
+// The journal is optional. The current objective and quest items remain
+// visible in the pack even while reading the side story.
 export function journal(snapshot = {}) {
+  const slip=counterfoil(snapshot)
+  if (snapshot.seal) {
+    if (slip) return slip
+    return ['离场凭证 · 背面', '人数那栏印着「二」。大肥鱼用指甲在旁边划了一道。她划得很慢，没把纸弄破。']
+  }
+  if (snapshot.bossDead) {
+    return ['谢幕', '最后一排还坐着一张工牌。台前那张新打的票，没人来拿。']
+  }
+  if (snapshot.bossTriggered) {
+    return ['闭店广播 · 底稿', '「最后一位顾客」后面空了一行。广播停顿时，台下的光圈才从脚边漫开。']
+  }
+  if (slip) return slip
+  if (snapshot.gateOpen) {
+    return ['检票须知', '「儿童免票，须有亲属陪同。」最后四个字被描了好几遍。打包间里还有一份没人取的饼干。']
+  }
+  if (snapshot.pumpKey) {
+    return ['一截蓝毛线', '大肥鱼把毛线绕在了手指上。泵房南侧的检修门开了，门那头正对着我们合过闸的配电箱。']
+  }
+  if (snapshot.doorSeen) {
+    return ['余晖的交班条', '「货运钥匙在北侧泵房。顺路的话，替我看一眼隔壁饼干房的第 071 号订单。来领的人还没回去。」']
+  }
+  if (snapshot.shutterSeen) {
+    return ['南门的退票', '纸上压着一枚剧场的章。小字从右往左印，翻到背面才看清：「经东侧货运闸门入场。」']
+  }
   if (snapshot.rescued) {
     return ['寻人启事 · 背面', '纸背画着一大一小两条鱼。小的那条在吐泡泡，每个泡泡里都歪歪扭扭写着「姐」。']
   }
@@ -80,8 +117,7 @@ export const lines = {
   }
 }
 
-// Optional extension between power and tank. Import only when the desk and
-// locker interactions exist; this module never changes play state by itself.
+// The screen comes first; the physical locker still has to be found.
 export const archive = {
   frames: [
     { time: '21:16', label: '失物台', text: '男孩把小票撕成两半。一半塞进白鲸嘴里，另一半攥在手里。', real: true },
@@ -104,18 +140,18 @@ export const archive = {
   objectives: {
     desk: '前往失物招领处',
     frame: '找出重播前的最后一段录像',
-    locker: '在白鲸柜里找半张小票',
+    locker: '按录像里的图案找寄存柜',
     tank: '用钥匙打开东侧展缸'
   }
 }
 
-// Optional authored beats for the expanded staff route. These carry no game state.
+// Authored beats for the staff route. These carry no game state.
 export const chapterOne = {
-  exitLocked: '闸机吐出一张空白纸。大肥鱼翻到背面，手写的小字还湿着：「没有离场凭证，不要进剧场。」',
+  exitLocked: '南门吐出一张退票：「离场凭证请到潮汐剧场领取。」背面有人添了一句：「走东边的货运闸门。」',
   safeRoom: '余晖：「这间屋没有喇叭。要是听见有人说欢迎光临，就别转身。」',
   pumpKey: '钥匙缠着一截蓝色毛线。大肥鱼认出来了，没问是谁系的。',
   returnThreat: '来时没响过的员工铃，隔着拐角响了一下。',
   arena: '广播：「请最后一名顾客离店。」它重复了一次，第二次却换成了菲比的声音。',
-  afterBoss: '打印机卡了一下，吐出一张温热的纸。最下面一行，第一次不是 21:17。',
+  afterBoss: '北边的打包间传来落锁松开的声音。舞台前，打印机吐出一张离场凭证。',
   exitReady: '大肥鱼：「这下关门了吗？」菲比：「关的是它们那边。」'
 }

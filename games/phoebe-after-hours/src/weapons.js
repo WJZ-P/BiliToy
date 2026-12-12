@@ -12,6 +12,16 @@ const solids = {
   rim: new T.TorusGeometry(.428,.072,5,16),
   orb: new T.IcosahedronGeometry(.5,1),
 };
+// Higher tessellation only for close inspection. In-world props retain the
+// lower vertex budget and both versions keep the same material batches.
+const closeSolids = {
+  ...solids,
+  ball: new T.SphereGeometry(.5,24,14),
+  cyl: new T.CylinderGeometry(.5,.5,1,24).rotateX(Math.PI/2),
+  bell: new T.CylinderGeometry(.34,.5,1,24).rotateX(Math.PI/2),
+  rim: new T.TorusGeometry(.428,.072,8,28),
+  orb: new T.IcosahedronGeometry(.5,2),
+};
 const paint = new T.MeshStandardMaterial({
   vertexColors:true, flatShading:true, roughness:.52, metalness:.17,
   emissive:0x1b1b32, emissiveIntensity:.28
@@ -24,10 +34,10 @@ const C = {
   snow:0xfffbeb, ivory:0xede0ba, lagoon:0x3c326c, amber:0xffab42,
   foam:0x66c9b8, ocean:0x287b84, pearl:0xffefcb, cyan:0x57f8ff
 };
-function makeBatch(parent,name,bright=false){
+function makeBatch(parent,name,bright=false,detail=false){
   const xyz=[],rgb=[],v=new T.Vector3(),m=new T.Matrix4();
   function add(shape,col,x,y,z,w,h,d,rx=0,ry=0,rz=0){
-    const g=typeof shape==='string'?solids[shape]:shape;
+    const g=typeof shape==='string'?(detail?closeSolids:solids)[shape]:shape;
     const p=g.attributes.position,c=new T.Color(col);
     m.makeRotationFromEuler(new T.Euler(rx,ry,rz));
     m.scale(new T.Vector3(w,h,d));m.setPosition(x,y,z);
@@ -64,15 +74,16 @@ function sparkle(b,c,x,y,z,size,side=false){
   b.add('jewel',c,x,y,z,size*.39,size,size*.2,0,rot);
   b.add('jewel',c,x,y,z,size*.86,size*.37,size*.2,0,rot);
 }
-function template(slot){
-  if(kit.has(slot))return kit.get(slot);
+function template(slot,detail=false){
+  const cacheKey=slot+(detail?2:0);
+  if(kit.has(cacheKey))return kit.get(cacheKey);
   const obj=new T.Group(), whale=slot===2;
   obj.name=whale?'whale-song':'starlight';
-  const shell=makeBatch(obj,'enamel'), glow=makeBatch(obj,'inlay',true);
+  const shell=makeBatch(obj,'enamel',false,detail), glow=makeBatch(obj,'inlay',true,detail);
   const emitter=node(obj,'light-origin',0,whale ? .111 : .113,whale ? -.462 : -.369);
   const wheel=node(obj,'chime',0,.113,whale?-.363:-.276);
-  const orbit=makeBatch(wheel,'constellation',true);
-  const tips=makeBatch(emitter,'nova',true);
+  const orbit=makeBatch(wheel,'constellation',true,detail);
+  const tips=makeBatch(emitter,'nova',true,detail);
   const tone=whale?C.cyan:C.amber;
   // Wrapped pendant and the star clasp align with the courier's glove.
   shell.profile(C.ink,[[-.073,-.088],[.009,-.096],[.04,.022],[.027,.102],[-.043,.089],[-.062,-.004]],.073);
@@ -159,11 +170,11 @@ function template(slot){
   tips.add('jewel',0xfff9db,0,0,-.052,.058,.217,.046);
   tips.add('jewel',0xfff9db,0,0,-.052,.238,.051,.046);
   tips.done();emitter.visible=false;shell.done();glow.done();orbit.done();
-  kit.set(slot,obj);return obj;
+  kit.set(cacheKey,obj);return obj;
 }
 
-export function createWeapon(slot=1){
-  return template(Number(slot)===2?2:1).clone(true);
+export function createWeapon(slot=1,{detail=false}={}){
+  return template(Number(slot)===2?2:1,detail).clone(true);
 }
 
 export function attachWeapon(wrist){
@@ -223,26 +234,25 @@ export function mountWeaponPreview(canvas){
   rim.position.set(-2,1,-2);
   const cradle=node(scene,'showroom');
   scene.add(light,key,rim);
-  const models=[createWeapon(1),createWeapon(2)];
+  const models=[createWeapon(1,{detail:true}),createWeapon(2,{detail:true})];
   models[0].position.set(0,-.079,.127);
   models[1].position.set(0,-.074,.121);
   models.forEach(g=>cradle.add(g));
   const wheels=models.map(g=>g.getObjectByName('chime'));
-  let slot=0, angle=-2.06, pitch=-.12, hold=false, px=0,py=0, locked=false;
-  let frame=0,last=-1,disposed=false;
-  const rm=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  let slot=0, angle=-2.06, pitch=-.12, hold=false, px=0,py=0;
+  let frame=0,disposed=false;
   canvas.style.touchAction='none';
   canvas.style.cursor='grab';
   canvas.setAttribute('aria-label','拖动旋转查看 3D 装备');
   function show(value){
     const index=Number(value)===2?1:0;
-    if(slot!==index){angle=-2.06;pitch=-.12;locked=false;}
+    if(slot!==index){angle=-2.06;pitch=-.12;}
     slot=index;models.forEach((g,i)=>g.visible=i===slot);
-    last=-1;
+    requestDraw();
   }
   function start(e){
     if(e.button!==0)return;
-    hold=true;locked=true;px=e.clientX;py=e.clientY;
+    hold=true;px=e.clientX;py=e.clientY;
     canvas.style.cursor='grabbing';canvas.setPointerCapture?.(e.pointerId);
     e.preventDefault();e.stopPropagation();
   }
@@ -250,18 +260,20 @@ export function mountWeaponPreview(canvas){
     if(!hold)return;
     angle+=(e.clientX-px)*.014;
     pitch=T.MathUtils.clamp(pitch+(e.clientY-py)*.013,-1.35,1.35);
-    px=e.clientX;py=e.clientY;last=-1;
+    px=e.clientX;py=e.clientY;requestDraw();
   }
   function end(){hold=false;canvas.style.cursor='grab';}
-  function draw(t){
-    if(disposed)return;
-    frame=requestAnimationFrame(draw);
-    if(document.hidden||!canvas.isConnected)return;
-    if(last>=0&&(t-last<1000/30||rm?.matches))return;
-    const scale=Math.min(1.6,window.devicePixelRatio||1);
+  // Render only when opened, resized, switched or dragged; an idle menu
+  // should not continually render a second scene and copy it to a 2D canvas.
+  function requestDraw(){
+    if(!frame&&!disposed&&!document.hidden)frame=requestAnimationFrame(draw);
+  }
+  function draw(){
+    frame=0;
+    if(disposed||document.hidden||!canvas.isConnected)return;
+    const scale=Math.min(1.5,window.devicePixelRatio||1);
     const w=Math.max(1,Math.round(canvas.clientWidth*scale)),h=Math.max(1,Math.round(canvas.clientHeight*scale));
     if(w<5||h<5)return;
-    last=t;
     if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
     // A near top-down inspection turns the long silhouette vertical, so
     // frame it a bit wider while tilting instead of cropping the jewels.
@@ -271,20 +283,23 @@ export function mountWeaponPreview(canvas){
       camera.right=camera.top*aspect;camera.left=-camera.right;camera.updateProjectionMatrix();
     }
     if(r.domElement.width!==w||r.domElement.height!==h)r.setSize(w,h,false);
-    const a=locked||rm?.matches?0:Math.sin(t*.00072)*.31;
-    cradle.rotation.set(pitch,angle+a,-.085,'XYZ');
-    if(!rm?.matches)wheels[slot].rotation.z=t*.00039;
+    cradle.rotation.set(pitch,angle,-.085,'XYZ');
+    wheels[slot].rotation.z=angle*.19;
     r.render(scene,camera);ctx.clearRect(0,0,w,h);ctx.drawImage(r.domElement,0,0);
   }
   const events=[['pointerdown',start],['pointermove',rotate],['pointerup',end],
     ['pointercancel',end],['lostpointercapture',end]];
   for(const [key,fn] of events)canvas.addEventListener(key,fn);
-  const resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>{last=-1;}):null;
+  const resize=typeof ResizeObserver==='function'?new ResizeObserver(requestDraw):null;
   resize?.observe(canvas);
-  show(1);frame=requestAnimationFrame(draw);
+  document.addEventListener('visibilitychange',requestDraw);
+  window.addEventListener('resize',requestDraw);
+  show(1);
   return {show,dispose(){
     if(disposed)return;
     disposed=true;cancelAnimationFrame(frame);resize?.disconnect();
+    document.removeEventListener('visibilitychange',requestDraw);
+    window.removeEventListener('resize',requestDraw);
     for(const [key,fn] of events)canvas.removeEventListener(key,fn);
     scene.clear();ctx.clearRect(0,0,canvas.width,canvas.height);
     if(--shopUsers===0)idleTimer=setTimeout(()=>{
