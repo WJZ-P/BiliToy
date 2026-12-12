@@ -98,15 +98,16 @@ export function createLevel(scene) {
     g.font='900 '+size+'px "Microsoft YaHei", "PingFang SC", system-ui, sans-serif';
     g.fillStyle=c; g.fillText(s,x,y);
   }
+  function paintSign(g,W,H,title,small,color,bg) {
+    g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=color;
+    g.fillRect(5,5,3,H-10);g.fillRect(W-8,5,3,H-10);
+    const size=Math.min(H*(small?.53:.65),395/Math.max(1,[...title].length*.9));
+    text(g,title,W/2,H*(small?.37:.5),Math.round(size),color);
+    if(small)text(g,small,W/2,H*.78,Math.min(21,Math.round(H*.2)),color);
+  }
   function sign(title,small,x,y,z,w,h,color='#8df5ed',angle=0,bg='#14273a') {
     const H=Math.max(64,Math.round(448*h/w));
-    const tex=canvas(448,H,(g,W,H)=>{
-      g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle=color;
-      g.fillRect(5,5,3,H-10);g.fillRect(W-8,5,3,H-10);
-      const size=Math.min(H*(small?.53:.65),395/Math.max(1,[...title].length*.9));
-      text(g,title,W/2,H*(small?.37:.5),Math.round(size),color);
-      if(small)text(g,small,W/2,H*.78,Math.min(21,Math.round(H*.2)),color);
-    });
+    const tex=canvas(448,H,(g,W,H)=>paintSign(g,W,H,title,small,color,bg));
     return art(tex,x,y,z,w,h,angle);
   }
   const deep=0x13253a, metal=0x34495a, rail=0x577b85, gold=0xc19968, navy=0x1c3449;
@@ -958,6 +959,7 @@ export function createLevel(scene) {
   const supplyTints={light:0xffda8b,tide:0x7ce6f3,medkit:0xa4edc8,flash:0xdabaff,bubble:0xffacc5};
   const rackLabels=['微光','潮汐','急救包','闪光','泡泡','微光','潮汐'];
   const rackOffsets=[null,null,[-.8,0],[.8,0],[0,-.86],[0,.61],[.76,0]];
+  const orderRacks=[];
   const crates = markers.supplies.map(([x,z],i)=>{
     const type=markers.supplyTypes[i],tint=supplyTints[type],rack=rackOffsets[i];
     const g=new T.Group();g.name='supply'+i;stage.add(g);
@@ -970,7 +972,9 @@ export function createLevel(scene) {
       sign(rackLabels[i],type.toUpperCase(),X-.1*Math.sign(dx),1.48,Z-.1*Math.sign(dz),1.19,.41,'#'+tint.toString(16),dir);
       if(i===3||i===4){
         const stub=i===3?'071　存根':'071　取货联';
-        sign(stub,'TAB  ›  J',X-.115*Math.sign(dx),1.98,Z-.115*Math.sign(dz),1.26,.5,'#563327',dir,'#ffe2ab');
+        const placard=sign(stub,'TAB  ›  J',X-.115*Math.sign(dx),1.98,Z-.115*Math.sign(dz),1.26,.5,'#563327',dir,'#ffe2ab');
+        placard.name='order-071-'+i;
+        orderRacks.push({i,stub,other:i===3?'打包间':'饼干房',map:placard.material.map,title:stub});
       }
       g.rotation.y=dir;x=X-.16*Math.sign(dx);z=Z-.16*Math.sign(dz);y=.91;
     }
@@ -982,6 +986,25 @@ export function createLevel(scene) {
     for(const s of [-1,1])mesh(g,cube,dark,s*.205,.155,0,.049,.30,.383);
     return g;
   });
+
+  // Reuse the existing two sign textures. Only a successful pickup or a
+  // checkpoint restore can flip a placard. No frame loop or extra mesh.
+  function setSupply(i,visible){
+    if(!crates[i])return;
+    crates[i].visible=visible;
+    if(i!==3&&i!==4)return;
+    const both=orderRacks.every(r=>!crates[r.i].visible);
+    for(const r of orderRacks){
+      const taken=!crates[r.i].visible;
+      const title=both?'071　两联齐了':taken?'另一联在'+r.other:r.stub;
+      if(r.title===title)continue;
+      const c=r.map.image;
+      const caption=both?'2 / 2    ·    TAB  ›  J':taken?'071    ·    1 / 2':'TAB  ›  J';
+      paintSign(c.getContext('2d'),c.width,c.height,title,caption,
+        taken?'#d1fff1':'#563327',taken?'#154441':'#ffe2ab');
+      r.title=title;r.map.needsUpdate=true;
+    }
+  }
 
   // Scattered receipts, inlaid fixtures and debris, all inside a static batch.
   for(let i=0;i<50;i++){
@@ -1052,5 +1075,5 @@ export function createLevel(scene) {
   }
   setPower(false);
   return {colliders,markers,bounds,floorPlan,routes,gates,setPower,setArchive,setKey,setRescued,
-    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply(i,visible){if(crates[i])crates[i].visible=visible}};
+    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply};
 }

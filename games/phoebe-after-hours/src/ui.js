@@ -1,13 +1,14 @@
 import './ui.css'
 import {mountWeaponPreview} from './weapons.js'
 import {BAG_SIZE,ITEMS} from './inventory.js'
-import {pages, journal, archive} from './story.js'
+import {pages, journal, archive, storyPage, hasOrder071} from './story.js'
 import {musicCredits} from './music.js'
 
 const portraits = import.meta.glob('./ui-art/phoebe-armory.webp', {eager:true,query:'?url',import:'default'})
 const armory = Object.values(portraits)[0]
 const cover=Object.values(import.meta.glob('./ui-art/chapter-cover.webp',{eager:true,query:'?url',import:'default'}))[0]
 const afterglow=Object.values(import.meta.glob('./ui-art/afterglow.webp',{eager:true,query:'?url',import:'default'}))[0]
+const order071=Object.values(import.meta.glob('./ui-art/order-071.webp',{eager:true,query:'?url',import:'default'}))[0]
 for(const url of [cover,armory].filter(Boolean)){
   const poster=new Image()
   poster.src=url
@@ -39,7 +40,7 @@ const keys=[
 const controls='<div class="ah-controls">'+[0,2,4,5,8,9,10,11].map(i=>`<span><b>${keys[i][0]}</b> ${keys[i][1]}</span>`).join('')+'</div>'
 const pad=n=>String(Math.max(0,Math.ceil(Number(n)||0))).padStart(2,'0')
 const html=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const labelTime=t=>`${pad(Math.floor((t||0)/60))}:${pad((t||0)%60)}`
+const labelTime=t=>`${pad(Math.floor((t||0)/60))}:${pad(Math.floor((t||0)%60))}`
 function icon(name) {
   const paths={
     '1':'<path d="m8 24 9-10h29l5 5-4 11H29l-6 10H12l5-13H8z"/><path d="m32 16 2 5 5 2-5 1-2 5-2-5-4-1 4-2ZM13 21h5m4 9h4"/>',
@@ -52,14 +53,14 @@ function icon(name) {
   return `<svg viewBox="0 0 60 50" class="ah-symbol" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[name]||paths.whale}</svg>`
 }
 
-export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventoryAction,onMerchantBuy,onArchiveSelect,onArchiveCommit}={}) {
+export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,onSettingsChange,onInventoryAction,onMerchantBuy,onArchiveSelect,onArchiveCommit}={}) {
   const ui = document.getElementById('ui') || document.body.appendChild(document.createElement('div'))
   ui.id='ui'
   ui.innerHTML=`<div class="ah-hud" hidden>
     <div class="ah-hurt"></div>
     <div class="ah-boss" hidden><div><strong></strong><span></span></div><div class="ah-boss-track"><i></i></div></div>
-    <div class="ah-danger"></div>
-    <div class="ah-guide"><div class="ah-kicker"><i></i>白鲸百货　/　01</div><strong class="ah-objective"></strong><div class="ah-code"></div><span class="ah-feedback"></span></div>
+    <div class="ah-danger" role="status" aria-atomic="true"></div>
+    <div class="ah-guide"><div class="ah-kicker"><i></i>白鲸百货　/　01</div><strong class="ah-objective"></strong><div class="ah-code"></div><span class="ah-feedback" role="status" aria-atomic="true"></span></div>
     <div class="ah-vitals"><div><b>＋</b><span class="ah-hp"></span><small>HP</small></div><div class="ah-track"><i></i></div>
       <div class="ah-baghint"><kbd>Tab</kbd> 背包 <span></span></div></div>
     <div class="ah-mag"><div class="ah-load"><b></b><span></span></div><small></small></div><div class="ah-quickbar"></div>
@@ -72,7 +73,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       </svg>
       <span class="ah-hit-value"></span>
     </div>
-    <div class="ah-notice"><div class="ah-prompt"></div></div>
+    <div class="ah-notice"><div class="ah-prompt" role="status" aria-atomic="true"></div></div>
   </div><section class="ah-panel" role="dialog" aria-modal="true" hidden></section>`
   const q=s=>ui.querySelector(s)
   const f=Object.fromEntries(['hud','panel','guide','boss','quickbar','reticle','objective','code','prompt','feedback','hp','mag','hurt','track'].map(s=>[s,q('.ah-'+s)]))
@@ -95,6 +96,15 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(msg)put(msg,storageOK?'已保存至此浏览器':'当前仅在本次游戏内有效')
   }
   function put(el,val){ const next=String(val??'');if(el.textContent!==next)el.textContent=next }
+  function setPrompt(value){
+    const text=String(value??'')
+    if(f.prompt.textContent===text)return
+    const match=/^([ER])(\s+.+)$/s.exec(text)
+    if(!match){put(f.prompt,text);return}
+    const key=document.createElement('kbd')
+    key.textContent=match[1]
+    f.prompt.replaceChildren(key,match[2])
+  }
   function syncReticle(s){
     const visible=!!s.showReticle&&!s.orbit
     if(f.reticle.hidden===visible)f.reticle.hidden=!visible
@@ -154,7 +164,8 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       const hint=held.ammo||held.reserve?'R 补能':other?.ammo||other?.reserve?'滚轮换装':'能量耗尽'
       put(slotLabel,`${held.name} · ${ITEMS[held.ammoId].name}　${hint}`)
     }
-    for(const k of ['objective','prompt','code','feedback'])if(k in s)put(f[k],s[k])
+    if('prompt' in s)setPrompt(s.prompt)
+    for(const k of ['objective','code','feedback'])if(k in s)put(f[k],s[k])
     f.hud.classList.toggle('ah-aim',!!s.aiming)
     f.hud.classList.toggle('ah-orbit',!!s.orbit)
   }
@@ -169,6 +180,22 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
   }
   function focus(target) { (q(target)||q('.ah-panel button:not(:disabled)'))?.focus({preventScroll:true}) }
   const a=(cmd,name,more='')=>`<button type="button" data-action="${cmd}" ${more}>${name}</button>`
+  // Checkpoint metadata is read only as a menu opens. Storage can be
+  // unavailable or invalid; neither situation should block a new game.
+  function readCheckpoint(){
+    if(typeof onContinue!=='function')return null
+    try{
+      const save=getCheckpoint?.()
+      return typeof save?.label==='string'&&save.label.trim()?save:null
+    }catch{return null}
+  }
+  function checkpointLine(save){
+    if(!save)return ''
+    const time=Number.isFinite(save.seconds)&&save.seconds>=0?
+      `<time aria-label="游戏时长">${labelTime(save.seconds)}</time>`:''
+    const ephemeral=save.persistent===false?'<small>仅本次页面有效，刷新后将丢失</small>':''
+    return `<div class="ah-last-save"><b>检查点</b><span>${html(save.label)}</span>${time}${ephemeral}</div>`
+  }
   const summary=()=>`<div class="ah-mission">
     <div class="ah-cap"><i></i> 当前目标</div>
     <strong>${html(snapshot.objective||'查明求救信号的来源')}</strong>
@@ -197,7 +224,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         <div class="ah-chapter">
           <div class="ah-whale">${icon('whale')}</div>
           <div class="ah-cap">第一章  /  AFTER HOURS</div>
-          <p>闭店之后</p>${summary()}
+          <p>闭店之后</p>${summary()}${checkpointLine(readCheckpoint())}
         </div>
       </div>
       <footer class="ah-legend"><span><kbd>↑</kbd><kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 确定</span><span><kbd>Esc</kbd> 继续</span></footer>`, `[data-action="${primary}"]`)
@@ -229,7 +256,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(surface){
       const report=()=>{
         const {renderPath,fpsLimit}=surface.dataset
-        const label=renderPath==='software'?'软件渲染（CPU）':renderPath==='hardware-likely'?'可能使用硬件加速':'加速状态未知'
+        const label=renderPath==='software'?'软件渲染（CPU）':renderPath==='hardware-likely'?'可能使用硬件加速':'加速状态未知 · 节能'
         put(info,`WebGL 2 · ${label} · ${surface.width} × ${surface.height}${fpsLimit?' · 上限 '+fpsLimit+' FPS':''}`)
         info.classList.toggle('ah-software',renderPath==='software')
         info.hidden=false
@@ -259,11 +286,12 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
   function confirmMenu(){
     present('confirm',`${top('重新开始？')}<div class="ah-confirm">
       <div class="ah-cap">本局进度将重置</div><p>从商场入口重新出发？</p>
-      <span>当前的补给、供电和救援进度不会保留。游戏设置不受影响。</span>
+      <span>${readCheckpoint()?'当前检查点和本局进度将被重置。':'本局的补给、供电和救援进度不会保留。'}游戏设置不受影响。</span>
       <div>${a('back','取消 <kbd>Esc</kbd>')}${a('restart','确认重开')}</div>
       </div>`,'.ah-confirm [data-action="back"]')
   }
   function handleEscape(){
+    if(sub==='fresh'){setFreshConfirm(false);return true}
     if(pending){cancelTrade();return true}
     if(active!=='pause'||sub==='root')return false
     pauseMenu(sub);return true
@@ -308,6 +336,13 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(snapshot.pumpKey||snapshot.hasPumpKey)keys.push('货运钥匙')
     if(snapshot.seal||snapshot.hasSeal)keys.push('离场凭证')
     return {name,body,keys}
+  }
+  function notePreview(name){
+    if(!order071||!name.startsWith('071'))return icon('note')
+    const side=hasOrder071(snapshot)?'both':snapshot.grabbed?.[3]?'left':snapshot.grabbed?.[4]?'right':''
+    if(!side)return icon('note')
+    const caption={left:'第 071 号订单的左半张存根',right:'第 071 号订单的右半张取货联',both:'第 071 号订单的两联拼在一起，纸上画着三只小纸袋。'}
+    return `<img class="ah-order-paper" src="${order071}" data-side="${side}" draggable="false" alt="${caption[side]}">`
   }
   function inventory(msg=''){
     const {hp=100,maxHp=100,pack,quickSlots,quickCounts}=snapshot
@@ -357,7 +392,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       </div>
       <article class="ah-inspect">
         <div class="ah-cap"><i></i>${note?'随身档案':`物品栏　 /　 ${pad(selected+1)}`}</div>
-        <div class="ah-study">${gear?'<canvas class="ah-rig" aria-label="装备预览"></canvas>':item?packIcon(item.id):note?icon('note'):'<b class="ah-empty">＋</b>'}
+        <div class="ah-study">${gear?'<canvas class="ah-rig" aria-label="装备预览"></canvas>':item?packIcon(item.id):note?notePreview(name):'<b class="ah-empty">＋</b>'}
           <span>${caption}</span></div>
         <div class="ah-itemname"><strong>${text}</strong><small>${meta}</small></div>
         <p>${html(detail)}</p>
@@ -611,6 +646,59 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     for(const btn of panel.querySelectorAll('[data-frame]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.frame)===i))
     if(opening||document.activeElement?.matches?.('[data-frame]'))focus(`[data-frame="${i}"]`)
   }
+  function storyActions(key,label){
+    const save=key==='intro'||key==='lose'?readCheckpoint():null
+    if(!save)return a('story',`${label} <span>⟶</span>`,'class="ah-action"')
+    return `<div class="ah-saved">
+      ${checkpointLine(save)}
+      <div class="ah-start-choice">
+        ${a('continue',`${key==='lose'?'从检查点重试':'继续游戏'} <span>⟶</span>`,'class="ah-action"')}
+        ${a('fresh','重新开始','class="ah-fresh"')}
+      </div>
+      <div class="ah-fresh-check" role="group" aria-labelledby="ah-fresh-question" hidden>
+        <strong id="ah-fresh-question">清除当前检查点，从商场入口重新开始？</strong>
+        ${a('cancelFresh','取消 <kbd>Esc</kbd>','class="ah-fresh"')}
+        ${a('confirmFresh','确认重开','class="ah-fresh ah-confirm-fresh"')}
+      </div>
+      <div class="ah-load-warning" role="alert"></div>
+    </div>`
+  }
+  function setFreshConfirm(open){
+    const actions=q('.ah-start-choice'), confirm=q('.ah-fresh-check')
+    if(!actions||!confirm)return
+    sub=panel.dataset.sub=open?'fresh':'root'
+    actions.hidden=open;confirm.hidden=!open
+    focus(open?'[data-action="cancelFresh"]':'[data-action="fresh"]')
+  }
+  function selectStoryAction(btn){
+    if(!btn?.isConnected||btn.disabled||btn.closest('[hidden]'))return
+    const action=btn.dataset.action
+    if(action==='fresh'){setFreshConfirm(true);return}
+    if(action==='cancelFresh'){setFreshConfirm(false);return}
+    if(action==='continue'){
+      // The engine changes screens only after it has validated the save.
+      // Never silently replace a failed restore with a fresh start.
+      if(onContinue?.()===false&&btn.isConnected){
+        put(q('.ah-load-warning'),'无法读取这个检查点。请重试，或选择重新开始。')
+      }
+      return
+    }
+    if(action!=='story'&&!(action==='confirmFresh'&&sub==='fresh'))return
+    const cb=active==='intro'?onStart:active==='lose'||active==='win'?onRestart:onResume
+    hidePanel()
+    cb?.()
+  }
+  function activateStoryAction(){
+    if(!pages[active])return false
+    const current=document.activeElement
+    // A click on the backdrop may have blurred the last button. The default
+    // for a pending destructive prompt is always cancel, never overwrite.
+    const focused=panel.contains(current)&&current?.matches('button')&&!current.closest('[hidden]')
+    const button=focused?current:q(sub==='fresh'?'[data-action="cancelFresh"]':'.ah-action')
+    if(!button)return false
+    selectStoryAction(button)
+    return true
+  }
   function showPanel(key,extra={}){
     if(key===active){
       if(key==='archive'){Object.assign(snapshot,extra);syncArchive()}
@@ -629,22 +717,24 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
     if(key==='pause'){pauseMenu();return}
     if(key==='archive'){archiveMenu();return}
     if(!pages[key]){hidePanel();return}
-    const [index,name,title,body,quote,action]=pages[key]
+    const [index,name,title,body,quote,action]=storyPage(key,snapshot)
     panel.setAttribute('aria-label',title)
     const illustrated=key==='intro'
     panel.classList.toggle('ah-cover-on',illustrated)
     const image=illustrated&&(cover||armory)?`<img class="ah-cover" src="${cover||armory}" alt="">`:''
+    const ending=key==='win'&&order071&&hasOrder071(snapshot)
+    const sceneArt=ending?`<img class="ah-order-ending" src="${order071}" alt="拼好的第 071 号订单和三只纸袋。">`:illustrated?'':panelArt(key)
     panel.innerHTML=`<div class="ah-film"></div>
       ${illustrated?image:`
       <div class="ah-room"><span>白鯨<br>百貨</span></div>
-      <div class="ah-glow"></div><div class="ah-hero">${panelArt(key)}</div>
+      <div class="ah-glow"></div><div class="ah-hero">${sceneArt}</div>
       <div class="ah-rain"></div>`}<div class="ah-shade"></div>
       <header class="ah-filmhead"><span><i></i> WHITE WHALE　/　AFTER HOURS</span><span>${index}</span></header>
       <article class="ah-copy">
         <div class="ah-name">${name}</div><h1>${title}</h1>
         <div class="ah-text">${body}</div>
         <div class="ah-quote">${quote}</div>
-        <button class="ah-action" type="button">${action} <span>⟶</span></button>
+        ${storyActions(key,action)}
       </article>
       ${key==='intro'?controls:(key==='power'||key==='boss')?'<div class="ah-credit"><kbd>Esc</kbd> 跳过　<kbd>空格</kbd> 继续</div>':'<div class="ah-credit">PHOEBE　·　AFTER HOURS　 /　01</div>'}`
     if(image){
@@ -655,18 +745,17 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
         img.remove()
       }
     }
-    const button=q('.ah-action')
-    button.onclick=()=>{
-      if(active!==key)return
-      const cb=key==='intro'?onStart:key==='lose'||key==='win'?onRestart:onResume
-      hidePanel()
-      cb?.()
-    }
-    button.focus({preventScroll:true})
+    focus('.ah-action')
   }
+  panel.addEventListener('mousedown',e=>{
+    if(pages[active]&&e.button===0&&!e.target.closest('button'))e.preventDefault()
+  })
   panel.addEventListener('click',e=>{
     const btn=e.target.closest('button')
     if(!btn||btn.disabled)return
+    if(pages[active]){
+      e.preventDefault();e.stopPropagation();selectStoryAction(btn);return
+    }
     if(active==='archive'){
       e.preventDefault();e.stopPropagation()
       if(btn.dataset.frame!=null)onArchiveSelect?.(Number(btn.dataset.frame))
@@ -691,6 +780,26 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
   // Leave Escape, map, and bag toggle to the engine. Everything else in a
   // paused menu is native keyboard navigation, not a gameplay action.
   panel.addEventListener('keydown',e=>{
+    if(pages[active]){
+      if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+      if(e.key==='Escape'&&sub==='fresh'){
+        e.preventDefault();e.stopPropagation();setFreshConfirm(false);return
+      }
+      if(e.key==='Enter'||e.code==='Space'){
+        e.preventDefault();e.stopPropagation()
+        if(!e.repeat)activateStoryAction()
+        return
+      }
+      if(e.key==='Tab'||e.key.startsWith('Arrow')){
+        const options=[...panel.querySelectorAll('button:not(:disabled)')].filter(btn=>!btn.closest('[hidden]'))
+        if(!options.length)return
+        e.preventDefault();e.stopPropagation()
+        const prev=e.key==='ArrowUp'||e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey)
+        const next=(options.indexOf(e.target)+(prev?-1:1)+options.length)%options.length
+        options[next].focus({preventScroll:true})
+      }
+      return
+    }
     if(active==='inventory'||active==='merchant'){handleTradeKey(e);return}
     if(active==='archive'&&e.key!=='Tab'){
       // Main handles transport, commit and escape. Preserve native activation on “leave”.
@@ -723,7 +832,7 @@ export function createUI({onStart,onRestart,onResume,onSettingsChange,onInventor
       if(e.repeat)e.preventDefault()
     }
   })
-  return {setHUD,showPanel,hidePanel,getSettings,handleEscape}
+  return {setHUD,showPanel,hidePanel,getSettings,handleEscape,activateStoryAction}
 }
 
 // Original, self-contained layered title art. No image requests or font CDN.

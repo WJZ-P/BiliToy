@@ -39,13 +39,34 @@ export const pages = {
   ]
 }
 
+// Read on demand: a retry or a restored checkpoint must never inherit a
+// different run's final scene. The two receipts are not additional items.
+export function hasOrder071(snapshot) {
+  return Boolean(snapshot?.grabbed?.[3] && snapshot.grabbed[4])
+}
+
+const thirdBag = [
+  pages.win[0], pages.win[1], '第三只纸袋',
+  '21:18。大肥鱼给弟弟留了块整的。纸袋只有两只，她就把两联小票折成第三只，装上饼干，放进菲比手里。',
+  '菲比：「我也有？」　大肥鱼：「嗯。等见了他，你自己说谢谢。」',
+  pages.win[5]
+]
+
+export function storyPage(key, snapshot) {
+  return key === 'win' && hasOrder071(snapshot) ? thirdBag : pages[key]
+}
+
 // Two optional receipts hitch a ride on existing pickups. React to the
 // world's pickup flags, not stock in the bag: using or selling the contents
 // must not erase a lead. No counterfoil is a key or a puzzle password.
 function counterfoil(snapshot) {
   const bakery=snapshot.grabbed?.[3], dispatch=snapshot.grabbed?.[4]
-  if (bakery && dispatch) {
+  if (hasOrder071(snapshot)) {
     return ['071 · 两联齐了', '两张纸拼在一起，铅笔字终于连上了：「来接姐姐的人，也要有一份。」后面画了三只歪歪扭扭的纸袋。']
+  }
+  if (snapshot.seal && (bakery || dispatch)) {
+    const room=bakery?'打包间':'饼干房'
+    return ['071 · 还差一联', '「等一下。」大肥鱼抚平手里的半张纸。「另一联还在'+room+'。现在两间屋之间的门开了，咱们可以回去一趟。」']
   }
   if (bakery) return ['071 · 存根 1/2', '「牛奶饼干。整的留给弟弟。」下面还有一行小字，撕掉了半边。取货联送去了游艺回廊北边的打包间。']
   if (dispatch) return ['071 · 取货联 1/2', '「……也要有一份。」这张取货联只剩后半句。存根留在了北侧泵房东边的饼干房。']
@@ -152,6 +173,6 @@ export const chapterOne = {
   pumpKey: '钥匙缠着一截蓝色毛线。大肥鱼认出来了，没问是谁系的。',
   returnThreat: '来时没响过的员工铃，隔着拐角响了一下。',
   arena: '广播：「请最后一名顾客离店。」它重复了一次，第二次却换成了菲比的声音。',
-  afterBoss: '北边的打包间传来落锁松开的声音。舞台前，打印机吐出一张离场凭证。',
+  afterBoss: '打包间那头，卷帘门哗啦一响。舞台前，打印机吐出一张离场凭证。',
   exitReady: '大肥鱼：「这下关门了吗？」菲比：「关的是它们那边。」'
 }

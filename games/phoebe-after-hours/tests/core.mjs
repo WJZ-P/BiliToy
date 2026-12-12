@@ -80,8 +80,23 @@ try {
   }finally{await page.keyboard.up('w')}
   await page.keyboard.press('Escape')
   await visible(pause+'[data-sub="root"]')
+  // The first checkpoint records the entrance, not every movement after it.
+  // Reload this production page in place; no storage fixtures or second browser.
+  const saved=pause+' .ah-last-save'
+  await visible(saved)
+  assert.match(await page.locator(saved).textContent(),/南门/,'Missing entrance checkpoint in pause menu')
+  await page.reload({waitUntil:'domcontentloaded',timeout:10000})
+  const resumeSave='.ah-panel[data-scene="intro"] [data-action="continue"]'
+  await visible(resumeSave)
+  await page.locator(resumeSave).click()
+  await visible(mini)
+  await page.waitForFunction(()=>document.querySelector('.ah-mag small')?.textContent.includes('星灯芯'))
+  assert.equal(await page.locator('#ah-map-player').getAttribute('transform'),marker,
+    'Continue must return to the saved entrance, not the last movement')
+  assert.equal(await page.evaluate(()=>!!document.pointerLockElement||window.__qaLock.attempts.length>0),false,
+    'Continue requested pointer capture')
   assert.deepEqual(faults,[])
-  console.log('CORE OK: weapon switch, real WASD movement, minimap follows, pause; no uncaught page errors.')
+  console.log('CORE OK: weapon switch, WASD, minimap, pause, reload/continue at entrance with default equipment and no capture; no page errors.')
 } finally {
   clearTimeout(coreDeadline)
   await browser.close()

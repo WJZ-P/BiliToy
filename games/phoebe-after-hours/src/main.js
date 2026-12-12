@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {renderProfile,renderBufferSize} from './render-profile.js';
 import {createLevel} from './level.js';
 import {makeActor} from './actors.js';
 import {createUI} from './ui.js';
@@ -6,6 +7,7 @@ import {createAudio} from './audio.js';
 import {createMinimap} from './minimap.js';
 import {lines,archive,chapterOne} from './story.js';
 import {createInventory,ITEMS} from './inventory.js';
+import {createCheckpointStore,CHECKPOINT_KEY} from './checkpoint.js';
 import {createDirector,createPump,createPumpDesk,WAVES} from './director.js';
 import {ENEMY_TYPES} from './enemy-types.js';
 import {createMusic} from './music.js';
@@ -35,19 +37,16 @@ function classifyRenderer(gl){
  // mask it; a generic WebGL string is not proof of hardware acceleration.
  try{
    const ext=gl.getExtension('WEBGL_debug_renderer_info');
-   const id=(ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL))||gl.getParameter(gl.RENDERER)||'';
-   if(/swiftshader|llvmpipe|softpipe|swrast|lavapipe|software (?:renderer|adapter|rasterizer)|microsoft basic render|\bwarp\b/i.test(id))return 'software';
-   if(/\b(?:nvidia|geforce|quadro|amd|radeon|intel|apple|adreno|mali|powervr|xclipse|tegra)\b/i.test(id))return 'hardware-likely';
+   const id=ext&&gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+   return renderProfile(id||gl.getParameter(gl.RENDERER),!id);
  }catch{ /* Restricted host: keep the conservative default. */ }
- return 'unknown';
+ return renderProfile();
 }
-let renderPath,softwareRendering,fpsLimit;
+let graphics;
 function refreshProfile(){
- renderPath=classifyRenderer(renderer.getContext());
- softwareRendering=renderPath==='software';
- fpsLimit=softwareRendering?24:60;
- canvas.dataset.renderPath=renderPath;
- canvas.dataset.fpsLimit=String(fpsLimit);
+ graphics=classifyRenderer(renderer.getContext());
+ canvas.dataset.renderPath=graphics.path;
+ canvas.dataset.fpsLimit=String(graphics.fpsLimit);
 }
 refreshProfile();
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(58,1,.034,50);
@@ -84,11 +83,7 @@ function applySettings(next={}){
 const sound=name=>audio.play(name);
 function resize(){
   const w=Math.max(1,canvas.clientWidth||innerWidth),h=Math.max(1,canvas.clientHeight||innerHeight);
-  const scale=softwareRendering?Math.min(1,800/w,500/h):
-    renderPath==='hardware-likely'?Math.min(window.devicePixelRatio||1,1.5,1920/w,1200/h):
-    Math.min(1,1600/w,1000/h);
-  const r=scale*clamp(settings.quality,.6,1);
-  const width=Math.max(1,Math.round(w*r)),height=Math.max(1,Math.round(h*r));
+  const {width,height}=renderBufferSize(graphics,w,h,window.devicePixelRatio,settings.quality);
   if(canvas.width!==width||canvas.height!==height)renderer.setSize(width,height,false);
   camera.aspect=w/h;camera.updateProjectionMatrix();
   invalidate();
@@ -298,7 +293,9 @@ let lockGeneration=0,ignoreLockMove=false,lockTime=-Infinity;
 let escapeFromLock=-Infinity;
 let inv=createInventory(),shotDuration=.24,lastHit=null,fixtureTarget=null;
 const wheel={at:-Infinity,switched:-Infinity,amount:0,consumed:false};
+const checkpoints=createCheckpointStore(m.supplies.length,{entryCount:m.encounters.entry.length,key:testing?CHECKPOINT_KEY+'.qa':CHECKPOINT_KEY});
 const ui=createUI({onStart:start,onRestart:start,onResume:resume,onSettingsChange:applySettings,
+ onContinue:continueGame,getCheckpoint:checkpoints.summary,
  onUseMedkit:useMedkit,onEquip:slot=>mode==='inventory'?equip(slot):null,
  onInventoryAction:inventoryAction,onMerchantBuy:buy,
  onArchiveSelect:selectFrame,onArchiveCommit:commitFrame});
@@ -321,6 +318,7 @@ function ledgerResult(result){
    if(result.id==='light'||result.id==='tide'){
      reload=0;hero.equip(inv.snapshot().weapon);invalidate();
    }
+   if(safe)saveMilestone('refuge');
    sound(result.heal?'pickup':'interact');
  }
  return {snapshot:panelState(),feedback:result.feedback};
@@ -420,8 +418,53 @@ function reset(){
  guide.visible=true;ringMat.color.setHex(0xffc973);
  advanceFX(2);
 }
+// Only fixed quest transitions and safe-room ledger commits can write a save.
+// Never carry a live enemy, camera transform, transient input or attack across.
+function saveMilestone(point){
+ if(phase||bossFight()||hp<=0)return;
+ // These are the first IDs assigned by resetEnemies. Store only whether
+ // each encounter is still pending, never an enemy's damage, pose or position.
+ const entryPending=m.encounters.entry.map((_,i)=>agents.some(e=>
+   e.source==='entry'&&e.id===i+1&&e.active&&e.health>0));
+ checkpoints.save({point,stage:stage(),seconds:age,hp,grabbed,entryPending,inventory:inv.checkpoint()});
+}
+function continueGame(){
+ if(mode!=='intro'&&mode!=='lose')return false;
+ const saved=checkpoints.load();
+ if(!saved||!m[saved.marker])return false;
+ audio.unlock();music.unlock();reset();
+ ({power,frameFound,hasKey,rescued,shutterSeen,doorSeen,officeSeen,pumpKey,
+   gateOpen,arcadeSeen,bossTriggered,bossDead,seal}=saved.progress);
+ hp=saved.hp;age=saved.seconds;inv=saved.inv;grabbed=saved.grabbed;
+ hero.equip(inv.snapshot().weapon);
+ if(frameFound)archiveIndex=archive.frames.findIndex(row=>row.real);
+ world.setPower(power);world.setArchive(frameFound);world.setKey(hasKey);
+ world.setRescued(rescued);fish.root.visible=power&&!rescued;
+ world.setPump(pumpKey);world.setDoor(gateOpen);world.setArena(false);
+ world.setBossDefeated(bossDead);world.setSeal(seal);
+ grabbed.forEach((taken,i)=>supply(i,!taken));
+ rebuildNav();
+ const [x,z]=m[saved.marker];
+ // Spawn on the visitor side of each object, especially outside the boss gate.
+ const approach={theatre:2.95,curtain:1,ticket:1,pump:1.45,rescue:1.4,power:.85};
+ p.copy(closestFree([x,z+(approach[saved.point]||0)]));
+ safe=inSafe(p);
+ if(saved.point!=='entry'&&saved.point!=='refuge'){
+   const [tx,tz]=m[target()];
+   yaw=Math.atan2(p.x-tx,p.z-tz);hero.root.rotation.y=yaw;
+ }
+ // Rebuild only this sector's pending encounter, not defeated rewards.
+ for(const e of agents)if(e.active&&e.source==='entry'&&!saved.entryPending[e.id-1])retire(e);
+ const wave={pump:'detour',return:'return',arcade:'arcade',escape:'exit'}[saved.stage];
+ if(wave)director.cue(wave);
+ if(gateOpen&&!bossDead)boss.actor.root.visible=true;
+ if(bossDead){boss.health=0;boss.phase=2;}
+ invincible=2;
+ setScreen('play');say('已回到检查点：'+saved.label,3);
+ return true;
+}
 function start(){
- audio.unlock();music.unlock();reset();setScreen('play');
+ audio.unlock();music.unlock();reset();saveMilestone('entry');setScreen('play');
  say(lines.start,4);
 }
 function resume(){
@@ -449,6 +492,7 @@ function pick(i){
  const result=inv.pick(id,qty);
  if(!result.ok){say(result.feedback);return;}
  grabbed[i]=true;supply(i,false);
+ if(safe)saveMilestone('refuge');
  burst(at(m.supplies[i],.45),0x63f9df,9);sound('pickup');
  say(result.feedback);
 }
@@ -512,17 +556,17 @@ function interact(){
      if(!doorSeen){doorSeen=true;enterSector('detour');}sound('knock');
      say('钥匙被困在北边的泵房。失物招领处背后有条员工通道。',5);return;
    }
-   gateOpen=true;enterSector('arcade');world.setDoor(true);rebuildNav();
+   gateOpen=true;enterSector('arcade');world.setDoor(true);rebuildNav();saveMilestone('gate');
    boss.pos.copy(closestFree(m.arenaSpawn,.32));boss.actor.root.visible=true;
    sound('unlock');say('广播：「请最后一名顾客离店。」\n大肥鱼：「它每次都说最后一个，可它从来不数我。」',6);return;
  }
  if(here==='seal'){
-   seal=true;world.setSeal(true);enterSector('exit');sound('pickup');say(chapterOne.exitReady,5);return;
+   seal=true;world.setSeal(true);enterSector('exit');saveMilestone('ticket');sound('pickup');say(chapterOne.exitReady,5);return;
  }
  if(here==='panel'){
    power=true;world.setPower(true);fish.root.visible=true;
    sound('unlock');burst(at(m.panel,1.14),0xffc451,12);noise=.5;
-   setScreen('power');
+   saveMilestone('power');setScreen('power');
  }else if(here==='archive'){
    archiveFeedback='';sound('interact');setScreen('archive');
  }else if(here.startsWith('locker')){
@@ -535,7 +579,7 @@ function interact(){
    if(!seal){
      shutterSeen=true;sound('knock');say(bossDead?'还没有拿到剧场的离场凭证。':chapterOne.exitLocked,5);return;
    }
-   sound('win');setScreen('win');
+   checkpoints.clear();sound('win');setScreen('win');
  }else say('靠近目标或补给再按 E。',1.5);
 }
 function operatePump(action){
@@ -545,20 +589,22 @@ function operatePump(action){
  sound(outcome==='next'||outcome==='complete'?'unlock':outcome==='mismatch'?'knock':'interact');
  if(outcome==='mismatch')director.stalled();
  if(outcome==='complete'){
-   officeSeen=pumpKey=true;enterSector('return');world.setPump(true);rebuildNav();
+   officeSeen=pumpKey=true;enterSector('return');world.setPump(true);rebuildNav();saveMilestone('pump');
    resume();say(chapterOne.pumpKey+'　南侧检修门打开了。',5);return;
  }
  pumpDesk.show(pump.snapshot());
 }
 function advanceChapter(dt){
- const refuge=inSafe(p);
+ const refuge=inSafe(p),entered=refuge&&!safe;
  if(refuge!==safe){
    safe=refuge;music.setMood(bossFight()?'encounter':safe?'safe':'play');
    if(safe){say(chapterOne.safeRoom,5);invincible=1;}
  }
  if(doorSeen&&!officeSeen&&(safe||gap(p,at(m.office))<1.85||p.z< -7.2))officeSeen=true;
+ if(entered)saveMilestone('refuge');
  if(gateOpen&&!arcadeSeen&&(gap(p,at(m.arcade))<2.8||p.x>14))arcadeSeen=true;
  if(gateOpen&&!bossTriggered&&p.x>15&&p.z<6.55){
+   saveMilestone('theatre');
    bossTriggered=true;dangerTime=0;world.setArena(true);rebuildNav();setScreen('boss');return;
  }
  if(bossFight()){
@@ -572,7 +618,7 @@ function advanceChapter(dt){
 }
 function finishBoss(){
  if(bossDead||!bossTriggered)return;
- bossDead=true;world.setBossDefeated(true);rebuildNav();
+ bossDead=true;world.setBossDefeated(true);rebuildNav();saveMilestone('curtain');
  for(let i=hazards.length-1;i>=0;i--)if(hazards[i].damage)removeArea(i);
  dangerTime=0;
  music.setMood('play');audio.setMood('play');sound('unlock');
@@ -598,7 +644,7 @@ function choose(key){
  }
  rescued=true;phase=input=code=answer='';
  world.setRescued(true);fish.root.visible=false;
- invincible=1.8;
+ invincible=1.8;saveMilestone('rescue');
  sound('unlock');setScreen('fish');
 }
 function harm(n){
@@ -655,7 +701,13 @@ let danger='',dangerTime=0,quickDelay=0,flight=null;
 const hazards=[],ringGeometry=new T.RingGeometry(.94,1,48);
 const orb=new T.Mesh(new T.IcosahedronGeometry(.115,1),new T.MeshBasicMaterial({color:0x9afffe}));
 orb.visible=false;scene.add(orb);
-function warn(message,duration=2.25){danger=message;dangerTime=duration;}
+// A door chime or a wake-up line must not erase a live, timed hazard.
+// dangerTime is also cleared on restart and on entering/leaving the theatre.
+let warningPriority=0;
+function warn(message,duration=2.25,priority=0){
+ if(dangerTime>0&&priority<warningPriority)return;
+ danger=message;dangerTime=duration;warningPriority=priority;
+}
 function area(origin,radius,delay,damage,color=0xff725b,caster=null){
  const mesh=new T.Mesh(ringGeometry,new T.MeshBasicMaterial({color,side:T.DoubleSide,
    transparent:true,depthWrite:false,opacity:.94}));
@@ -692,8 +744,8 @@ function damage(e,amount,part,pos){
  e.hatching=!e.boss&&e.variant!=='parasite'&&part!=='bubble'&&director.hatch(critical);
  e.dead=e.hatching?1.22:.72;
  if(e.boss){finishBoss();return;}
- if(e.hatching)warn('有东西要钻出来了　·　拉开距离或用闪光弹',1.25);
- else if(e.variant==='bellows'){area(e.pos,1.9,1.25,11,0xffa25f);warn('雾囊要裂开了　·　离开橙色圆圈',1.25);}
+ if(e.hatching)warn('有东西要钻出来了　·　拉开距离或用闪光弹',e.dead,1);
+ else if(e.variant==='bellows'){area(e.pos,1.9,1.25,11,0xffa25f);warn('雾囊要裂开了　·　离开橙色圆圈',1.25,2);}
  let reward='鲸币 +'+e.stats.reward;
  const bonus=director.difficulty.bonus;
  if(bonus&&inv.pick('lightAmmo',bonus).ok)reward+='　星灯芯 +'+bonus;
@@ -799,7 +851,7 @@ function handle(k){
    return;
  }
  if(k==='Enter'||k==='Space'){
-   if(mode==='intro'||mode==='win'||mode==='lose')start();
+   if(mode==='intro'||mode==='win'||mode==='lose')ui.activateStoryAction();
    else if(mode==='fish'||mode==='power'||mode==='boss')resume();
    return;
  }
@@ -1208,9 +1260,9 @@ function updateGuide(){
 }
 function renderScene(){
  const eye=camera.position;
- if(hero.root.visible)hero.setDetail?.(0,softwareRendering);
- if(fish.root.visible)fish.setDetail?.(eye.distanceToSquared(fish.root.position),softwareRendering);
- for(const e of agents)if(e.actor.root.visible)e.actor.setDetail?.(eye.distanceToSquared(e.pos),softwareRendering);
+ if(hero.root.visible)hero.setDetail?.(0,graphics.compactModels);
+ if(fish.root.visible)fish.setDetail?.(eye.distanceToSquared(fish.root.position),graphics.compactModels);
+ for(const e of agents)if(e.actor.root.visible)e.actor.setDetail?.(eye.distanceToSquared(e.pos),graphics.compactModels);
  renderer.render(scene,camera);
 }
 let mapElapsed=0;
@@ -1245,7 +1297,7 @@ function drawFrame(now){
  frameId=null;
  if(document.hidden||contextLost||(!repaint&&mode!=='play'))return;
  if(!repaint&&now+.75<nextFrame){scheduleFrame();return;}
- const interval=1000/fpsLimit;
+ const interval=1000/graphics.fpsLimit;
  const dt=lastFrame===null?0:clamp((now-lastFrame)/1000,0,.067);
  lastFrame=now;
  // Carry fractional cadence (e.g. 24 on a 60 Hz display) but never catch up
@@ -1279,7 +1331,7 @@ if(testing)window.__PHOEBE_TEST__={
  state(){return {mode,...toolsState(),...chapterFlags(),boss:bossInfo(),safe,pump:pump.snapshot(),
   difficulty:{...director.difficulty},encounters:director.snapshot(),power,rescued,code,input,phase,answer,player:[p.x,p.z],markers:m,
   age,clock,aiming:aim,orbit,orbitYaw,heroYaw:hero.root.rotation.y,camera:camera.position.toArray(),reload,
-  rendering:{path:renderPath,fpsLimit,width:canvas.width,height:canvas.height,
+  rendering:{path:graphics.path,fpsLimit:graphics.fpsLimit,width:canvas.width,height:canvas.height,
    frame:renderer.info.render.frame,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles},
   archive:frameFound,key:hasKey,archiveIndex,archiveFeedback,
   grabbed:[...grabbed],settings:{...settings},lastHit:lastHit&&{...lastHit},

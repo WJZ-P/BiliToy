@@ -297,6 +297,40 @@
 .ah-cover-on .ah-copy{width:40%;left:7.3%;top:49%}
 .ah-cover-on .ah-text,.ah-cover-on .ah-quote{text-shadow:0 1px 7px #03101b}
 .ah-cover-on .ah-action{margin-top:clamp(20px,4vh,56px)}
+/* The title, checkpoint and reset confirmation are real keyboard controls;
+   they never sit over the lit character on the right of the painting. */
+.ah-saved{font-size:clamp(13px,min(1.18vw,2.36vh),20px);margin-top:clamp(.85em,3.25vh,2em)}
+.ah-last-save{display:flex;align-items:center;flex-wrap:wrap;gap:.32em .8em;font-size:.95em;color:#dcf1ef}
+.ah-last-save b{color:var(--aqua);letter-spacing:.12em;font-size:.92em}
+.ah-last-save time{font:600 1em Consolas,monospace;color:#ffdf9e;border-left:1px solid #bbdfdd5c;padding-left:.8em}
+.ah-last-save small{display:block;flex-basis:100%;font-size:.9em;color:#ffdda4}
+.ah-chapter .ah-last-save{margin-top:1em;padding-top:.95em;border-top:var(--line)}
+.ah-start-choice,.ah-fresh-check{display:flex;flex-wrap:wrap;align-items:center;gap:.55em .9em;margin-top:.8em}
+.ah-saved .ah-action{margin-top:0;min-width:0;gap:1.1em}
+.ah-fresh{padding:.78em 1em;background:#091c2ab5;color:#e4f1f4;border:1px solid #b4e7e785;font:600 1em/1.45 'Microsoft YaHei',sans-serif;cursor:pointer;letter-spacing:.06em;white-space:nowrap}
+.ah-fresh:is(:focus-visible,:hover){outline:2px solid var(--gold);outline-offset:2px;background:#183546;color:#fff4d2}
+.ah-fresh-check strong,.ah-load-warning{flex-basis:100%;color:#ffe1b2;font-weight:600;text-shadow:0 1px 4px #091522}
+.ah-confirm-fresh{border-color:#ecab9766;color:#ffd2c2;background:#39182cbd}
+.ah-load-warning:not(:empty){margin-top:.55em}
+.ah-prompt kbd{color:var(--gold);background:#ffe1a014;margin-right:.25em}
+.ah-study .ah-order-paper{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.ah-order-paper[data-side=left]{clip-path:inset(0 50% 0 0)}
+.ah-order-paper[data-side=right]{clip-path:inset(0 0 0 50%)}
+.ah-study .ah-order-paper+span{background:#041321cf;color:#fff4db;padding:.25em .58em}
+.ah-panel[data-scene=win] .ah-hero:has(.ah-order-ending){inset:0 4% 0 auto;width:47%;align-items:center}
+.ah-order-ending{width:100%;height:auto;transform:rotate(2.5deg);box-shadow:0 1.3em 3em #100a1366;border:.28em solid #dfc8a7}
+@media(max-height:550px){
+  .ah-saved{margin-top:.65em;font-size:12px}
+  .ah-copy:has(.ah-saved) h1{font-size:clamp(28px,9.5vh,56px);margin-bottom:.22em}
+  .ah-copy:has(.ah-saved) .ah-quote{display:none}
+  .ah-saved .ah-action,.ah-saved .ah-fresh{padding:.58em .8em;font-size:13px}
+}
+@media(max-width:650px){
+  .ah-panel .ah-copy:has(.ah-saved){width:86%}
+  .ah-start-choice,.ah-fresh-check{gap:.5em}
+  .ah-saved .ah-action,.ah-saved .ah-fresh{font-size:13px;padding:.65em .7em}
+  .ah-panel[data-scene=win] .ah-hero:has(.ah-order-ending){opacity:.48}
+}
 .ah-panel[data-scene=boss]{--highlight:#ffb887;background:linear-gradient(110deg,#0b0d1d 32%,#57152a)}
 .ah-panel[data-scene=boss] .ah-room,.ah-panel[data-scene=boss] .ah-rain{display:none}
 .ah-panel[data-scene=boss] .ah-hero{bottom:0;width:57%;mask-image:linear-gradient(90deg,transparent,#000 19%)}

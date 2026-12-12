@@ -30,6 +30,21 @@ A single richly painted hand-drawn 2D anime-style character cameo for the trade 
 
 </details>
 
+## 第 071 号订单
+
+`order-071.webp` 用于随身档案。画面中央的撕痕分开两联，也正好把中间那只纸袋撕成两半。左联有红色 071 印记与半块饼干，右联有完整的一块；拼好时才能看到三只画着小鱼的纸袋。手记正文和拾取进度仍由游戏展示。
+
+- 2026-12-12 使用 OpenAI 内置图像生成工具为本项目创作；具体模型版本未核实。
+- 原图：1672 × 941 PNG（不随游戏分发），SHA-256 `eca89a5d717252ca4993a715d1ee5b2516ba64d2009e93dd8b948ad5924832df`。
+- 游戏资源：768 × 432 WebP，66,124 字节。ImageMagick 7 / libwebp 等比例缩小后以质量 85 转码，未裁切。SHA-256 `cec8a87872b9152d2fbf6eba361fe2d83eae37f5c452c21d4afa8e1f0fc39e99`。
+
+<details>
+<summary>订单插画生成提示词</summary>
+
+Create one 16:9 wide, full-bleed landscape 2D hand-painted cinematic anime game prop illustration. Strictly a straight-overhead view looking directly down onto the counter of an abandoned aquarium mall bakery. The image is a clue that will be revealed in two perfectly equal halves, so the composition has a VERY strict requirement: a single cream-colored oblong paper receipt was torn down the middle from top to bottom and its two matching torn halves have been carefully aligned side by side, with a tiny dark vertical gap EXACTLY at x = 50 percent of the entire image width. No rotation or foreshortening. The left stub fits completely in the left half of the screen, the right stub fits completely in the right half. The torn line is almost vertical, slightly ragged fibrous paper, from the top edge of the receipt to its bottom edge. The receipt occupies roughly 76% of the frame width and 70% of the height. A bold faded red rubber-stamp number "071" on the upper LEFT stub only, large, upright, legible. The ONLY text or digits in the entire picture are these exact three digits: 071. No words or tiny print, no barcodes, no other marks that are letters. On the paper a child's endearingly uneven, very simple graphite crayon doodle of EXACTLY THREE little brown paper lunch bags, in ONE ROW: one broad bag on the left stub, one bag in the middle split by the torn seam, one smaller bag on the right stub. These three drawings are the emotional focus. Each of the three bags has a little hand-drawn simple fish on its front. The left one is big, center medium, right small. Delicate short shadows, uneven rust-red scribbles at the crimped folds, authentic child's pencil pressure, whimsical and poignant. Around the receipt, a few crumbs, a single real whole round golden scalloped-edge milk biscuit resting just outside the lower right corner of the paper on the right side, and a broken biscuit half by the lower left corner. A short strand of deep blue wool near the far left edge of the table. Nothing overlaps the drawings or the digits. The table is aged midnight teal wood. Warm amber lamplight from the upper left, subtle cool turquoise aquarium caustic reflections at the edges. Precisely inked hand-painted storybook texture, dramatic light falloff, luminous cream paper, crisp readability at small thumbnail size. Quiet, haunting and personal like a lost memory, high craftsmanship with sparse evocative details. No person, no hands, no interface elements, no borders, no watermark, no photo realism. Keep the dividing tear exactly at the centerline of the frame.
+
+</details>
+
 ## 背包插画
 
 | 文件 | 使用位置 | 来源 |

@@ -26,7 +26,7 @@ const fail=feedback=>({ok:false,feedback})
 const view=rows=>Object.freeze(rows.map(row=>row&&Object.freeze(row)))
 const noRoom='背包已满，先清出一格再试。'
 
-export function createInventory(){
+export function createInventory(saved){
   // Weapons are protected. One weapon occupies one cell, and only the spare
   // charges occupy stackable cells. Story keys and the wallet never use slots.
   const pack=Array(BAG_SIZE).fill(null)
@@ -205,7 +205,39 @@ export function createInventory(){
       quickCounts,stock,occupied:pack.filter(Boolean).length})
     return cache
   }
-  add('light',1);add('tide',1);add('lightAmmo',16);add('tideAmmo',8)
-  add('medkit',1);add('bubble',1);add('flash',1)
-  return {snapshot,action,equip,fire,reload,rescue,pick,earn,use,assign,quick,drop,buy,sell}
+  // Save only ledger data. Item descriptions, prices and stack limits always
+  // come from the installed game, never from browser storage.
+  function checkpoint(){
+    return {weapon,credits,loaded:{...loaded},remaining:{...remaining},
+      quickSlots:[...quickSlots],pack:pack.map(s=>s&&{id:s.id,qty:s.qty})}
+  }
+  if(saved===undefined){
+    add('light',1);add('tide',1);add('lightAmmo',16);add('tideAmmo',8)
+    add('medkit',1);add('bubble',1);add('flash',1)
+  }else{
+    const count=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<=max
+    const reject=()=>{throw new TypeError('无效的背包记录。')}
+    if(!saved||![1,2].includes(saved.weapon)||!count(saved.credits,Number.MAX_SAFE_INTEGER)||
+      !Array.isArray(saved.pack)||saved.pack.length!==BAG_SIZE||
+      !Array.isArray(saved.quickSlots)||saved.quickSlots.length!==2||
+      !quickSlots.every(id=>saved.quickSlots.includes(id)))reject()
+    for(let i=0;i<BAG_SIZE;i++){
+      const cell=saved.pack[i]
+      if(cell===null)continue
+      if(!cell||typeof cell.id!=='string'||!Object.hasOwn(ITEMS,cell.id)||
+        !valid(cell.qty)||cell.qty>ITEMS[cell.id].limit)reject()
+      pack[i]={id:cell.id,qty:cell.qty}
+    }
+    for(const id of modelIds){
+      if(total(id)!==1||!count(saved.loaded?.[id],ITEMS[id].mag))reject()
+      loaded[id]=saved.loaded[id]
+    }
+    for(const id of offers){
+      if(!count(saved.remaining?.[id],remaining[id]))reject()
+      remaining[id]=saved.remaining[id]
+    }
+    weapon=saved.weapon;credits=saved.credits
+    quickSlots.splice(0,2,...saved.quickSlots)
+  }
+  return {snapshot,checkpoint,action,equip,fire,reload,rescue,pick,earn,use,assign,quick,drop,buy,sell}
 }

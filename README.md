@@ -1,15 +1,19 @@
 # biliToy 开发与发布手册
 
 核查日期：2026-12-12 ｜ 面向项目维护者与后续 AI  
-项目目标：在一个源码仓库中维护多个可独立发布的 B 站 Toy 小游戏。本文不是游戏脚手架；首款游戏、账号权限及线上标识尚未确定。
+项目目标：在一个源码仓库中维护多个可独立发布的 B 站 Toy 小游戏。本文是维护与发布交接。首款游戏已有可玩版；B 站账号权限与作品标识仍待核对。
 
 ## 1. 平台与首作技术栈
 
 B 站 [Toy](https://www.bilibili.com/toy/intro) 托管并展示已构建的互动网页，可通过 Toy 链接体验，也可与符合条件的 B 站视频关联。目标是 Toy 静态网页发布，不是 [bilibili 小游戏开放平台](https://miniapp.bilibili.com/small-game-doc/guide/intro)；后者的 `bili-sgame-cli`、`game.json`、`bl.*` 接口不适用于这里。Toy CLI 是创作者工具，不负责游戏运行，也不是项目生成器。
 
-**首作建议：Vite + TypeScript + Canvas 2D，UI 用 HTML/CSS。** 先做纯前端、无账号依赖、可在普通浏览器跑完一局的 2D 小游戏。游戏逻辑与渲染/输入分离，平台 SDK 独立封装；无宿主时本机存档，用户授权且能力可用时再接云存档。只有画面/玩法需要时才引入 Phaser、Three.js 或更大引擎；技术可行性和包体性能都要在 B 站 App 实测。平台接受的是前端产物，不限定源码框架，也未要求新项目添加专用 manifest；旧版 `toy.yaml`（若遇到）只作历史线索，不作为发布配置。
+**当前首作：[菲比的末日行者 I · 闭店之后](games/phoebe-after-hours/README.md)**。单机键鼠试玩，使用 Vite + JavaScript + Three.js（WebGL 2），界面用 HTML/CSS。[第一章复盘](games/phoebe-after-hours/REVIEW_CHAPTER1.md) 记录实际验证与待办；没有在 B 站发布。不要用下方针对新游戏的目录示例覆盖现有工程。
 
-建议目录（按需创建，尚未生成）：
+**当前项目交接：** 在云端构建，只跑一次短核心路径验收；不在玩家 Windows 上开无头浏览器、跑全量或抢鼠标。玩家机器在线时，只把本轮源码同步到已配置的 Git 仓库，确认没有用户改动被覆盖，再提交并推送现有远端。不打包 ZIP 给用户，也不把 `dist/` 进 Git。Windows 上供用户试玩时可用已存在的构建或预览服务。
+
+其他游戏可从更轻的方式起步，例如 Vite + TypeScript + Canvas 2D。规则、渲染与平台 SDK 各自分层；真实宿主的图形与账号能力另行验收。平台接受静态前端产物，不强制源码框架；旧版 `toy.yaml` 仅作参考。
+
+新游戏目录示例（按需创建）：
 
 ```text
 biliToy/
@@ -67,7 +71,7 @@ toy update --help-json | ConvertFrom-Json
 ## 4. 走通一条发布链路
 
 1. **权限和信息。** 在 [Toy 管理端](https://www.bilibili.com/toy/publish) 核对 B 站账号及创作权限，没开放则从[官方入口](https://www.bilibili.com/toy/intro)申请。不必预先提交创意，同一账号可有多个作品。确定名称、简介、封面/图标、访问 slug、游戏分类和可见性；slug 发布后不能改。自有 API/自建后端/扩包走头像 → 创作者设置。
-2. **本地构建。** 在单个游戏目录安装锁定的依赖，运行测试、构建，确认 `dist/index.html`。同时用预览服务器在类似子路径下访问产物，确认路径与资源。记录 git commit、产物哈希、存档 schema 版本。
+2. **构建。** 按游戏 README 选择执行环境，安装锁定依赖，构建并运行对应的短验收，确认 `dist/index.html`。同时用预览服务器在类似子路径下访问产物，确认路径与资源。记录 git commit、产物哈希、存档 schema 版本。
 3. **选择入口。** 网页可上传成品、核对配置并预览/送审，已发作品从发布记录更新。CLI 先用 `toy mylist --json` 对照账号下现有 ID/slug；`toy history .\dist --json` 是本地辅助线索，可能为空，不是线上真相。
 4. **上传预览前确认。** 对有包体的操作，首发基础形态是 `toy create .\dist --json`，更新是 `toy update <id> .\dist --json`。按当前帮助补齐名称、slug、可见性等参数，不靠 `dist` 名称自动推导。**即使不加 `--yes` 也会上传文件**，只是不送审；先获授权，再上传。保存 `preview_url` 检查内容。
 5. **送审与上线是两件事。** 核对预览、目标 ID/slug、可见性、元数据与产物哈希。拿到用户明确的送审同意，再用完全相同的包体和参数加 `--yes` 重跑。不带路径的纯元信息 update 没有包体预览，可能直接送审，先确认。命令返回 ID/状态不等于上线；超时或结果不明，先查管理端/线上记录，别盲重试。
@@ -98,9 +102,9 @@ toy update --help-json | ConvertFrom-Json
 
 
 - **本地**：测试计分、重开、暂停恢复、resize、存档迁移；模拟无 SDK、未授权、未登录、限流及离线。用鼠标/键盘、移动触控分别玩完；音频在用户手势后再启动。
-- **预览**：先查白屏的资源 404、MIME、CSP/CORS、入口大小和 `dist/` 路径；确认没有硬编码站点根路径。实际托管在类似 `/toy/<slug>/` 的子路径下；可以把 `dist` 复制到一个临时目录的 `toy/game-smoke/nested/`，从临时目录运行 `py -3 -m http.server 4173 --bind 127.0.0.1`，打开 `/toy/game-smoke/nested/index.html`，刷新并跑一遍完整流程。预览不是对真实宿主环境的替代。
+- **预览**：先查白屏的资源 404、MIME、CSP/CORS、入口大小和 `dist/` 路径；确认没有硬编码站点根路径。实际托管在类似 `/toy/<slug>/` 的子路径下；可以把 `dist` 复制到一个临时目录的 `toy/game-smoke/nested/`，从临时目录运行 `py -3 -m http.server 4173 --bind 127.0.0.1`，打开 `/toy/game-smoke/nested/index.html`，检查关键路径。预览不是对真实宿主环境的替代。
 - **App 正式受限链接**：用实际 iOS/Android 的 B 站 App，以及桌面网页测试首屏、触控、软键盘、安全区、横竖屏、中断返回、低配设备帧率；需要平台能力时至少测一次未登录、授权拒绝和授权后重试。用同账号跨端验证云存档。记录 App 版本、机型/系统、入口、复现条件和 console/network 现象。
-- **后续 AI 第一步**：先确定一个 <slug> 和玩法，做一个独立 `games/<slug>` 的静态可玩版本。没有权限或 SDK 不明时，不拦本地开发；标注「未实机核验」。游戏代码、CLI 安装、账号登录、上传、送审、公开可见和视频绑定不要误认为已完成。
+- **后续 AI 第一步**：现有游戏先读其 README、最近复盘和 Git 状态；新游戏再确定 <slug> 和玩法。没有权限或 SDK 不明时，不拦本地开发；标注「未实机核验」。游戏代码、CLI 安装、账号登录、上传、送审、公开可见和视频绑定不要误认为已完成。
 - **本次核验边界**：已核查公开资料及安装脚本；未安装 CLI、未使用用户账号做 SDK 登录、未上传或发布，也未在有权限的 App 宿主做真机验证。未核实的外链策略细节、白名单、审核和能力阈值应在发布前以管理端为准。
 
 维护资料：[官方仓库与工具包](https://github.com/bilibili/toy) · [安装与登录](https://github.com/bilibili/toy/blob/main/skills/toy/references/installation.md) · [内容检查清单](https://github.com/bilibili/toy/blob/main/skills/toy/references/content-checklist.md) · [发布管理端](https://www.bilibili.com/toy/publish) · [SDK 文档](https://www.bilibili.com/toy/publish/sdk) · [CLI 手册](https://www.bilibili.com/toy/publish/sdk/cli) · [用户协议](https://www.bilibili.com/toy/publish/agreement)。
