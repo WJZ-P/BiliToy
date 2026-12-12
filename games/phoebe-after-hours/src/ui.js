@@ -9,6 +9,7 @@ const armory = Object.values(portraits)[0]
 const cover=Object.values(import.meta.glob('./ui-art/chapter-cover.webp',{eager:true,query:'?url',import:'default'}))[0]
 const afterglow=Object.values(import.meta.glob('./ui-art/afterglow.webp',{eager:true,query:'?url',import:'default'}))[0]
 const order071=Object.values(import.meta.glob('./ui-art/order-071.webp',{eager:true,query:'?url',import:'default'}))[0]
+const whaleCharms=Object.values(import.meta.glob('./ui-art/whale-charms.webp',{eager:true,query:'?url',import:'default'}))[0]
 for(const url of [cover,armory].filter(Boolean)){
   const poster=new Image()
   poster.src=url
@@ -53,7 +54,7 @@ function icon(name) {
   return `<svg viewBox="0 0 60 50" class="ah-symbol" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[name]||paths.whale}</svg>`
 }
 
-export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,onSettingsChange,onInventoryAction,onMerchantBuy,onArchiveSelect,onArchiveCommit}={}) {
+export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,onSettingsChange,onInventoryAction,onMerchantBuy,onGiftChoose,onArchiveSelect,onArchiveCommit}={}) {
   const ui = document.getElementById('ui') || document.body.appendChild(document.createElement('div'))
   ui.id='ui'
   ui.innerHTML=`<div class="ah-hud" hidden>
@@ -291,6 +292,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
       </div>`,'.ah-confirm [data-action="back"]')
   }
   function handleEscape(){
+    if(active==='gift'){chooseGift('cancel');return true}
     if(sub==='fresh'){setFreshConfirm(false);return true}
     if(pending){cancelTrade();return true}
     if(active!=='pause'||sub==='root')return false
@@ -602,6 +604,64 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
       merchant()
     }
   }
+  // This screen only displays the offer. Reopening it or pressing Escape
+  // never calls the claim callback; the engine rechecks actual availability.
+  let giftBusy=false
+  function giftMenu({giftPreview,hp,maxHp=100}={}){
+    giftBusy=false
+    const available=giftPreview?.available===true&&typeof onGiftChoose==='function'
+    const heal=available&&Number.isSafeInteger(giftPreview.heal)?Math.max(0,Math.min(maxHp-hp,giftPreview.heal)):0
+    const extra=available&&Number.isFinite(giftPreview.extraSeconds)?giftPreview.extraSeconds:0
+    const card=(id,name,amount,description,enabled)=>`
+      <button type="button" data-gift="${id}" ${enabled?'':'disabled'}>
+        <span class="ah-gift-token" aria-hidden="true">${whaleCharms?'':id==='nurse'?'＋':'♫'}</span>
+        <span class="ah-gift-name">${name}</span>
+        <strong>${amount}</strong>
+        <span class="ah-gift-effect">${description}</span>
+      </button>`
+    const nurse=card('nurse','护士鲸',heal?`体力 +${heal}`:available?'体力已满':'暂不可用',
+      heal?`立即恢复，体力 ${hp} → ${hp+heal}`:'体力不足时才能领取',heal>0)
+    const recorder=card('recorder','录音鲸',extra>0?`预警 +${extra} 秒`:'暂不可用',
+      '仅延长剧场第二阶段的第一次红圈预警',extra>0)
+    present('gift',`
+      <header class="ah-rail"><h2>最后一枚</h2><span>游艺回廊 <i></i> 赠品机</span></header>
+      <div class="ah-gift-intro" id="ah-gift-info">“闭店前，选一个带走。” <b>免费 · 只能选一件</b></div>
+      <div class="ah-gift-grid" role="group" aria-labelledby="ah-gift-info">${nurse}${recorder}</div>
+      <footer class="ah-legend"><span class="ah-gift-status" role="status" aria-atomic="true">${available?'进入剧场前，随时可以回来。':'这台赠品机已经停止服务。'}</span>
+        <button type="button" data-gift="cancel">先不拿 <kbd>Esc</kbd></button>
+      </footer>`,'[data-gift="cancel"]')
+    if(whaleCharms)for(const token of panel.querySelectorAll('.ah-gift-token')){
+      token.style.backgroundImage=`url("${whaleCharms}")`
+    }
+  }
+  function chooseGift(id){
+    if(active!=='gift'||giftBusy)return
+    if(id==='cancel'){onResume?.();return}
+    if(!['nurse','recorder'].includes(id)||!q(`[data-gift="${id}"]:enabled`))return
+    giftBusy=true
+    const result=onGiftChoose?.(id)
+    if(active!=='gift')return
+    if(result?.ok===false){
+      giftBusy=false
+      put(q('.ah-gift-status'),result.feedback||(result.reason==='full'?'体力已满，护士鲸留在了柜里。':'没有领取成功，可以先离开。'))
+      focus('[data-gift="cancel"]')
+    }
+  }
+  function handleGiftKey(e){
+    if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+    const move=e.key==='Tab'||e.key.startsWith('Arrow')
+    const activate=e.key==='Enter'||e.code==='Space'
+    if(!move&&!activate&&e.key!=='Escape'&&!/^(Digit|Numpad)[0-9]$|^Key[EJMRQ]$/.test(e.code))return
+    e.preventDefault();e.stopPropagation()
+    if(e.repeat)return
+    if(e.key==='Escape'){chooseGift('cancel');return}
+    if(activate){chooseGift(e.target.closest('[data-gift]')?.dataset.gift||'cancel');return}
+    if(!move)return
+    const choices=[...panel.querySelectorAll('[data-gift]:enabled')]
+    const reverse=e.key==='ArrowUp'||e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey)
+    const index=choices.indexOf(e.target)
+    choices[(index+(reverse?-1:1)+choices.length)%choices.length]?.focus()
+  }
   function archiveMenu(){
     const frames=archive.frames
     present('archive',`${top('失物招领处')}
@@ -715,6 +775,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
     }
     if(key==='merchant'){selling=false;product='lightAmmo';offerSlot=-1;merchant();return}
     if(key==='pause'){pauseMenu();return}
+    if(key==='gift'){giftMenu(extra);return}
     if(key==='archive'){archiveMenu();return}
     if(!pages[key]){hidePanel();return}
     const [index,name,title,body,quote,action]=storyPage(key,snapshot)
@@ -748,11 +809,14 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
     focus('.ah-action')
   }
   panel.addEventListener('mousedown',e=>{
-    if(pages[active]&&e.button===0&&!e.target.closest('button'))e.preventDefault()
+    if((pages[active]||active==='gift')&&e.button===0&&!e.target.closest('button:enabled'))e.preventDefault()
   })
   panel.addEventListener('click',e=>{
     const btn=e.target.closest('button')
     if(!btn||btn.disabled)return
+    if(active==='gift'){
+      e.preventDefault();e.stopPropagation();chooseGift(btn.dataset.gift);return
+    }
     if(pages[active]){
       e.preventDefault();e.stopPropagation();selectStoryAction(btn);return
     }
@@ -780,6 +844,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
   // Leave Escape, map, and bag toggle to the engine. Everything else in a
   // paused menu is native keyboard navigation, not a gameplay action.
   panel.addEventListener('keydown',e=>{
+    if(active==='gift'){handleGiftKey(e);return}
     if(pages[active]){
       if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
       if(e.key==='Escape'&&sub==='fresh'){

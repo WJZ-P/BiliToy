@@ -79,7 +79,7 @@
 .ah-baghint span{color:var(--aqua);padding-left:.55em}
 #ui kbd{font:600 .94em/1.25 Consolas,'Microsoft YaHei',monospace;padding:.15em .42em;color:inherit;border:1px solid #9dc5cc66;border-bottom-width:2px;border-radius:3px;white-space:nowrap}
 .ah-hud .ah-aim .ah-baghint,.ah-hud.ah-aim .ah-baghint{opacity:.48}
-.ah-panel:is([data-scene=pause],[data-scene=inventory],[data-scene=archive],[data-scene=merchant]){
+.ah-panel:is([data-scene=pause],[data-scene=inventory],[data-scene=archive],[data-scene=merchant],[data-scene=gift]){
   display:grid;place-items:center;overflow:auto;overscroll-behavior:contain;
   font-size:clamp(13px,min(1.22vw,2.18vh),21px);
   --line:1px solid #bee4e72e;--rule:1px solid #91e4e066;--dim:#a7bfca;
@@ -88,6 +88,34 @@
   background:linear-gradient(108deg,rgba(4,11,22,.97) 0%,rgba(6,22,32,.82) 50%,rgba(4,19,28,.67)),radial-gradient(ellipse at 80% 35%,#437a8944,transparent);
   backdrop-filter:blur(8px) saturate(.75);padding:3vh 4vw;isolation:isolate}
 .ah-panel[data-scene=inventory]{background:linear-gradient(120deg,#050f1bf5,#061c2ce8 60%,#071222ce)}
+/* Two prizes, no countdown. The safe way out is always in reach. */
+.ah-panel[data-scene=gift]{background:radial-gradient(ellipse at 50% 32%,#233f4ee8,#061120ed 74%)}
+.ah-panel[data-scene=gift] .ah-case{width:min(89vw,51em);gap:clamp(.75em,2.15vh,1.45em)}
+.ah-gift-intro{display:flex;align-items:center;flex-wrap:wrap;gap:.35em .8em;color:#ffeed6;font:700 1.16em/1.45 var(--serif)}
+.ah-gift-intro b{color:var(--aqua);margin-left:auto;letter-spacing:.06em;font:600 .8em var(--mono)}
+.ah-gift-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25em}
+.ah-gift-grid button[data-gift]{--tint:#ffc8a5;--glow:#a9675e38;display:grid;position:relative;align-items:center;justify-items:center;grid-template-rows:auto auto auto 1fr;gap:.4em;min-width:0;padding:1.05em 1em 1.25em;border:1px solid #c1e4e04a;border-top:3px solid var(--tint);background:radial-gradient(ellipse at 50% 28%,var(--glow),transparent 73%),#081a29b3;border-radius:.35em;text-align:center}
+.ah-gift-grid button[data-gift=recorder]{--tint:#96ece6;--glow:#4995aa50}
+.ah-gift-grid button[data-gift]:enabled:is(:hover,:focus-visible){background-color:#183241;border-color:var(--tint)}
+.ah-gift-grid button[data-gift]:disabled{--tint:#bed0d4;--glow:transparent;background-color:#0a1a2580;border-top-color:#7b959e}
+.ah-gift-grid button:disabled .ah-gift-token{filter:grayscale(.88);opacity:.65}
+.ah-gift-token{width:clamp(64px,15vh,126px);aspect-ratio:1;display:grid;place-items:center;background-repeat:no-repeat;background-size:200% 100%;background-position:left center;color:var(--tint);font-size:2em}
+[data-gift=recorder] .ah-gift-token{background-position:right center}
+.ah-gift-name{color:var(--tint);font:800 1.52em/1.35 var(--serif);letter-spacing:.08em}
+.ah-gift-grid strong{color:#fff1d8;font-size:1.12em}
+.ah-gift-effect{color:#cbdee4;max-width:18em;line-height:1.6;text-wrap:balance;align-self:start}
+.ah-panel[data-scene=gift] .ah-legend [data-gift=cancel]{white-space:nowrap}
+@media(max-height:490px){
+  .ah-panel[data-scene=gift] .ah-case{gap:.62em}
+  .ah-gift-grid button[data-gift]{gap:.22em;padding:.55em .7em}
+  .ah-gift-token{width:clamp(40px,12vh,60px)}
+  .ah-panel[data-scene=gift] .ah-rail h2{font-size:1.7em}
+}
+@media(max-width:540px){
+  .ah-gift-grid{gap:.75em}.ah-gift-grid button[data-gift]{padding:.75em .5em}
+  .ah-gift-token{width:min(21vw,94px)}.ah-gift-name{font-size:1.34em}
+  .ah-gift-intro b{margin-left:0}
+}
 .ah-case{width:min(90vw,77em);position:relative;display:flex;flex-flow:column;gap:clamp(.84em,2.8vh,2em);margin:auto;animation:ah-console .18s ease-out}
 .ah-panel[data-scene=pause] .ah-case{width:min(86vw,66em)}
 .ah-panel[data-scene=pause]:not([data-sub=root]) .ah-case{width:min(82vw,50em)}

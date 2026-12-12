@@ -56,3 +56,20 @@ Create one 16:9 wide, full-bleed landscape 2D hand-painted cinematic anime game 
 - 源图：1536 × 1024 PNG（不随游戏分发），SHA-256 `4548ef3c250a2507a06ac22e622dfa644915c7382980987a790ef0a65e89c42f`。
 - 游戏资源：1536 × 1024 WebP，306,030 字节，使用 ImageMagick 7 与 libwebp 转码，质量 88，保留完整构图。
 - WebP SHA-256：`2a3e87464a0ca0ccd0dc48b7bdc6c708458a89bd840f400ab1066698c821bfa9`。
+
+
+## 游艺回廊 · 鲸鱼挂件
+
+`whale-charms.webp` 用于娃娃机奖励选择界面。单张透明图集，两格等宽正方形：左格为带爱心护士帽、珊瑚色围巾与小药包的护士鲸，右格为戴耳机、挂录音机的录音鲸。文字、数值、领取状态与操作按钮均由游戏界面展示。
+
+- 2026-12-12 使用 OpenAI 内置图像生成工具为本项目创作；具体模型版本未核实。
+- 原图：1774 × 887 RGBA PNG（不随游戏分发），SHA-256 `6ab7b34a23b8e78ee9174b16db0cabbc82e0e74ea11df819421245b68897f7c1`。
+- 游戏资源：384 × 192 RGBA WebP，20,754 字节。ImageMagick 7 / libwebp 等比例缩小后以质量 91 转码，保留透明背景。SHA-256 `cfcf4d62395ac8d5fb0769f754b29e7be9c9ead0487039e4bae399b1a1fd93c0`。
+- 每格 192 × 192 像素，图集正中 8 列完全透明。图标以正方形显示，CSS 背景尺寸 `200% 100%`，分别取 `left center` 和 `right center`。
+
+<details>
+<summary>挂件图集生成提示词</summary>
+
+A single game asset: 2:1 landscape transparent PNG sprite sheet with EXACTLY TWO individually isolated toy figurine icons on a genuine transparent alpha background. No letters, no digits, no words, no logo, no watermark, no surface, no background decoration, no frames, no cards, no floor shadow, absolutely nothing else. Two side-by-side equal square cells, invisible grid. The LEFT toy must be centered at x25%, y50%; the RIGHT toy must be centered at x75%, y50%. Each toy has generous even clear transparent padding including a transparent gap between them. Both toys completely visible with no clipped edges or overlapping parts. Each icon fills about 78 percent of its half. Beautiful matched pair of charming, smooth, collectible soft-vinyl white beluga-whale keychain toys from a claw machine in an old aquarium department store. Lively three-quarter front views turned slightly inward. Identical compact rounded shapes and size, tiny side flippers, curved little tail flukes, plump beluga foreheads, huge glossy round deep-navy eyes with a single crisp glint, coral rosy cheeks, subtle sweet smiles, white milk-plastic bodies with pale mint shadows, a small brass eye-loop on top of each toy, rich painted navy-blue contours. LEFT: the Nurse Whale, a warm ivory white beluga wearing a white nurse cap with a prominent pink heart badge, coral pink scarf and a tiny matching heart-shaped medical pouch. RIGHT: the Recorder Whale, a pale powder-blue beluga wearing chunky warm gold-and-navy headphones and a tiny indigo rectangular analog cassette recorder with two clear round ivory reels hanging in front of its belly from an aqua strap. Each toy has only these few bold easily distinguishable accessories. Keep coral nurse and aqua recorder color identities distinct. Premium hand-painted Japanese anime inventory sticker art with heavenly soft highlights, clean thick dark ink contours, simple high contrast silhouette, smooth glossy plastic highlights and a small touch of warm amber reflected light. No white sticker border. Prioritize readability at 70 x 70 pixels each, no ornate details. Exactly two icons on one transparent sheet.
+
+</details>

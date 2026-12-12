@@ -12,7 +12,7 @@ export function createLevel(scene) {
     archive:[-9.25,-4.35], locker:[-12.04,-1.8],
     lockers:[[-13,-3.9],[-13,-1.8],[-13,.3]], // shell / whale / star
     door:[6.3,1], office:[-11.8,-4.8], keeper:[-9,-10], pump:[-3,-11],
-    arcade:[11,8], arenaApproach:[21,5.5], arena:[21,2], arenaSpawn:[21,-.65], seal:[21,0],
+    arcade:[11,8], gift:[8.65,1.95], arenaApproach:[21,5.5], arena:[21,2], arenaSpawn:[21,-.65], seal:[21,0],
     safeBounds:{minX:-14,maxX:-7,minZ:-14,maxZ:-6.16},
     encounters:{
       entry:[[4,-3],[-4,-5]],
@@ -868,7 +868,18 @@ export function createLevel(scene) {
     doll(53,176,'#f6c889');doll(162,182,'#93dbc8');doll(105,163,'#f4b8d8');
     text(g,'C L O S E D',112,248,17,'#ffb8c3');
   });
-  for(const x of [8.04,9.24])art(arcadeArt,x,1.43,2.67,1.09,1.49,Math.PI);
+  const giftArt=canvas(224,286,(g,W,H)=>{
+    g.drawImage(arcadeArt.image,0,0,W,H);
+    g.fillStyle='#1f384c';g.fillRect(42,230,140,33);
+    text(g,'闭 店 赠 品',112,247,17,'#a8f3dc');
+  });
+  const giftDisplays=[8.04,9.24].map(x=>art(arcadeArt,x,1.43,2.67,1.09,1.49,Math.PI));
+  function setGiftReady(ready){
+    for(const display of giftDisplays){
+      display.material.map=ready?giftArt:arcadeArt;
+      display.material.color.setHex(ready?0xffffff:0xa48195);
+    }
+  }
   for(const z of [9.33,10.33])art(arcadeArt,13.302,1.56,z,.88,1.38,-Math.PI/2);
   art(arcadeArt,13.05,1.2,4.325,1.25,1.44,Math.PI);
   sign('游艺回廊 →','TO THEATRE',13.83,2.44,1.03,2.48,.59,'#ffd3df',-Math.PI/2,'#583346');
@@ -1075,5 +1086,5 @@ export function createLevel(scene) {
   }
   setPower(false);
   return {colliders,markers,bounds,floorPlan,routes,gates,setPower,setArchive,setKey,setRescued,
-    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply};
+    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply,setGiftReady};
 }

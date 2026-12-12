@@ -22,6 +22,11 @@ try {
   page.setDefaultTimeout(9000)
   const faults=[]
   page.on('pageerror',error=>faults.push(error.message))
+  // Three reports shader failures through the console, not pageerror.
+  page.on('console',message=>{
+    if(message.type()==='error'&&/WebGLProgram|shader|linkProgram|VALIDATE_STATUS/i.test(message.text()))
+      faults.push(message.text().slice(0,600))
+  })
   await page.addInitScript(emulatePointerLock)
   const visible=selector=>page.locator(selector).first().waitFor({state:'visible'})
   const mini='#ah-map[data-mode="mini"]:not([hidden])'
@@ -95,6 +100,30 @@ try {
     'Continue must return to the saved entrance, not the last movement')
   assert.equal(await page.evaluate(()=>!!document.pointerLockElement||window.__qaLock.attempts.length>0),false,
     'Continue requested pointer capture')
+  // The entrance has an unobstructed throw and no overlapping impact. Observe
+  // one real indexed cube batch on the game canvas, never the inventory preview.
+  await page.evaluate(()=>{
+    const gl=document.querySelector('#game canvas').getContext('webgl2')
+    const draw=gl.drawElementsInstanced
+    const count=matchMedia('(prefers-reduced-motion: reduce)').matches?6:24
+    gl.drawElementsInstanced=function(mode,indices,type,offset,instances){
+      draw.call(this,mode,indices,type,offset,instances)
+      if(mode!==gl.TRIANGLES||indices!==36||instances!==count)return
+      const program=gl.getParameter(gl.CURRENT_PROGRAM)
+      const linked=!!program&&gl.getProgramParameter(program,gl.LINK_STATUS)
+      const color=linked?gl.getAttribLocation(program,'color'):-1
+      if(color<0)return // Scenery uses instanceColor instead.
+      delete gl.drawElementsInstanced
+      window.__qaBurst={instances,linked,size:gl.getVertexAttrib(color,gl.VERTEX_ATTRIB_ARRAY_SIZE),
+        divisor:gl.getVertexAttrib(color,gl.VERTEX_ATTRIB_ARRAY_DIVISOR),error:gl.getError()}
+    }
+  })
+  await page.keyboard.press('3')
+  await page.waitForFunction(()=>!!window.__qaBurst,null,{timeout:5000})
+  const burst=await page.evaluate(()=>window.__qaBurst)
+  assert(burst.linked&&burst.size===4&&burst.divisor===1&&burst.error===0,
+    'Invalid instanced impact draw: '+JSON.stringify(burst))
+  console.log('IMPACT OK:',burst)
   assert.deepEqual(faults,[])
   console.log('CORE OK: weapon switch, WASD, minimap, pause, reload/continue at entrance with default equipment and no capture; no page errors.')
 } finally {
