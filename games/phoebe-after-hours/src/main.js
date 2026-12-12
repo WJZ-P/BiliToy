@@ -4,7 +4,9 @@ import {createLevel} from './level.js';
 import {makeActor} from './actors.js';
 import {createActorStage} from './actor-stage.js';
 import {createParticlePool} from './particle-pool.js';
+import {createReticleScan} from './reticle-scan.js';
 import {createArcadeChoice} from './arcade-choice.js';
+import {createSeatLamp} from './seat-lamp.js';
 import {createUI} from './ui.js';
 import {createAudio} from './audio.js';
 import {createMinimap} from './minimap.js';
@@ -241,7 +243,7 @@ let mode='intro',hp,power,rescued,phase,input,code,answer,feedback,feedbackTime;
 let aim=false,yaw,pitch,clock,shot,reload,invincible,step,wound,hit,shake,run,noise,grabbed,age,drag;
 let frameFound=false,hasKey=false,archiveIndex=2,archiveFeedback='';
 let shutterSeen,doorSeen,officeSeen,pumpKey,gateOpen,arcadeSeen,bossTriggered,bossDead,seal;
-let director,pump,boss,gift=createArcadeChoice(),safe=false,resupply=0;
+let director,pump,boss,gift=createArcadeChoice(),lamp=createSeatLamp(),lampSite='photo',lampSound=false,safe=false,resupply=0;
 const inSafe=o=>{
  const b=m.safeBounds;
  return o.x>=b.minX&&o.x<=b.maxX&&o.z>=b.minZ&&o.z<=b.maxZ;
@@ -277,7 +279,7 @@ let inv=createInventory(),shotDuration=.24,lastHit=null,fixtureTarget=null;
 const wheel={at:-Infinity,switched:-Infinity,amount:0,consumed:false};
 const checkpoints=createCheckpointStore(m.supplies.length,{entryCount:m.encounters.entry.length,key:testing?CHECKPOINT_KEY+'.qa':CHECKPOINT_KEY});
 const ui=createUI({onStart:start,onRestart:start,onResume:resume,onSettingsChange:applySettings,
- onContinue:continueGame,getCheckpoint:checkpoints.summary,onGiftChoose:chooseGift,
+ onContinue:continueGame,getCheckpoint:checkpoints.summary,onGiftChoose:chooseGift,onLampChoose:chooseLamp,
  onUseMedkit:useMedkit,onEquip:slot=>mode==='inventory'?equip(slot):null,
  onInventoryAction:inventoryAction,onMerchantBuy:buy,
  onArchiveSelect:selectFrame,onArchiveCommit:commitFrame});
@@ -293,6 +295,7 @@ function panelState(){
  return {...toolsState(),...chapterFlags(),boss:bossInfo(),seconds:Math.round(age||0),power,rescued,grabbed:[...grabbed],
   archiveActive:power,frameFound,hasKey,archiveIndex,archiveFeedback,
   giftPreview:gift.preview({gateOpen,bossTriggered,hp,maxHp}),
+  lampPreview:mode==='lamp'?lamp.preview(lampSite,chapterFlags()):null,
   code,objective:objectiveLabel(),feedback:feedbackTime>0?feedback:''};
 }
 function ledgerResult(result){
@@ -365,7 +368,7 @@ function updateMap(){
 function setScreen(next){
  mode=next;lastFrame=null;nextFrame=0;invalidate();clearControls();clickToCapture=false;
  if(next!=='pump')pumpDesk.hide();
- audio.setMood(next==='play'?(bossFight()?'boss':'play'):['map','inventory','pause','archive','merchant','pump','gift'].includes(next)?'pause':next);
+ audio.setMood(next==='play'?(bossFight()?'boss':'play'):['map','inventory','pause','archive','merchant','pump','gift','lamp'].includes(next)?'pause':next);
  const mood=next==='play'?(bossFight()?'encounter':safe?'safe':'play')
    :next==='win'||next==='lose'?next:['power','fish','merchant','boss'].includes(next)?'safe':'pause';
  music.setMood(mood);
@@ -390,6 +393,7 @@ function reset(){
  resupply=0;pump=createPump();
  const seed=testing?Number(new URLSearchParams(location.search).get('seed')??42):Math.random()*4294967296;
  director=createDirector(seed,m);gift=createArcadeChoice();world.setGiftReady(false);
+ lamp=createSeatLamp();lampSite='photo';lampSound=false;world.setSeatLamp(false);
  minimap.reset?.();
  clock=age=shot=reload=invincible=step=wound=hit=shake=run=noise=feedbackTime=yaw=misses=0;
  pitch=-.13;grabbed=m.supplies.map(()=>false);
@@ -409,7 +413,7 @@ function saveMilestone(point){
  // each encounter is still pending, never an enemy's damage, pose or position.
  const entryPending=m.encounters.entry.map((_,i)=>agents.some(e=>
    e.source==='entry'&&e.id===i+1&&e.active&&e.health>0));
- checkpoints.save({point,stage:stage(),seconds:age,hp,grabbed,entryPending,inventory:inv.checkpoint(),arcadeChoice:gift.checkpoint()});
+ checkpoints.save({point,stage:stage(),seconds:age,hp,grabbed,entryPending,inventory:inv.checkpoint(),arcadeChoice:gift.checkpoint(),seatLamp:lamp.checkpoint()});
 }
 function continueGame(){
  if(mode!=='intro'&&mode!=='lose')return false;
@@ -420,6 +424,7 @@ function continueGame(){
    gateOpen,arcadeSeen,bossTriggered,bossDead,seal}=saved.progress);
  hp=saved.hp;age=saved.seconds;inv=saved.inv;grabbed=saved.grabbed;
  gift=createArcadeChoice(saved.arcadeChoice);world.setGiftReady(gift.canUse(gateOpen,bossTriggered));
+ lamp=createSeatLamp(saved.seatLamp);world.setSeatLamp(lamp.checkpoint()==='lit');
  hero.equip(inv.snapshot().weapon);
  if(frameFound)archiveIndex=archive.frames.findIndex(row=>row.real);
  world.setPower(power);world.setArchive(frameFound);world.setKey(hasKey);
@@ -452,12 +457,13 @@ function start(){
  say(lines.start,4);
 }
 function resume(){
- if(['fish','power','pause','inventory','map','archive','merchant','pump','boss','gift'].includes(mode)){
+ if(['fish','power','pause','inventory','map','archive','merchant','pump','boss','gift','lamp'].includes(mode)){
    const previous=mode;audio.unlock();music.unlock();setScreen('play');
    if(previous==='power'){invincible=Math.max(invincible,.9);say(archive.power,5);}
    if(previous==='archive'){invincible=Math.max(invincible,.8);say(frameFound?archive.foundFrame:archive.desk,5);}
    if(previous==='fish'){say(lines.rescue,5);sound('zombie');}
    if(previous==='pump')invincible=Math.max(invincible,.9);
+   if(previous==='lamp'&&lampSound){lampSound=false;sound('seat-lamp');say('咔哒。最后一排还给他留着一盏灯。',5);}
    if(previous==='boss'){
      boss.active=true;boss.wake=90;boss.cool=1.35;boss.actor.root.visible=true;director.announce('boss');
      invincible=Math.max(invincible,1.55);say(chapterOne.arena,4.6);sound('zombie');
@@ -521,8 +527,15 @@ function nearby(){
  if(bossDead&&!seal)consider('seal',m.seal);
  if(m.keeper)consider('keeper',m.keeper);
  if(gift.canUse(gateOpen,bossTriggered))consider('gift',m.gift);
+ if(gateOpen&&lamp.canUse(chapterFlags())){consider('lampPhoto',m.lampPhoto);consider('lampDesk',m.lampDesk);}
  m.supplies.forEach((a,i)=>{if(!grabbed[i])consider('s'+i,a);});
  return candidate;
+}
+function chooseLamp(id){
+ if(mode!=='lamp')return {ok:false,feedback:'这里还没有打开座灯台。'};
+ const next=lamp.choose(lampSite,id,chapterFlags());
+ if(next.justLit){world.setSeatLamp(true);lampSound=true;}
+ return next;
 }
 function chooseGift(id){
  if(mode!=='gift')return {ok:false,reason:'unavailable'};
@@ -540,6 +553,9 @@ function interact(){
  if(/^s\d+$/.test(here)){pick(Number(here.slice(1)));return;}
  if(here==='keeper'){sound('interact');setScreen('merchant');return;}
  if(here==='gift'){sound('interact');setScreen('gift');return;}
+ if(here==='lampPhoto'||here==='lampDesk'){
+   lampSite=here==='lampPhoto'?'photo':'desk';sound('interact');setScreen('lamp');return;
+ }
  if(here==='pump'){
    if(!doorSeen){say('泵房终端未接通。先检查东侧货运闸门的回路。');return;}
    sound('interact');setScreen('pump');return;
@@ -653,43 +669,10 @@ function refill(){
  if(!reserve){say('这件装备没有备用能量了，滚轮切换装备。');return;}
  reload=1.18;sound('reload');
 }
-// Test only the current visible pose. The ray starts at the center of the
-// rendered frame, while the light trail originates at the held model.
-const ray=new T.Ray(),sphere=new T.Sphere(),contact=vec(),farPoint=vec();
+const {scan,previewPart}=createReticleScan({camera,hero,agents,block});
 const trace=new T.Line(new T.BufferGeometry().setFromPoints([vec(),vec()]),
  new T.LineBasicMaterial({color:0xffcf80,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
 trace.visible=false;trace.frustumCulled=false;scene.add(trace);
-function scan(){
- ray.origin.copy(camera.position);camera.getWorldDirection(ray.direction);
- ray.at(23,farPoint);
- const floorDist=ray.direction.y<-.0001?-camera.position.y/ray.direction.y:Infinity;
- const ceilingDist=ray.direction.y>.0001?(5.32-camera.position.y)/ray.direction.y:Infinity;
- let dist=Math.min(block(ray.origin,farPoint,0,true)*23,floorDist,ceilingDist);
- const front=Math.max(0,ray.direction.dot(contact.copy(p).sub(ray.origin))-.14);
- let victim=null,part='';
- for(const e of agents){
-   if(!e.active||e.health<=0||!e.actor.root.visible)continue;
-   const volumes=e.actor.getHitVolumes();
-   for(const {center,radius,zone} of volumes){
-     sphere.center.copy(center);sphere.radius=radius;
-     if(!ray.intersectSphere(sphere,contact))continue;
-     const t=contact.distanceTo(ray.origin);
-     if(t>=front&&t<dist){dist=t;victim=e;part=zone;}
-   }
- }
- // A shoulder camera can see around a cabinet. Never let the glow pass
- // through it, even when the animated tip happens to poke past its edge.
- const origin=hero.getFlashPosition(vec()),chest=p.clone().setY(1.04);
- const pos=ray.at(Math.max(dist,.01),vec());
- const clip=block(chest,origin,.012,true);
- if(clip<1){
-   origin.lerp(chest,Math.min(1,1-clip+.02));
-   return {origin:chest,pos:origin,victim:null,part:''};
- }
- const reach=block(origin,pos,.006,true);
- if(reach<1)return {origin,pos:origin.clone().lerp(pos,reach),victim:null,part:''};
- return {origin,pos,victim,part};
-}
 // One damage path for both held lights and the two pocket items.
 let danger='',dangerTime=0,quickDelay=0,flight=null;
 const hazards=[],ringGeometry=new T.RingGeometry(.94,1,48);
@@ -828,7 +811,7 @@ function handle(k){
    return;
  }
  if(k==='Escape'){
-   if(mode==='gift'){resume();return;}
+   if(mode==='gift'||mode==='lamp'){resume();return;}
    if(mode==='power'||mode==='boss'){resume();return;}
    if(mode==='play')setScreen('pause');
    else if(mode==='pause'||mode==='inventory'||mode==='map'||mode==='merchant'){
@@ -888,7 +871,7 @@ document.addEventListener('keydown',e=>{
  }
  const toggle=(k==='Tab'&&['inventory','play'].includes(mode))||
               (k==='KeyM'&&['map','play'].includes(mode))||
-              (k==='Escape'&&['play','map','inventory','pause','power','merchant','boss','gift'].includes(mode));
+              (k==='Escape'&&['play','map','inventory','pause','power','merchant','boss','gift','lamp'].includes(mode));
  if(toggle){
    e.preventDefault();
    if(e.repeat||k==='Escape'&&performance.now()-escapeFromLock<180)return;
@@ -1068,12 +1051,14 @@ function resolveAction(e,d,sight,q){
 function secondBroadcast(e){
  // Commit on the hit itself, before the next hazard tick. Let an interrupted
  // first-broadcast ring fade gold without harming the player or other rings.
+ let interrupted=false;
  for(const h of hazards)if(h.caster===e){
+   interrupted=true;
    h.damage=0;h.delay=h.left=.24;h.mesh.material.color.setHex(0xffc473);
  }
  e.phase=2;e.stun=1.05;e.attack=0;e.special=1.6;
  burst(e.pos.clone().setY(1.8),0xffc473,14);
- warn('第二次播报　·　脚下的回声来得更快了',2.4);sound('zombie');
+ warn(interrupted?'第二次播报　·　红圈已熄，当心下一道':'第二次播报　·　当心脚下的红圈',2.4,3);sound('zombie');
 }
 function bossBeat(e,d,sight){
  if(e.special>0||!sight||d>12||e.stun>0||e.attack>0)return;
@@ -1235,6 +1220,7 @@ function updateGuide(){
    near==='tank'?(hasKey?'E  用钥匙开启展缸':'E  查看门锁'):near==='exit'?(seal?'E  交出凭证，推开南门':'E  检查南门闸机'):
    near==='door'?(pumpKey?'E  使用货运钥匙':'E  检查货运闸门'):near==='pump'?'E  操作水泵终端':
    near==='seal'?'E  收好离场凭证':
+   near==='lampPhoto'?'E  查看旧放映底片（可选）':near==='lampDesk'?'E  查看座灯台（可选）':
    near==='gift'?'E  最后一枚 · 免费选一件':near==='keeper'?'E  与余晖交易':near?'E  拾取 '+ITEMS[supplyKinds[Number(near.slice(1))]?.[0]||'lightAmmo'].name:'';
  if(!prompt&&key==='locker'&&d<2)prompt='靠近对应柜门　·　按 E 查看';
  if(phase==='listen')prompt='敲击 3 次：按 1 / 2 / 3 任意组合   ·   E 离开';
@@ -1247,7 +1233,7 @@ function updateGuide(){
  if(!phase&&!prompt&&reload>0)prompt='补能中…';
  if(!phase&&!prompt&&inv.snapshot().ammo===0&&inv.snapshot().reserve)prompt='R  补充能量';
  const showReticle=mode==='play'&&!phase&&!orbit&&orbitBlend<.15;
- const targetPart=showReticle?scan().part:'';
+ const targetPart=showReticle?previewPart():'';
  canvas.style.filter=wound>0&&!settings.reducedMotion?'sepia(.38) saturate(1.7) brightness('+(1+wound*.4)+')':'';
  if(mode==='play')ui.setHUD({...toolsState(),...chapterFlags(),quickDelay,boss:bossInfo(),objective,prompt,code,aiming:aim&&!orbit,
   danger:dangerTime>0?danger:'',showReticle,targetPart,hitPart:hit>0?lastHit?.part:'',hitAmount:hit>0?lastHit?.amount:0,

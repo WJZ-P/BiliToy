@@ -1,5 +1,6 @@
 import { createInventory } from './inventory.js'
 import { validArcadeSave } from './arcade-choice.js'
+import { validLampSave } from './seat-lamp.js'
 
 // One chapter, one local slot. A milestone stores the NEXT objective; only a
 // continuous prefix of the quest can be restored. A boss fight is never a save.
@@ -36,9 +37,9 @@ function decode(raw,supplyCount,entryCount){
     const n=stages.indexOf(row.stage)
     if(n<0)return null
     const progress=Object.fromEntries(flags.map((key,i)=>[key,i<n]))
-    if(!validArcadeSave(row.arcadeChoice,progress))return null
+    if(!validArcadeSave(row.arcadeChoice,progress)||!validLampSave(row.seatLamp,progress))return null
     return {point:row.point,marker,label,stage:row.stage,seconds:row.seconds,savedAt:row.savedAt,
-      hp:row.hp,grabbed:row.grabbed,entryPending:row.entryPending,arcadeChoice:row.arcadeChoice??'unused',progress,inv:createInventory(row.inventory)}
+      hp:row.hp,grabbed:row.grabbed,entryPending:row.entryPending,arcadeChoice:row.arcadeChoice??'unused',seatLamp:row.seatLamp??'unseen',progress,inv:createInventory(row.inventory)}
   }catch{return null}
 }
 
@@ -52,9 +53,9 @@ export function createCheckpointStore(supplyCount,{entryCount=2,key=CHECKPOINT_K
     const {label,seconds,savedAt}=data
     return {label,seconds,savedAt,persistent}
   }
-  function save({point,stage,seconds,hp,grabbed,entryPending,inventory,arcadeChoice}){
+  function save({point,stage,seconds,hp,grabbed,entryPending,inventory,arcadeChoice,seatLamp}){
     const next=JSON.stringify({version:1,point,stage,seconds:Math.floor(seconds),hp,grabbed,entryPending,
-      inventory,arcadeChoice,savedAt:Date.now()})
+      inventory,arcadeChoice,seatLamp,savedAt:Date.now()})
     if(!decode(next,supplyCount,entryCount))return false
     raw=next
     // Write one complete record. Quota or storage denial must not stop play.

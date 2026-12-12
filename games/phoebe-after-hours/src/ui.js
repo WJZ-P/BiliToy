@@ -10,6 +10,7 @@ const cover=Object.values(import.meta.glob('./ui-art/chapter-cover.webp',{eager:
 const afterglow=Object.values(import.meta.glob('./ui-art/afterglow.webp',{eager:true,query:'?url',import:'default'}))[0]
 const order071=Object.values(import.meta.glob('./ui-art/order-071.webp',{eager:true,query:'?url',import:'default'}))[0]
 const whaleCharms=Object.values(import.meta.glob('./ui-art/whale-charms.webp',{eager:true,query:'?url',import:'default'}))[0]
+const lastRow=Object.values(import.meta.glob('./ui-art/last-row.webp',{eager:true,query:'?url',import:'default'}))[0]
 for(const url of [cover,armory].filter(Boolean)){
   const poster=new Image()
   poster.src=url
@@ -54,7 +55,7 @@ function icon(name) {
   return `<svg viewBox="0 0 60 50" class="ah-symbol" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${paths[name]||paths.whale}</svg>`
 }
 
-export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,onSettingsChange,onInventoryAction,onMerchantBuy,onGiftChoose,onArchiveSelect,onArchiveCommit}={}) {
+export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,onSettingsChange,onInventoryAction,onMerchantBuy,onGiftChoose,onLampChoose,onArchiveSelect,onArchiveCommit}={}) {
   const ui = document.getElementById('ui') || document.body.appendChild(document.createElement('div'))
   ui.id='ui'
   ui.innerHTML=`<div class="ah-hud" hidden>
@@ -205,7 +206,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
   const top=title=>`<header class="ah-rail"><h2>${title}</h2><span>白鲸百货 <i></i> 01F</span><time aria-label="本局时长">${labelTime(snapshot.seconds)}</time>${a('back','×','class="ah-x" aria-label="返回"')}</header>`
   function present(name,inner,primary) {
     releasePanelResources()
-    const browsing=(active==='inventory'||active==='merchant')&&!!q('.ah-case')
+    const browsing=(active==='inventory'||active==='merchant'||active==='lamp')&&!!q('.ah-case')
     sub=name;panel.dataset.sub=sub
     panel.innerHTML=`<div class="ah-case">${inner}</div>`
     if(browsing)q('.ah-case').style.animation='none'
@@ -292,6 +293,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
       </div>`,'.ah-confirm [data-action="back"]')
   }
   function handleEscape(){
+    if(active==='lamp'){onResume?.();return true}
     if(active==='gift'){chooseGift('cancel');return true}
     if(sub==='fresh'){setFreshConfirm(false);return true}
     if(pending){cancelTrade();return true}
@@ -662,6 +664,83 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
     const index=choices.indexOf(e.target)
     choices[(index+(reverse?-1:1)+choices.length)%choices.length]?.focus()
   }
+  // The photograph is always seen from the stage. Only the seat console
+  // faces the stage. Both clue buttons work at either location.
+  function lampMenu(view,preferred,feedback=''){
+    const {site,available,ready,lit,litSeat,title,intro,details=[],seats=[],instruction,payoff}=view||{}
+    const desk=site==='desk'
+    const canChoose=available&&!lit&&typeof onLampChoose==='function'
+    const notes=details.map(({id,label,text},i)=>`
+      <button type="button" id="ah-lamp-${html(id)}" data-lamp="${html(id)}" data-read="${!!text}" ${canChoose&&!text?'':'disabled'}>
+        <b>${i+1}</b><span>${html(label)}${text?'<em>已查看</em>':''}</span>
+        ${text?`<small>${html(text)}</small>`:''}
+      </button>`).join('')
+    const grid=desk?`<div class="ah-seat-board" role="group" aria-label="面向舞台，过道在二号和三号之间">
+      <div class="ah-seat-stage">舞台 <span>破帘 ↗</span></div>
+      ${['A','B'].map((row,i)=>`<div class="ah-seat-row"><b>${i?'后排':'前排'}</b>
+        ${seats.filter(s=>s.id.startsWith(row)).map(s=>{
+          const glowing=lit&&s.id===litSeat
+          return `<button type="button" data-lamp="${html(s.id)}" data-seat="${html(s.id)}" data-lit="${!!glowing}"
+            aria-label="${html(s.row)} ${html(s.id)}，从左数第 ${s.number} 座${glowing?'，已点亮':''}"
+            ${canChoose&&ready?'':'disabled'}>${html(s.id)}${glowing?' ✦':''}</button>`
+        }).join('')}</div>`).join('')}
+      <div class="ah-seat-axis">面向舞台 · 中间是过道</div>
+    </div>`:''
+    const next=details.find(d=>!d.text)?.id
+    const primary=canChoose?(preferred||next||(desk?'A1':'cancel')):'cancel'
+    present('lamp',`
+      <header class="ah-rail"><h2>${html(title||'留一盏灯')}</h2><span>潮汐剧场 <i></i> ${desk?'座灯台':'旧照片'}</span></header>
+      <p class="ah-lamp-intro">${html(intro)}</p>
+      <div class="ah-lamp-body" data-site="${desk?'desk':'photo'}">
+        <div class="ah-lamp-photo" aria-hidden="true">
+          ${lastRow?`<img alt="" draggable="false" src="${lastRow}">`:'<span>剧场留影</span>'}
+          ${details.map(({id,text},i)=>`<label for="ah-lamp-${html(id)}" data-mark="${html(id)}" data-read="${!!text}">${i+1}</label>`).join('')}
+        </div>
+        <div class="ah-lamp-notes" role="group" aria-label="照片上的两处细节">${notes}</div>
+        <div class="ah-lamp-console">${grid}
+          <div class="ah-lamp-task">${html(instruction||'现在无法查看。')}</div>
+          <div class="ah-lamp-message" role="status" aria-atomic="true"></div>
+        </div>
+      </div>
+      <footer class="ah-legend"><span>方向键或 Tab 选择　·　Enter 确定</span>
+        <button type="button" data-lamp="cancel">${lit?'收起':'离开'} <kbd>Esc</kbd></button>
+      </footer>`,`[data-lamp="${primary}"]:enabled`)
+    put(q('.ah-lamp-message'),payoff||feedback)
+    if(panel.contains(document.activeElement))document.activeElement.scrollIntoView?.({block:'nearest'})
+  }
+  function chooseLamp(id){
+    if(active!=='lamp')return
+    if(id==='cancel'){onResume?.();return}
+    if(!/^(stamp|thread|[AB][1-4])$/.test(id)||!q(`[data-lamp="${id}"]:enabled`))return
+    const result=onLampChoose?.(id)
+    if(active!=='lamp')return
+    if(!result?.preview){put(q('.ah-lamp-message'),result?.feedback||'暂时无法操作。');return}
+    const wrong=!result.ok
+    lampMenu(result.preview,wrong?id:null,wrong?result.feedback:'')
+  }
+  function handleLampKey(e){
+    if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+    const move=e.key==='Tab'||e.key.startsWith('Arrow')
+    const activate=e.key==='Enter'||e.code==='Space'
+    if(!move&&!activate&&e.key!=='Escape'&&!/^(Digit|Numpad)[0-9]$|^Key[EJMRQ]$/.test(e.code))return
+    e.preventDefault();e.stopPropagation()
+    if(e.repeat)return
+    if(e.key==='Escape'){chooseLamp('cancel');return}
+    const from=e.target.closest('[data-lamp]')
+    if(activate){chooseLamp(from?.dataset.lamp||'cancel');return}
+    if(!move)return
+    const reverse=e.key==='ArrowUp'||e.key==='ArrowLeft'||(e.key==='Tab'&&e.shiftKey)
+    const seat=from?.dataset.seat
+    if(seat&&e.key!=='Tab'){
+      const [row,n]=seat
+      const target=e.key==='ArrowUp'||e.key==='ArrowDown'?(row==='A'?'B':'A')+n:
+        row+((Number(n)+(reverse?2:4))%4+1)
+      q(`[data-seat="${target}"]:enabled`)?.focus()
+      return
+    }
+    const options=[...panel.querySelectorAll('[data-lamp]:enabled')]
+    options[(options.indexOf(from)+(reverse?-1:1)+options.length)%options.length]?.focus()
+  }
   function archiveMenu(){
     const frames=archive.frames
     present('archive',`${top('失物招领处')}
@@ -761,6 +840,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
   }
   function showPanel(key,extra={}){
     if(key===active){
+      if(key==='lamp'&&extra.lampPreview)lampMenu(extra.lampPreview)
       if(key==='archive'){Object.assign(snapshot,extra);syncArchive()}
       return
     }
@@ -776,6 +856,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
     if(key==='merchant'){selling=false;product='lightAmmo';offerSlot=-1;merchant();return}
     if(key==='pause'){pauseMenu();return}
     if(key==='gift'){giftMenu(extra);return}
+    if(key==='lamp'){lampMenu(extra.lampPreview);return}
     if(key==='archive'){archiveMenu();return}
     if(!pages[key]){hidePanel();return}
     const [index,name,title,body,quote,action]=storyPage(key,snapshot)
@@ -809,11 +890,16 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
     focus('.ah-action')
   }
   panel.addEventListener('mousedown',e=>{
-    if((pages[active]||active==='gift')&&e.button===0&&!e.target.closest('button:enabled'))e.preventDefault()
+    if((pages[active]||active==='gift'||active==='lamp')&&e.button===0&&!e.target.closest('button:enabled'))e.preventDefault()
   })
   panel.addEventListener('click',e=>{
     const btn=e.target.closest('button')
     if(!btn||btn.disabled)return
+    if(active==='lamp'){
+      e.preventDefault();e.stopPropagation()
+      if(e.detail<2)chooseLamp(btn.dataset.lamp)
+      return
+    }
     if(active==='gift'){
       e.preventDefault();e.stopPropagation();chooseGift(btn.dataset.gift);return
     }
@@ -844,6 +930,7 @@ export function createUI({onStart,onRestart,onResume,onContinue,getCheckpoint,on
   // Leave Escape, map, and bag toggle to the engine. Everything else in a
   // paused menu is native keyboard navigation, not a gameplay action.
   panel.addEventListener('keydown',e=>{
+    if(active==='lamp'){handleLampKey(e);return}
     if(active==='gift'){handleGiftKey(e);return}
     if(pages[active]){
       if(e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return

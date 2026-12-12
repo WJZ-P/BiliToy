@@ -144,6 +144,9 @@ export function createAudio() {
       case 'interact':
         if (!sample('interact', t, j, .33)) hiss(t, .14, 2200, .27);
         tone('triangle', 588, 330, t, .12, .07); break;
+      case 'seat-lamp':
+        hiss(t,.075,650,.035);
+        tone('sine',235,184,t+.035,.17,.025); break;
       case 'pickup':
         sample('pickup', t, j, .21);
         tone('sine', 659, 660, t, .28, .14);

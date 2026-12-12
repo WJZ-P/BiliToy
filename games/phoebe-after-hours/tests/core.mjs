@@ -2,6 +2,57 @@ import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { emulatePointerLock } from './pointer-lock.mjs'
+import { CHECKPOINT_KEY, createCheckpointStore } from '../src/checkpoint.js'
+import { createInventory } from '../src/inventory.js'
+
+// Reuse this throwaway browser's real v1 entry shape, not a dev teleport.
+// This checks only the theatre lobby, never the route leading to it.
+async function checkSeatLamp(browser,entryPage,url,resumeSave,mini,faults){
+  const key=CHECKPOINT_KEY, previous=await entryPage.evaluate(k=>localStorage.getItem(k),key)
+  const entry=JSON.parse(previous)
+  const raw=JSON.stringify({...entry,point:'theatre',stage:'arenaApproach',seconds:420,
+    hp:100,inventory:createInventory().checkpoint(),entryPending:entry.entryPending.map(()=>false),
+    arcadeChoice:'unused',seatLamp:'unseen'})
+  const store=createCheckpointStore(entry.grabbed.length,{entryCount:entry.entryPending.length,
+    storage:()=>({getItem:()=>raw})})
+  assert.equal(store.load()?.marker,'arenaApproach','Invalid theatre fixture')
+  // Same browser, but a fresh temporary context releases the first page's GL
+  // resources and isolates the late-game fixture from entry-save lifecycle.
+  await entryPage.close()
+  const page=await browser.newPage({viewport:{width:960,height:540},deviceScaleFactor:1})
+  page.setDefaultTimeout(6500)
+  page.on('pageerror',e=>faults.push(e.message))
+  try{
+    await page.addInitScript(emulatePointerLock)
+    await page.addInitScript(([k,s])=>localStorage.setItem(k,s),[key,raw])
+    await page.goto(url,{waitUntil:'domcontentloaded',timeout:10000})
+    await page.locator(resumeSave).click({timeout:9000})
+    const lobby=page.locator(mini+'[data-objective="arenaApproach"]')
+    await lobby.waitFor({state:'visible'})
+    const lamp=page.locator('.ah-panel[data-scene="lamp"]')
+    await page.mouse.move(480,270)
+    await page.mouse.down({button:'right'})
+    try{
+      await page.keyboard.down('d')
+      try{
+        await page.locator('.ah-hud.ah-aim .ah-notice .ah-prompt').filter({hasText:/E\s*查看座灯台/})
+          .waitFor({state:'visible',timeout:6500})
+      }finally{await page.keyboard.up('d')}
+      await page.keyboard.press('e')
+      await lamp.waitFor({state:'visible'})
+    }finally{await page.mouse.up({button:'right'})}
+    for(const id of ['stamp','thread','B2'])await lamp.locator('[data-lamp="'+id+'"]').click()
+    await lamp.locator('[data-seat="B2"][data-lit="true"]').waitFor({state:'visible'})
+    assert.match(await lamp.locator('.ah-lamp-message').innerText(),/我也怕黑/)
+    await page.keyboard.press('Escape')
+    await lobby.waitFor({state:'visible'})
+    assert(await page.evaluate(()=>!document.pointerLockElement&&!window.__qaLock.attempts.length),
+      'Returning from the desk requested pointer capture')
+    console.log('LOBBY FIXTURE OK: aimed E prompt, both clues, B2 payoff and Esc without capture.')
+  }finally{
+    await page.close()
+  }
+}
 
 assert(process.platform==='linux' && process.env.PHOEBE_QA_CLOUD==='1',
   'Browser QA is cloud-only. Run on the cloud runner with PHOEBE_QA_CLOUD=1; do not run it on the player PC.')
@@ -86,7 +137,7 @@ try {
   await page.keyboard.press('Escape')
   await visible(pause+'[data-sub="root"]')
   // The first checkpoint records the entrance, not every movement after it.
-  // Reload this production page in place; no storage fixtures or second browser.
+  // Reload in place. The unmodified entry save is tested before the lobby fixture.
   const saved=pause+' .ah-last-save'
   await visible(saved)
   assert.match(await page.locator(saved).textContent(),/南门/,'Missing entrance checkpoint in pause menu')
@@ -124,6 +175,7 @@ try {
   assert(burst.linked&&burst.size===4&&burst.divisor===1&&burst.error===0,
     'Invalid instanced impact draw: '+JSON.stringify(burst))
   console.log('IMPACT OK:',burst)
+  await checkSeatLamp(browser,page,prod.resolvedUrls.local[0],resumeSave,mini,faults)
   assert.deepEqual(faults,[])
   console.log('CORE OK: weapon switch, WASD, minimap, pause, reload/continue at entrance with default equipment and no capture; no page errors.')
 } finally {

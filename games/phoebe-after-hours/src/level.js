@@ -12,7 +12,7 @@ export function createLevel(scene) {
     archive:[-9.25,-4.35], locker:[-12.04,-1.8],
     lockers:[[-13,-3.9],[-13,-1.8],[-13,.3]], // shell / whale / star
     door:[6.3,1], office:[-11.8,-4.8], keeper:[-9,-10], pump:[-3,-11],
-    arcade:[11,8], gift:[8.65,1.95], arenaApproach:[21,5.5], arena:[21,2], arenaSpawn:[21,-.65], seal:[21,0],
+    arcade:[11,8], gift:[8.65,1.95], lampPhoto:[12.5,9.33], lampDesk:[23.68,9.18], arenaApproach:[21,5.5], arena:[21,2], arenaSpawn:[21,-.65], seal:[21,0],
     safeBounds:{minX:-14,maxX:-7,minZ:-14,maxZ:-6.16},
     encounters:{
       entry:[[4,-3],[-4,-5]],
@@ -885,6 +885,8 @@ export function createLevel(scene) {
   sign('游艺回廊 →','TO THEATRE',13.83,2.44,1.03,2.48,.59,'#ffd3df',-Math.PI/2,'#583346');
   sign('← 潮汐剧场','TIDE THEATRE   /   06',10.63,2.71,10.84,3.86,.78,'#ffcebe',Math.PI,'#582e44');
   sign('检票口','BOX OFFICE',18.82,2.79,10.85,2.79,.65,'#efc5fd',Math.PI,'#423353');
+  sign('旧放映底片','BOOTH RECORD',13.29,2.51,9.33,.93,.28,'#ffe1b0',-Math.PI/2,'#443345');
+  sign('座灯台','SEAT LAMPS',24.55,1.54,9.18,1.53,.56,'#ffe1b0',-Math.PI/2,'#483949');
   for(let j=0;j<7;j++){
     const z=-1.7+1.85*j;
     box(13.96,1.68,z,.08,3.36,1.75,j%2?berry:velvet);
@@ -931,6 +933,24 @@ export function createLevel(scene) {
   for(let j=0;j<15;j++){
     box(15.38+j*.81,4.56,-3.2,.75,.55,.37,velvet);
     box(15.38+j*.81,4.31,-2.97,.64,.09,.13,brass);
+  }
+  // Rear-row lamps share the static neon batch. Change only B2's colour
+  // when the optional seating riddle is solved or the checkpoint reloads.
+  const rearLampXs=[17.08,18.10,23.90,24.92];
+  const b2Lamp=blocks[1].length+1;
+  for(const x of rearLampXs){
+    box(x,.72,4.757,.16,.084,.025,brass);
+    box(x,.72,4.771,.115,.049,.019,0x4b4555,1);
+  }
+  let lightBatch,seatLit=false;
+  const seatLampColor=new T.Color();
+  function setSeatLamp(on){
+    if(seatLit===!!on)return;
+    seatLit=!!on;
+    if(lightBatch){
+      lightBatch.setColorAt(b2Lamp,seatLampColor.setHex(seatLit?0xffc368:0x4b4555));
+      lightBatch.instanceColor.needsUpdate=true;
+    }
   }
   art(aquarium(true),21,2.23,-3.859,6.41,3.87);
   sign('潮  汐  剧  场','THE   LAST   WAVE',21,3.8,-3.738,4.56,.83,'#dfd3ff',0,'#312c51');
@@ -1026,6 +1046,7 @@ export function createLevel(scene) {
     const mats=blocks[i],batch=new T.InstancedMesh(cube,i?neon(0xffffff):paint(0xffffff),mats.length);
     mats.forEach(([m,col],j)=>{batch.setMatrixAt(j,m);batch.setColorAt(j,new T.Color(col))});
     batch.name=i?'neon':'architecture';
+    if(i===1)lightBatch=batch;
     batch.computeBoundingSphere();stage.add(batch);
   }
 
@@ -1086,5 +1107,5 @@ export function createLevel(scene) {
   }
   setPower(false);
   return {colliders,markers,bounds,floorPlan,routes,gates,setPower,setArchive,setKey,setRescued,
-    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply,setGiftReady};
+    setPump,setDoor,setArena,setBossDefeated,setSeal,update,setSupply,setGiftReady,setSeatLamp};
 }
