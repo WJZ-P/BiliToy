@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171129"><meta name="description" content="陪 Kimi 找回月糖钟楼丢失的铃声。一款软萌又有点凶的动作肉鸽。">
+<title>Kimi 星糖巡夜</title><link rel="stylesheet" href="./style.css">
+</head>
+<body><main class="shell">
+<header class="mast"><div class="brand"><span class="seal">✦</span><div><strong>Kimi 星糖巡夜</strong><small>THE SUGARLIGHT PATROL</small></div></div><div class="tools"><button type="button" id="mute" aria-label="切换声音">♫ <span>声音</span></button><button type="button" id="pause" aria-label="暂停">Ⅱ <span>暂停</span></button></div></header>
+<div id="stage" class="stage">
+<canvas id="game" width="1000" height="620" aria-label="星糖巡夜战斗区域"></canvas>
+<section id="hud" hidden>
+ <div class="vitals"><div class="hp" id="hp"></div><div class="ener"><span>✦</span><progress id="energy" max="100" value="0" aria-label="星爆能量"></progress><b id="energyValue"></b></div></div>
+ <div class="mission"><small id="actName"></small><strong id="roomName"></strong><div class="dots" id="dots"></div></div>
+ <div class="stats"><b id="streak"></b><span id="kill"></span></div>
+ <div class="toast" id="toast" aria-live="polite"></div>
+</section>
+<div id="touch" hidden><div id="stick" role="group" aria-label="移动摇杆"><i></i></div><div class="skills"><button id="touchDash" aria-label="闪避">☽</button><button id="touchBurst" aria-label="星爆">✦</button></div></div>
+<section id="overlay" class="overlay" aria-label="游戏菜单"></section>
+</div>
+<footer><div id="hints"><span class="mobile">左手摇杆 · 自动瞄准 · 右手闪避 / 星爆</span><span class="keyboard"><kbd>WASD</kbd> 移动</span><span class="keyboard"><kbd>鼠标</kbd> 星糖弹</span><span class="keyboard"><kbd>空格</kbd> 闪避</span><span class="keyboard"><kbd>E</kbd> 星爆</span><span class="keyboard"><kbd>F</kbd> 自动瞄准</span></div><span class="issue">独立小游戏 · 试玩版</span></footer>
+</main><script type="module" src="./src/main.mjs"></script></body></html>
