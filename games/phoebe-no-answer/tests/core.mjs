@@ -84,6 +84,7 @@ try {
   const bank = await page.evaluate(() => JSON.parse(localStorage.getItem('no-answer.progress.v1')))
   assert.equal(bank.version, 1)
   assert.deepEqual(bank.completed, [], 'An early return cannot unlock another district')
+  assert.deepEqual(bank.investigated, [0, 0, 0], 'Leaving without an investigation cannot advance it')
   assert.deepEqual(failures, [])
   console.log('CORE OK: title, prologue, shelter selection, pixel world, key input and actual ammo use, pause/resume, early return checkpoint, no pointer lock.')
   console.log('CANVAS',surface)

@@ -57,6 +57,59 @@ function drain(c, x, y) {
   for (let i = 0; i < 6; i++) box(c, '#324554', x + 3 + 4 * i, y + 2, 2, 7)
 }
 
+// These are drawn only while the district's single 800 x 400 texture is made.
+function courtyard(c) {
+  for (let y = 0; y < 400; y += 20) {
+    box(c, '#0c1d255a', 0, y, 800, 1)
+    box(c, '#70918b24', 0, y + 1, 800, 1)
+    for (let x = y % 40; x < 800; x += 40) box(c, '#06182356', x, y, 1, 20)
+  }
+  for (const x of [192, 592]) {
+    box(c, '#08141b68', x, 0, 9, 400)
+    for (let y = 0; y < 400; y += 8) box(c, '#44625e62', x + 1, y, 7, 6)
+    for (const side of [-2, 9]) box(c, '#59868054', x + side, 0, 2, 400)
+  }
+  // Window reflections are displaced by the water between the paving stones.
+  for (const [x, y] of [[205, 58], [616, 283]]) {
+    glow(c, '#ffae72', x + 45, y + 24, 128, 86, .16)
+    for (let j = 0; j < 48; j++) {
+      if (j % 12 < 2) continue
+      const dx = Math.floor(j * .55) + j % 3
+      for (let i = 0; i < 3; i++) box(c, '#f7b88219', x + dx + i * 27, y + j, 22, 1)
+    }
+  }
+}
+
+function inspectionLane(c) {
+  for (let y = 0; y < 400; y += 80) {
+    box(c, '#0e132486', 0, y, 800, 2)
+    for (let x = 0; x < 800; x += 100) {
+      box(c, '#10162780', x, y, 2, 80)
+      box(c, '#85849f62', x + 5, y + 5, 2, 2)
+    }
+  }
+  for (const y of [100, 300]) {
+    box(c, '#ab74cf17', 0, y - 23, 800, 46)
+    for (const offset of [-23, 21]) {
+      box(c, '#ba8cd673', 0, y + offset, 800, 2)
+      for (let x = 0; x < 800; x += 16) {
+        if (x % 400 < 300) continue
+        for (let j = 0; j < 6; j++) box(c, '#c3a3c763', x + j, y + offset - 2 + j, 7, 1)
+      }
+    }
+    c.font = 'bold 10px monospace'
+    c.fillStyle = '#d4aed791'
+    c.fillText('87.9  /  TX', y + 77, y + 3)
+  }
+  for (let i = 0; i < 800; i += 2) {
+    const y = 198 + Math.round(6 * Math.sin(i * Math.PI / 100))
+    box(c, '#0a1222ae', i, y, 2, 8)
+    box(c, '#68618a', i, y + 1, 2, 1)
+    box(c, '#593e63', i, y + 4, 2, 2)
+    if (!(i % 40)) box(c, '#5a6175', i, y - 1, 3, 10)
+  }
+}
+
 function road(c, id, rand) {
   // Pools from the overhead sodium lamps and the reflected glow of local signage.
   const hue = id === 'radio' ? '#d16da0' : id === 'block' ? '#75d7c3' : '#f0975c'
@@ -74,6 +127,8 @@ function road(c, id, rand) {
       box(c, ['#b08f66ac', '#7a6050ae', '#677e82bd'][rand(3)], px, py, 1 + rand(5), 1 + rand(2))
     }
   }
+  if (id === 'block') return courtyard(c)
+  if (id === 'radio') return inspectionLane(c)
   for (let y = 2; y < 400; y += 200) {
     for (let x = 0; x < 800; x += 64) {
       if (x < 83 || x > 720) continue
@@ -96,7 +151,7 @@ function road(c, id, rand) {
   }
   c.fillStyle = '#b9c7bb64'
   c.font = 'bold 16px monospace'
-  c.fillText(id === 'bus' ? 'BUS  17' : id === 'radio' ? '87.9 FM' : 'ZONE  C', 329, 366)
+  c.fillText('BUS  17', 329, 366)
   box(c, '#b9c7bb55', 328, 343, 70, 2)
   box(c, '#b9c7bb55', 328, 372, 70, 2)
   for (let i = 0; i < 65; i++) box(c, '#19273783', 328 + rand(69), 343 + rand(31), rand(6), 1)
@@ -220,7 +275,118 @@ function roof(c, w, h, rand) {
   }
 }
 
-function storefront(c, w, h, rand, atlas, id) {
+// Apartments and the courtyard's low outbuilding share a brick wall and a rain gutter.
+function apartments(c, w, h, rand) {
+  const rows = h > 120 ? 2 : 1
+  const top = h - rows * 43 - 17, cols = Math.max(2, Math.floor((w - 20) / 38))
+  roof(c, w, top, rand)
+  box(c, ink, 0, top, w, h - top)
+  box(c, '#43353b', 2, top + 4, w - 4, h - top - 9)
+  for (let y = top + 7; y < h - 8; y += 5) {
+    for (let x = 4 + ((y - top) % 10 < 5 ? 5 : 0); x < w - 12; x += 11)
+      box(c, rand(4) ? '#553f41' : '#624c49', x, y, 10, 4)
+  }
+  const lit = rand(cols)
+  for (let row = 0; row < rows; row++) {
+    const y = top + 13 + row * 43
+    for (let i = 0; i < cols; i++) {
+      const x = Math.round((w - 20) * (i + .5) / cols) - 3
+      const warm = row === rows - 1 ? i === lit || !rand(4) : !rand(3)
+      box(c, ink, x - 2, y - 2, 30, 32)
+      box(c, warm ? '#b56644' : '#2c4650', x, y, 26, 26)
+      box(c, warm ? '#f7b665' : '#46636b', x + 2, y + 2, 22, 19)
+      box(c, warm ? '#ffe69c' : '#739295', x + 3, y + 3, 19, 2)
+      box(c, '#192831', x + 12, y, 2, 26)
+      box(c, '#172833', x, y + 7, 26, 2)
+      box(c, '#85908a', x - 3, y + 27, 32, 2)
+      if (rand(2)) {
+        box(c, '#653d34', x + 15, y + 21, 8, 6)
+        box(c, '#386660', x + 14, y + 17, 10, 5)
+        box(c, '#62836e', x + 17, y + 14, 4, 5)
+      }
+      if (warm) {
+        glow(c, '#ffab63', x + 13, y + 12, 42, 34, .31)
+        if (row === rows - 1) wet(c, rand, x + 13, h + 4, 21, '#ff9a60', 38)
+      }
+    }
+  }
+  box(c, '#12262a', 0, top - 1, w, 8)
+  box(c, '#587472', 0, top, w, 4)
+  box(c, '#9baba0', 0, top, w, 1)
+  for (const x of [4, w - 10]) {
+    box(c, '#16272d', x, top + 1, 7, h - top - 4)
+    box(c, '#526669', x + 1, top + 1, 4, h - top - 7)
+    for (let y = top + 7; y < h - 3; y += 23) box(c, '#83908a', x, y, 6, 2)
+  }
+  // A short line of washing hung across the balcony.
+  for (let i = 0; i < w - 14; i++) {
+    const t = i / (w - 14), y = top + 6 + Math.round(32 * t * (1 - t))
+    box(c, '#09131d', i + 7, y, 1, 1)
+    if (i % 58 !== 17 || i + 22 > w - 14) continue
+    const color = ['#b9847c', '#adb8a3', '#59798d'][rand(3)]
+    box(c, color, i + 7, y + 1, 16, 5)
+    box(c, color, i + 10, y + 2, 10, 12)
+    box(c, '#413a4d60', i + 12, y + 4, 2, 10)
+    box(c, '#ceb286', i + 11, y - 1, 2, 3)
+  }
+}
+
+function station(c, w, h, rand) {
+  const front = h - 68
+  roof(c, w, front, rand)
+  box(c, ink, 0, front - 3, w, 71)
+  box(c, '#383647', 3, front + 1, w - 6, 62)
+  for (let x = 7; x < w - 4; x += 9) box(c, '#222539', x, front + 2, 2, 59)
+  box(c, '#736382', 1, front, w - 2, 2)
+  for (let x = 10; x < w - 58; x += 69) {
+    box(c, '#121824', x, front + 22, 58, 44)
+    if (x % 138 === 10) {
+      for (let j = 0; j < 8; j++) {
+        box(c, '#454658', x + 2, front + 24 + j * 5, 54, 4)
+        box(c, '#68647b', x + 2, front + 24 + j * 5, 54, 1)
+      }
+    } else {
+      for (let column = 0; column < 3; column++) {
+        const sx = x + 3 + 18 * column
+        box(c, '#5f5e70', sx, front + 24, 16, 40)
+        for (let row = 0; row < 5; row++) {
+          const sy = front + 25 + row * 8
+          box(c, '#232738', sx + 1, sy, 14, 7)
+          box(c, '#535972', sx + 2, sy + 2, 6, 2)
+          box(c, rand(3) ? '#af6988' : '#fbb370', sx + 11, sy + 2, 2, 2)
+        }
+      }
+    }
+    box(c, '#1b2131', x, front + 7, 58, 13)
+    box(c, '#d985af', x + 3, front + 10, 52, 6)
+    for (let i = 0; i < 4; i++) box(c, '#673955', x + 8 + i * 13, front + 9, 2, 9)
+    glow(c, '#dc76d0', x + 28, front + 14, 44, 21, .23)
+  }
+  // Braced aerials are part of the static texture, not animated geometry.
+  for (let x = 32; x < w - 12; x += 180) {
+    for (let y = 0; y < 54; y++) {
+      const span = 2 + Math.floor(y / 5), py = front - 56 + y
+      box(c, ink, x - span - 1, py, 4, 1)
+      box(c, ink, x + span - 1, py, 4, 1)
+      box(c, '#a090ab', x - span, py, 1, 1)
+      box(c, '#746990', x + span, py, 1, 1)
+      box(c, '#776186', x + Math.round(Math.sin(y * Math.PI / 12) * span), py, 2, 1)
+      if (!(y % 12)) box(c, '#b27789', x - span, py, 2 * span + 2, 2)
+    }
+    box(c, '#8899ae', x - 11, front - 39, 23, 2)
+    box(c, '#8899ae', x - 9, front - 45, 19, 2)
+    box(c, '#ff706e', x - 2, front - 58, 6, 4)
+    glow(c, '#ff5777', x, front - 57, 15, 15, .55)
+  }
+  box(c, '#110f20', w - 73, front - 7, 64, 21)
+  box(c, '#b56ab0', w - 70, front - 5, 58, 1)
+  c.font = 'bold 11px monospace'
+  c.fillStyle = '#f8b3f1'
+  c.fillText('87.9 FM', w - 65, front + 9)
+  wet(c, rand, w - 40, h + 2, 34, '#d478c7')
+}
+
+function storefront(c, w, h, rand, atlas) {
   const count = Math.max(1, Math.round(w / 150))
   const frontHeight = Math.min(h, Math.max(52, Math.min(128, Math.round(w / count * .77))))
   const top = h - frontHeight
@@ -229,7 +395,7 @@ function storefront(c, w, h, rand, atlas, id) {
   const lit = rand(count + 1)
   for (let i = 0; i < count; i++) {
     const x = Math.round(w * i / count), width = Math.round(w * (i + 1) / count) - x
-    const active = i === lit, accent = active ? neon[1] : neon[id === 'radio' || rand(3) === 0 ? 2 : 0]
+    const active = i === lit, accent = active ? neon[1] : neon[rand(3) === 0 ? 2 : 0]
     if (atlas) {
       c.drawImage(atlas, ...crops[+active], x, top, width, frontHeight)
     } else {
@@ -393,10 +559,11 @@ export function wallSprite(wall, map, atlas) {
         }
         box(c, '#699a9a', 0, h - 11, w, 2)
       }
-    } else {
-      storefront(c, w, h, rand, atlas, map.id)
-    }
-  } else if (kind === 'car' || kind === 'bus') vehicle(c, w, h, kind === 'bus', atlas, rand)
+    } else if (map.id === 'block') apartments(c, w, h, rand)
+    else if (map.id === 'radio') station(c, w, h, rand)
+    else storefront(c, w, h, rand, atlas)
+  } else if (kind === 'bus' && map.id === 'block') apartments(c, w, h, rand)
+  else if (kind === 'car' || kind === 'bus') vehicle(c, w, h, kind === 'bus', atlas, rand)
   else if (kind === 'fence') fence(c, w, h, z)
   else furniture(c, kind, w, h, z, rand)
   return c.canvas

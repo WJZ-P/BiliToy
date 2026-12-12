@@ -79,15 +79,19 @@ function shelterPanel(data, records) {
     ${action('pause', '暂停', 'Esc', 'na-quiet')}`, 'na-shelter')
 }
 
+// Only in-run reading cards carry an explicit, empty choices list. Never dismiss an intro or a decision with E.
+const canFoldNote = data => !data.image && Array.isArray(data.choices) && data.choices.length === 0
+
 function terminalPanel(data) {
   const choices = data.choices || []
+  const shortcut = choices.length ? 'Esc' : canFoldNote(data) ? 'E / Enter' : 'Enter'
   const art = data.image ? `<img src="${escape(data.image)}" width="896" height="504" alt="黑雨中的白昼自助洗衣店">` : ''
   const buttons = choices.map((choice, i) =>
     `<button type="button" class="na-choice" data-action="choice" data-index="${i}">
       ${key(i + 1)}<span>${escape(choice?.label ?? choice?.text ?? choice)}</span></button>`).join('')
   return box('旧交通台 / 87.9 MHz', data.title || '收到信号',
     `${art}<p class="na-copy">${escape(data.text)}</p>${buttons ? `<div class="na-choices">${buttons}</div>` : ''}`,
-    action('close', data.buttonLabel || '收起', buttons ? 'Esc' : 'Enter', buttons ? 'na-quiet' : 'na-primary'),
+    action('close', data.buttonLabel || '收起', shortcut, buttons ? 'na-quiet' : 'na-primary'),
     art ? 'na-terminal na-prologue' : 'na-terminal')
 }
 
@@ -281,6 +285,12 @@ export function createUI({ onStart, onResume, onPause, onRestart, onHome, onSett
       else if (screen === 'pause') onResume()
       else if (screen === 'shelter') onPause()
       else if (screen === 'result') onHome()
+      return true
+    }
+    if (screen === 'terminal' && code === 'KeyE') {
+      event.preventDefault()
+      // The opening keydown belonged to play; consume its repeat events until the next fresh press.
+      if (!event.repeat && canFoldNote(data)) onAction('close')
       return true
     }
     if (screen === 'terminal' && /^(Digit|Numpad)[1-9]$/.test(code)) {

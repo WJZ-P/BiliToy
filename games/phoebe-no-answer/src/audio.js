@@ -192,6 +192,20 @@ export function createAudio() {
     if (t - (last.get(key) ?? -100) < (LIMITS[key] ?? .08)) return
     last.set(key, t)
     switch (key) {
+      // Completion IDs only. Every delayed voice belongs to fx, so pausing,
+      // muting or hiding the page also cancels any as-yet unheard second beat.
+      case 'bus-step9': // Stop-request chime, sagging as the battery comes out.
+        tone(622, 603, t, .46, .048)
+        tone(1244, 1206, t, .19, .009)
+        break
+      case 'block-step7': // The relay clicks; one extra floor answers below.
+        hush(t, .06, 760, .055)
+        tone(142, 83, t + .48, .27, .055)
+        break
+      case 'radio-step8': // Tape latch, half a second of air, a single clock tick.
+        hush(t, .05, 520, .057)
+        tone(1030, 1030, t + .57, .045, .045, 'triangle', .003)
+        break
       case 'knocks':
       case 'knock':
         for (const delay of key === 'knocks' ? [.12, .44, .99] : [0]) {

@@ -94,7 +94,10 @@ function shelterInfo() {
   const s = getState()
   const options = districts.map((d, index) => ({
     index, title: d.title || d.name || titles[index + 1] || '下一段',
-    description: d.description || d.brief || d.teaser || '',
+    description: [d.description || d.brief || d.teaser || '',
+      !isDone(s, d.id, index) && (s.investigated?.[index] || 0) > 0 ?
+        `已确认 ${s.investigated[index]} 处调查，下次从新线索接着查。` : ''
+    ].filter(Boolean).join(' '),
     locked: index > unlockedAt(s),
     completed: isDone(s, d.id, index)
   }))
@@ -227,6 +230,7 @@ function dispatchEvents() {
     const type = e.type ?? e.kind
     if (type === 'loot') audio.play('pickup')
     else if (type === 'broadcast') audio.play('radio')
+    else if (type === 'objective' && ['bus-step9', 'block-step7', 'radio-step8'].includes(e.id)) audio.play(e.id)
     else if (type === 'heal') audio.play('confirm')
     else if (['shot', 'pickup', 'reload', 'hurt', 'door', 'radio', 'confirm', 'knock', 'knocks', 'interact', 'step'].includes(type)) audio.play(type)
     if (['save', 'evacuate', 'return', 'victory', 'death', 'won', 'extract', 'finish'].includes(type)) {

@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node tests/core.mjs",
-    "test:rules": "node tests/chapter.mjs && node tests/simulation.mjs"
+    "test:rules": "node tests/chapter.mjs && node tests/simulation.mjs && node tests/note-key.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0",

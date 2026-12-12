@@ -4,6 +4,7 @@ import { districts, hub, broadcast } from './chapter.js'
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n))
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
 const FINAL = districts.length
+const STEPS = districts.map(d => d.objects.filter(o => o.kind === 'objective').length)
 const GLYPHS = districts.flatMap(d => d.objects.filter(o => o.kind === 'clue').map(o => o.id))
 const knownClues = new Set([...GLYPHS, ...hub.objects.filter(o => o.kind === 'clue').map(o => o.id)])
 const finiteCount = n => Number.isSafeInteger(n) && n >= 0 && n <= 1e8 ? n : 0
@@ -61,8 +62,15 @@ function restore(seed, save) {
     completed.push(d.id)
   }
   const clues = [...new Set(Array.isArray(clean.clues) ? clean.clues.filter(id => knownClues.has(id)) : [])]
+  // A v1 save without investigation counts still knows which rewards came home.
+  // The last step is a physical pickup, never a way to bypass the return trip.
+  const investigated = STEPS.map((total, i) => {
+    if (i < completed.length) return total
+    if (i > completed.length || !Array.isArray(clean.investigated)) return 0
+    return Math.min(finiteCount(clean.investigated[i]), total - 1)
+  })
   return {
-    seed: (clean.seed ?? seed) >>> 0, completed, clues,
+    seed: (clean.seed ?? seed) >>> 0, completed, clues, investigated,
     attempts: [...districts, hub].map((_, i) => finiteCount(clean.attempts?.[i])),
     deaths: finiteCount(clean.deaths), seconds: finiteCount(clean.seconds),
     won: completed.length === FINAL && clean.won === true
@@ -176,7 +184,7 @@ function makeNavigation(map) {
 export function createGame({ seed = 1, save } = {}) {
   const bank = restore(seed, save)
   const s = {
-    ...bank, mode: 'hub', index: -1, map: hub, player: freshPlayer(hub),
+    ...bank, mode: 'hub', index: -1, map: hub, player: freshPlayer(hub), revisit: false,
     time: bank.seconds, elapsed: 0, objects: hub.objects.map(o => ({ ...o })),
     enemies: [], effects: [], perks: [], carried: [], cargo: '', dialog: null,
     objective: '', prompt: '', target: null, goal: null, broadcasting: false,
@@ -194,6 +202,7 @@ export function createGame({ seed = 1, save } = {}) {
   function snapshot() {
     // Nothing on the street, including carried evidence, belongs in the checkpoint.
     return { version: 1, seed: bank.seed, completed: [...bank.completed], clues: [...bank.clues],
+      investigated: [...bank.investigated],
       attempts: [...bank.attempts], deaths: bank.deaths, seconds: bank.seconds, won: bank.won }
   }
   function fx(type, origin, duration, r = 0, end = origin) {
@@ -249,9 +258,10 @@ export function createGame({ seed = 1, save } = {}) {
       mode: 'field', index, map, objects, player: p, runSeed, condition: Math.floor(rand() * CONDITIONS.length),
       elapsed: 0, enemies: [], effects: [], carried: [], perks: [], cargo: '', target: null, goal: null,
       dialog: null, prompt: '', objective: '', broadcasting: false, timer: undefined, defense: null,
-      progress: 0, kills: 0, lost: []
+      progress: bank.investigated[index] ?? 0, revisit: index < bank.completed.length, kills: 0, lost: []
     })
     goals = s.objects.filter(o => o.kind === 'objective')
+    for (let i = 0; i < s.progress; i++) goals[i].used = true
     const supplies = shuffled(objects.filter(o => o.kind === 'loot'), rand)
     for (let i = 0; i < supplies.length; i++) {
       const o = supplies[i]
@@ -284,7 +294,12 @@ export function createGame({ seed = 1, save } = {}) {
       lastFailed = -1
       failures = 0
       for (const id of s.carried) if (!bank.clues.includes(id)) bank.clues.push(id)
-      if (s.cargo && s.index < FINAL && !bank.completed.includes(s.map.id)) bank.completed.push(s.map.id)
+      if (mode === 'hub' && s.index < FINAL && !s.revisit) {
+        // The player actually reached the door. Neither a street snapshot nor
+        // death confirms the current investigation or a newly picked-up part.
+        bank.investigated[s.index] = s.progress
+        if (s.cargo) bank.completed.push(s.map.id)
+      }
       if (won) bank.won = true
     }
     bank.seconds = Math.floor(s.time)
@@ -295,7 +310,7 @@ export function createGame({ seed = 1, save } = {}) {
     })
     if (mode === 'hub') {
       Object.assign(s, { map: hub, player: freshPlayer(hub), objects: hub.objects.map(o => ({ ...o })),
-        enemies: [], effects: [], goal: null, objective: '', index: -1 })
+        enemies: [], effects: [], goal: null, objective: '', index: -1, revisit: false })
     }
     emit(dead ? 'death' : won ? 'finish' : 'evacuate')
   }
@@ -308,6 +323,15 @@ export function createGame({ seed = 1, save } = {}) {
         const where = d.near ? '守在中继台旁' : '回到中继台旁 · 传送暂停'
         s.objective = '广播 ' + d.wave + '/3 · ' + where + ' · ' + Math.ceil(d.remaining) + ' 秒'
       } else s.objective = d.wave ? '回到中继台，接通第 ' + (d.wave + 1) + ' 段' : '靠近中继台，开始广播'
+    } else if (s.revisit) {
+      // Stick to the chosen record until collected, even when another becomes closer.
+      if (!s.goal || s.goal.used) {
+        const notes = s.objects.filter(o => o.kind === 'clue' && !o.used)
+        s.goal = notes.sort((a, b) => dist(a, s.player) - dist(b, s.player))[0]
+          ?? s.objects.find(o => o.kind === 'exit')
+        s.objective = notes.length ? '补查旧记录 · 还剩 ' + notes.length + ' 处'
+          : '本区记录已找齐 · 回入口返店'
+      }
     } else if (s.progress >= goals.length) {
       s.goal = s.objects.find(o => o.kind === 'exit')
       s.objective = '带着' + s.cargo + '，回到入口撤离'
@@ -328,7 +352,7 @@ export function createGame({ seed = 1, save } = {}) {
     }
     const o = s.target
     if (!o) s.prompt = ''
-    else if (o.kind === 'exit') s.prompt = s.cargo ? '带回' + s.cargo : '提前撤离'
+    else if (o.kind === 'exit') s.prompt = s.revisit ? '返回洗衣店' : s.cargo ? '带回' + s.cargo : '提前撤离'
     else if (o.kind === 'relay') s.prompt = d.wave ? '继续广播' : '接通中继台'
     else if (o.cache) s.prompt = '改装 · ' + o.label
     else s.prompt = o.label
@@ -381,13 +405,18 @@ export function createGame({ seed = 1, save } = {}) {
     const o = s.target, p = s.player
     if (!o) return
     if (o.kind === 'exit') {
-      if (s.cargo) {
+      if (s.revisit) {
+        const count = s.carried.length
+        settle('hub')
+        if (count) notice('已带回 ' + count + ' 条旧记录。')
+      } else if (s.cargo) {
         const reward = s.cargo
         settle('hub')
         notice('已带回' + reward + '。')
       } else {
         const extra = s.carried.length ? '已找到的 ' + s.carried.length + ' 条线索会留在店里。' : ''
-        show('提前撤离', '还没取到' + s.map.reward + '，下次要从入口重新查起。' + extra,
+        const resume = s.progress ? '返店后保留已核对的 ' + s.progress + ' 处，下次接着查「' + s.goal.label + '」。' : ''
+        show('提前撤离', '还没取到' + s.map.reward + '。' + resume + extra,
           ['继续搜寻', '回洗衣店'], i => { if (i === 1) settle('hub') })
       }
     } else if (o.kind === 'objective') {
@@ -396,6 +425,7 @@ export function createGame({ seed = 1, save } = {}) {
     } else if (o.kind === 'clue') {
       o.used = true
       s.carried.push(o.id)
+      if (s.revisit) s.goal = null // Also refresh the count after an off-route pickup.
       emit('clue', { id: o.id })
       show(o.label, o.text + (s.defense ? '\n广播完成后，这条记录会存档。' : '\n线索已收好，带回洗衣店才会存档。'))
     } else if (o.kind === 'loot') {

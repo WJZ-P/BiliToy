@@ -73,6 +73,66 @@ assert.deepEqual(retry.snapshot().clues, [clue.id])
 assert.ok(retry.retry())
 assert.ok(retry.state.player.reserve > reserve && retry.state.player.hp > 1)
 
+// A solved timetable becomes durable only on a confirmed retreat. Cancelling
+// retreat, dying, or merely asking for a snapshot must not bank new facts.
+const research = run(), r = research.state
+for (let i = 0; i < 3; i++) {
+  const point = r.goal
+  use(research, point)
+  if (point.choices) research.choose(point.answer)
+  research.choose(-1)
+}
+const fourth = r.goal.id
+const entrance = r.objects.find(o => o.kind === 'exit')
+use(research, entrance)
+research.choose(0)
+assert.deepEqual(research.snapshot().investigated, [0, 0, 0])
+use(research, entrance)
+research.choose(1)
+const bank = JSON.parse(JSON.stringify(research.snapshot()))
+assert.deepEqual(bank.investigated, [3, 0, 0])
+assert.deepEqual(bank.completed, [])
+const resumed = run(0, { save: bank }), a = resumed.state
+assert.equal(a.goal.id, fourth)
+assert.equal(a.objects.filter(o => o.kind === 'objective' && o.used).length, 3)
+assert.notEqual(a.runSeed, r.runSeed)
+use(resumed, a.goal)
+resumed.choose(-1)
+assert.equal(a.progress, 4)
+a.player.hp = 1
+Object.assign(a.enemies[0], { x: a.player.x, y: a.player.y, phase: 'tell', timer: tick })
+resumed.step(tick)
+assert.equal(a.mode, 'dead')
+assert.deepEqual(resumed.snapshot().investigated, [3, 0, 0])
+assert.ok(resumed.retry())
+assert.equal(a.goal.id, fourth)
+
+// Unsupported counts can't unlock a later route, claim a final part or poison
+// a fresh game. Old saves with only completed[] still allow an optional revisit.
+const checked = investigated => createGame({ save: { ...bank, investigated } }).snapshot().investigated
+assert.deepEqual(checked([999, 6, 2]), [8, 0, 0])
+for (const bad of [null, {}, [-1], [1.5], ['4'], [Infinity]]) assert.deepEqual(checked(bad), [0, 0, 0])
+const legacy = { version: 1, seed, completed: [districts[0].id], clues: [clue.id] }
+const revisit = run(0, { save: legacy }), v = revisit.state
+assert.deepEqual(revisit.snapshot().investigated, [9, 0, 0])
+assert.ok(v.revisit && !v.cargo && v.goal.kind === 'clue' && v.goal.id !== clue.id)
+assert.ok(v.objects.filter(o => o.kind === 'objective').every(o => o.used))
+const missing = v.goal.id
+use(revisit, v.goal)
+revisit.choose(-1)
+assert.deepEqual(revisit.snapshot().clues, [clue.id])
+use(revisit, v.objects.find(o => o.kind === 'exit'))
+assert.equal(v.mode, 'hub')
+assert.deepEqual(revisit.snapshot().clues, [clue.id, missing])
+assert.deepEqual(revisit.snapshot().completed, legacy.completed)
+assert.ok(!revisit.drainEvents().some(e => e.type === 'objective'))
+const allNotes = districts[0].objects.filter(o => o.kind === 'clue').map(o => o.id)
+const done = run(0, { save: { ...legacy, clues: allNotes } })
+assert.equal(done.state.goal.kind, 'exit')
+use(done, done.state.goal)
+assert.deepEqual(done.snapshot().completed, legacy.completed)
+assert.deepEqual(done.snapshot().clues, allNotes)
+
 // Exercise the actual choice/return rules, without a second route walk or renderer.
 const g = run()
 const s = g.state
@@ -99,8 +159,10 @@ for (const goal of s.objects.filter(o => o.kind === 'objective')) {
 }
 assert.ok(triedWrong && s.cargo)
 assert.equal(g.snapshot().completed.length, 0)
+assert.equal(g.snapshot().investigated[0], 0)
 use(g, s.goal)
 assert.deepEqual(g.snapshot().completed, [districts[0].id])
+assert.equal(g.snapshot().investigated[0], 9)
 assert.ok(g.start(1))
 
 // A valid bank can start the broadcast. Time outside its radius cannot win.
@@ -124,4 +186,4 @@ for (let wave = 1; wave <= 3; wave++) {
 assert.equal(defense.state.fullEnding, true)
 assert.equal(defense.snapshot().won, true)
 assert.ok(defense.drainEvents().some(e => e.type === 'finish'))
-console.log('Simulation core: seed, controls, retrieval, risk, retry, puzzles, broadcast OK')
+console.log('Simulation core: seed, controls, guarded checkpoint, revisit, retry, puzzles, broadcast OK')
