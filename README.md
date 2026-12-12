@@ -7,7 +7,9 @@
 
 B 站 [Toy](https://www.bilibili.com/toy/intro) 托管并展示已构建的互动网页，可通过 Toy 链接体验，也可与符合条件的 B 站视频关联。目标是 Toy 静态网页发布，不是 [bilibili 小游戏开放平台](https://miniapp.bilibili.com/small-game-doc/guide/intro)；后者的 `bili-sgame-cli`、`game.json`、`bl.*` 接口不适用于这里。Toy CLI 是创作者工具，不负责游戏运行，也不是项目生成器。
 
-**当前首作：[菲比的末日行者 I · 闭店之后](games/phoebe-after-hours/README.md)**。单机键鼠试玩，使用 Vite + JavaScript + Three.js（WebGL 2），界面用 HTML/CSS。[第一章复盘](games/phoebe-after-hours/REVIEW_CHAPTER1.md) 记录实际验证与待办；没有在 B 站发布。不要用下方针对新游戏的目录示例覆盖现有工程。
+**当前开发：[菲比：不要应答](games/phoebe-no-answer/README.md)**。菲比单主角的斜俯视像素末日肉鸽；第一章《空车》围绕洗衣店据点、三条外出路线和最终广播。由 Canvas 2D 渲染，使用生成位图与原创软件合成音轨。不替换旧作，也未发布到 B 站。
+
+**独立旧作（暂停迭代）：[菲比的末日行者 I · 闭店之后](games/phoebe-after-hours/README.md)**。单机键鼠试玩，使用 Vite + JavaScript + Three.js（WebGL 2），界面用 HTML/CSS。[第一章复盘](games/phoebe-after-hours/REVIEW_CHAPTER1.md) 记录实际验证与待办；没有在 B 站发布。不要用下方针对新游戏的目录示例覆盖现有工程。
 
 **当前项目交接：** 在云端构建，只跑一次短核心路径验收；不在玩家 Windows 上开无头浏览器、跑全量或抢鼠标。玩家机器在线时，只把本轮源码同步到已配置的 Git 仓库，确认没有用户改动被覆盖，再提交并推送现有远端。不打包 ZIP 给用户，也不把 `dist/` 进 Git。Windows 上供用户试玩时可用已存在的构建或预览服务。
 

@@ -1,0 +1,112 @@
+{
+  "image": "characters.png",
+  "width": 256,
+  "height": 256,
+  "cell": [
+    128,
+    128
+  ],
+  "columns": 2,
+  "rows": 2,
+  "mirrorForLeft": true,
+  "frames": [
+    {
+      "name": "phoebe-front",
+      "source": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "opaqueBounds": [
+        42,
+        7,
+        58,
+        119
+      ],
+      "anchor": [
+        64,
+        126
+      ],
+      "flashlight": [
+        97,
+        65
+      ],
+      "direction": "SE"
+    },
+    {
+      "name": "phoebe-back",
+      "source": [
+        128,
+        0,
+        128,
+        128
+      ],
+      "opaqueBounds": [
+        45,
+        7,
+        57,
+        119
+      ],
+      "anchor": [
+        64,
+        126
+      ],
+      "flashlight": [
+        100,
+        47
+      ],
+      "direction": "NE"
+    },
+    {
+      "name": "mimic-front",
+      "source": [
+        0,
+        128,
+        128,
+        128
+      ],
+      "opaqueBounds": [
+        35,
+        7,
+        58,
+        119
+      ],
+      "anchor": [
+        64,
+        126
+      ],
+      "eyes": [
+        [
+          77,
+          25
+        ],
+        [
+          82,
+          25
+        ]
+      ],
+      "direction": "SE"
+    },
+    {
+      "name": "mimic-back",
+      "source": [
+        128,
+        128,
+        128,
+        128
+      ],
+      "opaqueBounds": [
+        41,
+        7,
+        59,
+        119
+      ],
+      "anchor": [
+        64,
+        126
+      ],
+      "direction": "NE"
+    }
+  ]
+}

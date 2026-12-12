@@ -1,0 +1,127 @@
+// Isolated rules smoke. No browser, timers, disk saves, cheats in the shipping module
+// or traversal bot: place each test player at the interaction under examination.
+import assert from 'node:assert/strict'
+import { createGame } from '../src/simulation.js'
+import { districts } from '../src/chapter.js'
+
+const seed = 879
+const tick = 1 / 45
+function run(index = 0, options = { seed }) {
+  const game = createGame(options)
+  assert.equal(game.start(index), true)
+  return game
+}
+function use(game, o) {
+  assert.ok(o, 'missing interaction fixture')
+  const { player } = game.state
+  player.x = o.x
+  player.y = o.y
+  game.step(tick, { interact: true })
+}
+function stepFor(game, seconds, input = {}) {
+  for (let i = 0; i < Math.ceil(seconds / tick); i++) game.step(tick, input)
+}
+const first = run(), clone = run()
+assert.equal(createGame().start(1), false)
+assert.equal(createGame({ save: { version: 1, seed, completed: [districts[2].id], won: true } }).state.won, false)
+assert.deepEqual(first.state.enemies, clone.state.enemies)
+assert.notDeepEqual(first.state.enemies, run(0, { seed: seed + 1 }).state.enemies)
+assert.equal(first.state.objects.filter(o => o.cache).length, 3)
+assert.ok(first.state.objective && first.state.goal)
+
+const p = first.state.player
+const reserve = p.reserve
+first.step(tick, { fire: true, mx: 1 })
+assert.equal(p.ammo, p.capacity - 1)
+assert.ok(p.noise > 0 && first.drainEvents().some(e => e.type === 'shot'))
+first.step(tick, { reload: true })
+assert.ok(p.reload > 0)
+stepFor(first, 1.25)
+assert.equal(p.ammo, p.capacity)
+assert.equal(p.reserve, reserve - 1)
+
+// Early extraction banks only the clue. A fresh attempt rolls a new encounter,
+// preserves the bank, and does not offer the already-recorded clue again.
+const clue = first.state.objects.find(o => o.kind === 'clue')
+use(first, clue)
+assert.deepEqual(first.state.carried, [clue.id])
+assert.deepEqual(first.snapshot().clues, [])
+const frozen = first.state.time
+first.step(.2, { fire: true })
+assert.equal(first.state.time, frozen)
+first.choose(-1)
+use(first, first.state.objects.find(o => o.kind === 'exit'))
+assert.equal(first.choose(1), true)
+assert.equal(first.state.mode, 'hub')
+assert.deepEqual(first.snapshot().clues, [clue.id])
+assert.deepEqual(first.snapshot().completed, [])
+const retry = run(0, { save: JSON.parse(JSON.stringify(first.snapshot())) })
+assert.notEqual(retry.state.runSeed, clone.state.runSeed)
+assert.ok(retry.state.objects.find(o => o.id === clue.id).used)
+const second = retry.state.objects.find(o => o.kind === 'clue' && !o.used)
+use(retry, second)
+retry.choose(-1)
+const ep = retry.state.player
+const enemy = retry.state.enemies[0]
+ep.hp = 1
+Object.assign(enemy, { x: ep.x, y: ep.y, phase: 'tell', timer: tick * 2 })
+retry.step(tick)
+assert.equal(ep.hp, 1)
+retry.step(tick)
+assert.equal(retry.state.mode, 'dead')
+assert.deepEqual(retry.snapshot().clues, [clue.id])
+assert.ok(retry.retry())
+assert.ok(retry.state.player.reserve > reserve && retry.state.player.hp > 1)
+
+// Exercise the actual choice/return rules, without a second route walk or renderer.
+const g = run()
+const s = g.state
+use(g, s.objects.find(o => o.cache))
+assert.equal(s.dialog.choices.length, 3)
+g.choose(0)
+assert.equal(s.perks.length, 1)
+let triedWrong = false
+for (const goal of s.objects.filter(o => o.kind === 'objective')) {
+  assert.equal(s.goal, goal)
+  use(g, goal)
+  if (goal.choices?.length) {
+    if (!triedWrong) {
+      const before = s.progress
+      g.choose((goal.answer + 1) % goal.choices.length)
+      assert.equal(s.progress, before)
+      assert.ok(s.dialog)
+      triedWrong = true
+    }
+    g.choose(goal.answer)
+  }
+  if (s.dialog) g.choose(-1)
+  assert.equal(goal.used, true, goal.label)
+}
+assert.ok(triedWrong && s.cargo)
+assert.equal(g.snapshot().completed.length, 0)
+use(g, s.goal)
+assert.deepEqual(g.snapshot().completed, [districts[0].id])
+assert.ok(g.start(1))
+
+// A valid bank can start the broadcast. Time outside its radius cannot win.
+// Shorten each segment in this fixture only, retaining the relay and win checks.
+const full = districts.flatMap(d => d.objects.filter(o => o.kind === 'clue').map(o => o.id))
+const defense = run(3, { save: { ...g.snapshot(), completed: districts.map(d => d.id), clues: full } })
+for (let wave = 1; wave <= 3; wave++) {
+  const state = defense.state
+  use(defense, state.goal)
+  assert.equal(state.defense.wave, wave)
+  assert.ok(state.enemies.length && state.broadcasting)
+  const time = state.timer
+  state.player.x = state.goal.x < state.map.size[0] / 2 ? state.map.size[0] - 20 : 20
+  defense.step(tick)
+  assert.equal(state.timer, time)
+  state.player.x = state.goal.x
+  state.defense.remaining = tick / 2
+  defense.step(tick)
+  assert.equal(state.mode, wave < 3 ? 'field' : 'won')
+}
+assert.equal(defense.state.fullEnding, true)
+assert.equal(defense.snapshot().won, true)
+assert.ok(defense.drainEvents().some(e => e.type === 'finish'))
+console.log('Simulation core: seed, controls, retrieval, risk, retry, puzzles, broadcast OK')
