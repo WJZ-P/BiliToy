@@ -1,0 +1,314 @@
+{
+ "lines": {
+  "ch2_car": {
+   "file": "ch2_car.ogg",
+   "duration": 5.459,
+   "text": "「停车场的车辆请勿启动。车主仍在店内。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_coldstore": {
+   "file": "ch2_coldstore.ogg",
+   "duration": 4.637,
+   "text": "「冷库里挂着的不是货。请勿清点。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_lift": {
+   "file": "ch2_lift.ogg",
+   "duration": 6.382,
+   "text": "「货梯只在闭店广播时运行。请在货梯厅耐心等候。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_lift_arrive": {
+   "file": "ch2_lift_arrive.ogg",
+   "duration": 5.206,
+   "text": "「货梯已到达负一层。请替班人员上楼。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_no_running": {
+   "file": "ch2_no_running.ogg",
+   "duration": 4.352,
+   "text": "「负一层地面湿滑。请勿奔跑。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_quiet": {
+   "file": "ch2_quiet.ogg",
+   "duration": 4.638,
+   "text": "「理货员正在补货。请保持安静。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_signin": {
+   "file": "ch2_signin.ogg",
+   "duration": 4.773,
+   "text": "「替班人员，请到仓储值班室签到。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch2_zhou_tape": {
+   "file": "ch2_zhou_tape.ogg",
+   "duration": 3.174,
+   "text": "「要是菲比来了……别让她下来。」",
+   "role": "zhou_voicemail",
+   "channel": "phone"
+  },
+  "ch3_caught": {
+   "file": "ch3_caught.ogg",
+   "duration": 4.936,
+   "text": "「有顾客没有停下。店长，请到回廊。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_eyes": {
+   "file": "ch3_eyes.ogg",
+   "duration": 3.068,
+   "text": "「请顾客闭上眼睛。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_eyes_open": {
+   "file": "ch3_eyes_open.ogg",
+   "duration": 3.114,
+   "text": "「好了。可以睁开了。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_hr_tape1": {
+   "file": "ch3_hr_tape1.ogg",
+   "duration": 4.541,
+   "text": "「值班人员已到岗。陈列缺口一处，已补。」",
+   "role": "hr_tape",
+   "channel": "phone"
+  },
+  "ch3_hr_tape2": {
+   "file": "ch3_hr_tape2.ogg",
+   "duration": 2.976,
+   "text": "「下一位的名字，已经印好了。」",
+   "role": "hr_tape",
+   "channel": "phone"
+  },
+  "ch3_open": {
+   "file": "ch3_open.ogg",
+   "duration": 4.475,
+   "text": "「白鲸百货营业中。欢迎光临。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_peek": {
+   "file": "ch3_peek.ogg",
+   "duration": 3.095,
+   "text": "「有顾客还睁着眼睛。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_resume": {
+   "file": "ch3_resume.ogg",
+   "duration": 3.817,
+   "text": "「感谢配合。请继续购物。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_stop": {
+   "file": "ch3_stop.ogg",
+   "duration": 3.467,
+   "text": "「请所有顾客停止走动。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ch3_zhou_1": {
+   "file": "ch3_zhou_1.ogg",
+   "duration": 2.634,
+   "text": "「菲比……你不该来的。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_2": {
+   "file": "ch3_zhou_2.ogg",
+   "duration": 3.402,
+   "text": "「念了三个礼拜了。停不下来。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_3": {
+   "file": "ch3_zhou_3.ogg",
+   "duration": 5.014,
+   "text": "「开关在桌子底下。关了它，我就能下班了。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_machine": {
+   "file": "ch3_zhou_machine.ogg",
+   "duration": 11.912,
+   "text": "「闸有店长守着，他站着，谁也拉不下来。墙上那台工牌机，他的牌还插着——拔了它，他也得听广播。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_read": {
+   "file": "ch3_zhou_read.ogg",
+   "duration": 6.836,
+   "text": "「他来了。去前厅，按铃。我念，你别动——他也动不了。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_tired": {
+   "file": "ch3_zhou_tired.ogg",
+   "duration": 2.96,
+   "text": "「菲比……我快念不动了。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "ch3_zhou_why": {
+   "file": "ch3_zhou_why.ogg",
+   "duration": 5.532,
+   "text": "「闸我摸到过。它学你的声音叫我，我应了一声。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "endA_time": {
+   "file": "endA_time.ogg",
+   "duration": 4.58,
+   "text": "「现在是……晚上九点十八分。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "endA_zhou": {
+   "file": "endA_zhou.ogg",
+   "duration": 2.202,
+   "text": "「好。下班了。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "endA_zhou_2": {
+   "file": "endA_zhou_2.ogg",
+   "duration": 2.919,
+   "text": "「走吧。灯，我修好了。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "endB_pa_phoebe": {
+   "file": "endB_pa_phoebe.ogg",
+   "duration": 5.634,
+   "text": "「现在是晚上九点十七分。白鲸百货祝您晚安。」",
+   "role": "broadcast_phoebe",
+   "channel": "pa"
+  },
+  "endB_pa_phoebe_2": {
+   "file": "endB_pa_phoebe_2.ogg",
+   "duration": 3.4,
+   "text": "「周师傅，有人接班了。」",
+   "role": "broadcast_phoebe",
+   "channel": "pa"
+  },
+  "endB_zhou": {
+   "file": "endB_zhou.ogg",
+   "duration": 2.303,
+   "text": "「那……我先走一步。」",
+   "role": "zhou",
+   "channel": "zhou"
+  },
+  "intro_hr": {
+   "file": "intro_hr.ogg",
+   "duration": 6.198,
+   "text": "「周师傅没交班。今晚有人替他，他才好走。你从员工门进。」",
+   "role": "hr_phone",
+   "channel": "phone"
+  },
+  "intro_voicemail": {
+   "file": "intro_voicemail.ogg",
+   "duration": 3.879,
+   "text": "「菲比，到店里来一趟。灯修好了。」",
+   "role": "zhou_voicemail",
+   "channel": "phone"
+  },
+  "pa_call": {
+   "file": "pa_call.ogg",
+   "duration": 4.676,
+   "text": "「菲比，到店里来一趟。灯修好了。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "pa_last": {
+   "file": "pa_last.ogg",
+   "duration": 3.346,
+   "text": "「周师傅，有人接班了。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "pa_manager": {
+   "file": "pa_manager.ogg",
+   "duration": 4.888,
+   "text": "「展台供电正常。请各位留在原位。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "pa_time": {
+   "file": "pa_time.ogg",
+   "duration": 6.23,
+   "text": "「现在是晚上九点十七分。白鲸百货祝您晚安。」",
+   "role": "broadcast",
+   "channel": "pa"
+  },
+  "ph_bench": {
+   "file": "ph_bench.ogg",
+   "duration": 2.898,
+   "text": "长凳上那本，是周叔的字。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_breathe": {
+   "file": "ph_breathe.ogg",
+   "duration": 2.533,
+   "text": "呼……没事。没事的。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_dont_look": {
+   "file": "ph_dont_look.ogg",
+   "duration": 2.027,
+   "text": "别回头……别回头。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_empty": {
+   "file": "ph_empty.ogg",
+   "duration": 1.464,
+   "text": "里面是空的。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_seven": {
+   "file": "ph_seven.ogg",
+   "duration": 2.585,
+   "text": "七个。跟本子上写的一样。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_stopped": {
+   "file": "ph_stopped.ogg",
+   "duration": 1.598,
+   "text": "它停了。走。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_take_you_out": {
+   "file": "ph_take_you_out.ogg",
+   "duration": 2.225,
+   "text": "周叔，我带你出去。",
+   "role": "phoebe",
+   "channel": "phoebe"
+  },
+  "ph_zhoushu": {
+   "file": "ph_zhoushu.ogg",
+   "duration": 0.977,
+   "text": "周叔？",
+   "role": "phoebe",
+   "channel": "phoebe"
+  }
+ },
+ "version": 1,
+ "format": "ogg"
+}

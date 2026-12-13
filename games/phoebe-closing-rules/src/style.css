@@ -1,0 +1,216 @@
+:root {
+  --bone: #d9d4c7;
+  --dim: #7d7a72;
+  --blood: #a3121c;
+  --serif: 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', SimSun, serif;
+  --sans: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: var(--bone); font-family: var(--sans); user-select: none; }
+#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 1.6s; }
+[hidden] { display: none !important; }
+
+/* ---------- HUD ---------- */
+#hud { position: absolute; inset: 0; text-shadow: 0 1px 3px #000; }
+#hud.covered { visibility: hidden; }
+#cross, #impact { position: absolute; left: 50%; top: 50%; pointer-events: none; }
+#cross { --gap: 10px; color: #e7e0cc; opacity: 0; transition: opacity .1s; }
+#cross i { position: absolute; background: currentColor; box-shadow: 0 0 2px #000; }
+#cross i:nth-child(1), #cross i:nth-child(2) { width: 5px; height: 1px; }
+#cross i:nth-child(3), #cross i:nth-child(4) { width: 1px; height: 5px; }
+#cross i:nth-child(1) { right: var(--gap); }
+#cross i:nth-child(2) { left: var(--gap); }
+#cross i:nth-child(3) { bottom: var(--gap); }
+#cross i:nth-child(4) { top: var(--gap); }
+#cross.head, #cross.body, #cross.arm, #cross.leg { color: #f8b1a0; }
+#impact { width: 16px; height: 16px; color: #e8e2cf; opacity: 0; transform: translate(-50%, -50%) rotate(45deg); transition: opacity .07s; }
+#impact::before, #impact::after { content: ''; position: absolute; inset: 0; background: linear-gradient(currentColor,currentColor) left center / 4px 2px no-repeat, linear-gradient(currentColor,currentColor) right center / 4px 2px no-repeat; filter: drop-shadow(0 1px 1px #201c19); }
+#impact::after { transform: rotate(90deg); }
+#impact.on { opacity: 1; }
+#impact.head, #impact.kick { width: 22px; height: 22px; color: #ffc27e; }
+#impact.leg { color: #f3b9a0; }
+#objective { position: absolute; left: 3vw; top: 4vh; font: 15px var(--serif); letter-spacing: .12em; padding-left: 12px; border-left: 2px solid var(--blood); max-width: 50vw; }
+#room { position: absolute; right: 3vw; top: 4vh; font: 13px var(--serif); letter-spacing: .3em; color: #aaa69b; }
+#objective, #room { opacity: 0; transition: opacity .45s; }
+#objective.on, #room.on { opacity: .92; }
+/* 血条和弹药数各垫一圈很淡的暗底（用 box-shadow 往外扩，不改变原来的位置和宽度）：
+   顶层灯火通明的地砖、举枪时留在左下角的帽顶，都比这几行细字亮 */
+.status { position: absolute; left: 3vw; bottom: 5vh; width: 190px; background: rgba(8, 8, 9, .34); box-shadow: 0 0 0 9px rgba(8, 8, 9, .34); }
+.ecg { height: 5px; background: rgba(255, 255, 255, .1); }
+.ecg i { display: block; height: 100%; transition: width .3s, background .3s; }
+.ecg .fine { background: #6fae7c; }
+.ecg .caution { background: #c9a23a; }
+.ecg .danger { background: var(--blood); animation: pulse .7s infinite; }
+.stam { height: 2px; margin-top: 5px; background: rgba(255, 255, 255, .08); transition: opacity .4s; }
+.stam i { display: block; height: 100%; background: #9fb4c2; }
+#bands { display: block; margin-top: 8px; font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+#ammo { position: absolute; right: 3vw; bottom: 5vh; font-family: var(--serif); background: rgba(8, 8, 9, .34); box-shadow: 0 0 0 9px rgba(8, 8, 9, .34); }
+#ammo b { font-size: 44px; font-weight: 400; }
+#ammo span { font-size: 17px; color: var(--dim); margin-left: 8px; }
+#ammo.empty b { color: #d27b69; }
+#weaponState { display: block; color: #dbc7a5; text-align: right; font: 12px var(--sans); letter-spacing: .12em; }
+#weaponName { display: block; margin-bottom: -4px; color: var(--dim); text-align: right; font: normal 12px var(--serif); letter-spacing: .2em; }
+#reloadBar { display: block; height: 2px; transform-origin: left center; background: #d7c6a3; }
+/* 提示字垫一层暗底：它正好落在被手电照亮的目标上，光靠文字阴影读不清 */
+/* 和字幕一样从菲比的帽檐右边起头：居中的话，长一点的提示（「通往卖场的双开门」）左半截会盖住她的帽子和头发 */
+#prompt { position: absolute; left: calc(50vw - 8vh); top: 62%; padding: 4px 14px; background: rgba(8, 8, 9, .58); font: 15px var(--serif); letter-spacing: .15em; opacity: 0; transition: opacity .15s; white-space: nowrap; }
+kbd { display: inline-block; min-width: 24px; margin-right: 10px; padding: 2px 6px; border: 1px solid var(--bone); font: 12px var(--sans); text-align: center; }
+#prompt.melee { top: 58%; color: #ffe1ae; font-weight: 600; }
+#prompt.melee kbd { border-color: #f5d39b; background: #3b281f; }
+#hoist { position: absolute; left: calc(50vw - 8vh); top: 70%; width: 260px; height: 4px; background: rgba(255, 255, 255, .12); }
+#hoist i { display: block; height: 100%; background: var(--bone); }
+/* 和互动提示一样垫暗底：按住的时候人正贴着被手电照亮的东西（卷帘、播音台），灰字直接叠上去读不出来 */
+#hoist span { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 3px 12px; white-space: nowrap; background: rgba(8, 8, 9, .58); font-size: 12px; letter-spacing: .3em; text-indent: .3em; color: #cfc9bb; }
+/* 章节提示条：顶层的广播指令。warn 预告、stop / eyes 生效中、bad 正在违反 */
+#notice { position: absolute; left: 0; right: 0; top: 11vh; width: max-content; min-width: 300px; margin: 0 auto; padding: 7px 22px 11px; text-align: center; background: rgba(8, 8, 9, .78); border-top: 2px solid #c9a24a; }
+#notice b { display: block; font: 600 17px var(--serif); letter-spacing: .32em; text-indent: .32em; color: #ecd9a4; white-space: nowrap; }
+#notice i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #c9a24a; transform-origin: left; }
+#notice.warn b { animation: noticeBlink .5s steps(2) infinite; }
+#notice.stop, #notice.bad { border-top-color: var(--blood); }
+#notice.stop b, #notice.bad b { color: #ffd9d2; font-size: 21px; }
+#notice.stop i, #notice.bad i { background: var(--blood); }
+#notice.eyes { border-top-color: #7f93a8; }
+#notice.eyes b { color: #cfdbe8; font-size: 21px; }
+#notice.eyes i { background: #7f93a8; }
+#notice.bad { background: rgba(70, 6, 10, .86); animation: noticeBlink .22s steps(2) infinite; }
+#notice.hint { border-top-color: #6d6a62; min-width: 0; }
+#notice.hint b { font: 13px var(--sans); letter-spacing: .2em; color: var(--dim); }
+#notice.stop::before, #notice.bad::before, #notice.eyes::before { content: ''; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 14vh rgba(201, 20, 31, .3); }
+#notice.eyes::before { box-shadow: inset 0 0 18vh rgba(0, 0, 0, .9); }
+@keyframes noticeBlink { 50% { opacity: .55; } }
+#toast { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); font: 15px var(--serif); letter-spacing: .25em; opacity: 0; }
+#toast.on { animation: toast 3s forwards; }
+/* 字幕压在最底一行，从菲比右手边起头往右排（左对齐）：居中的话，字幕条的左半截正好盖在她的裙摆上。
+   她在画面里的横向位置跟着画面高度走（越肩镜头的竖直视角是固定的），所以左边界用 50vw 减若干 vh；
+   右边给弹药数留出 150px。长句在这个宽度里折行，往上长。 */
+#sub { position: absolute; left: calc(50vw - 12vh); bottom: 5.5vh; width: max-content; max-width: calc(47vw + 12vh - 150px); padding: 3px 12px; text-align: left; font: clamp(14px, 1.6vw, 19px)/1.7 var(--serif); letter-spacing: .08em; opacity: 0; transition: opacity .25s; background: rgba(8, 8, 9, .72); }
+#sub.on { opacity: 1; }
+/* 中文没有真斜体，浏览器合成的斜体只是把字形推歪；广播靠颜色和前缀区分 */
+#sub.pa { color: #e9b9b0; }
+#sub.pa::before { content: '广播　'; color: #c3988a; font: 11px var(--sans); }
+#sub.tip { color: #dccda5; font: 14px/1.65 var(--sans); }
+#sub.think { color: #c5cbd2; }
+#sub.phone { color: #b9c6c0; }
+#sub.phone::before { content: '听筒　'; color: #8fa39a; font: 11px var(--sans); }
+#sub.zhou { color: #d9cfb8; }
+#sub.zhou::before { content: '周叔　'; color: #a99c80; font: 11px var(--sans); }
+#lockTip { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); padding: 10px 26px; background: rgba(0, 0, 0, .7); border: 1px solid var(--dim); font-size: 14px; letter-spacing: .3em; }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes toast { 0% { opacity: 0; letter-spacing: .5em; } 12%, 75% { opacity: 1; letter-spacing: .25em; } 100% { opacity: 0; } }
+
+/* ---------- 界面 ---------- */
+#screen { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: auto; }
+#screen.on { display: flex; background: rgba(0, 0, 0, .62); animation: in .35s; }
+/* 启动页不做淡入：淡入的那三分之一秒里，文字是直接叠在背后 3D 菲比的帽檐上的 */
+#screen.boot { background: #000; animation: none; }
+#screen.title { background: linear-gradient(90deg, rgba(0, 0, 0, .88) 0%, rgba(0, 0, 0, .45) 45%, rgba(0, 0, 0, 0) 75%) center / cover no-repeat; justify-content: flex-start; }
+#screen.death { background: rgba(20, 0, 0, .82); animation: in 1.6s; }
+#screen.note { background: rgba(0, 0, 0, .78); }
+@keyframes in { from { opacity: 0; } }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.bootbox { text-align: center; font-family: var(--serif); letter-spacing: .3em; line-height: 2.4; }
+.bootbox .warn { color: var(--blood); }
+.bootbox .mobile { margin: 0 0 26px; padding: 12px 22px; border: 1px solid var(--blood); color: #f0d9c8; letter-spacing: .2em; line-height: 2; }
+.bootbox button { margin-top: 30px; padding: 12px 44px; border: 1px solid var(--bone); letter-spacing: .5em; transition: .2s; }
+.bootbox button:hover { background: var(--bone); color: #000; }
+.titlebox { margin-left: 9vw; }
+.kicker { font: 13px var(--serif); letter-spacing: .6em; color: var(--dim); }
+h1 { margin: 10px 0 4px; font: 400 clamp(52px, 8vw, 104px)/1.1 var(--serif); letter-spacing: .12em; text-shadow: 0 0 40px rgba(163, 18, 28, .55); animation: flick 7s infinite; }
+.subtitle { font: 15px var(--serif); letter-spacing: .5em; color: var(--blood); margin-bottom: 6vh; }
+@keyframes flick { 0%, 91%, 94%, 100% { opacity: 1; } 92%, 93.4% { opacity: .35; } }
+.menu { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.menu button { padding: 9px 2px; font: 19px var(--serif); letter-spacing: .3em; opacity: .7; transition: .18s; border-left: 0 solid var(--blood); }
+.menu button:hover { opacity: 1; padding-left: 16px; border-left-width: 3px; }
+.menu button small { font-size: 12px; color: var(--dim); margin-left: 10px; letter-spacing: .1em; }
+.menu .ghost { font-size: 15px; color: var(--dim); }
+.menu .locked { cursor: default; opacity: .4; }
+.menu .locked:hover { opacity: .4; padding-left: 2px; border-left-width: 0; }
+.menu.hrow { flex-direction: row; justify-content: space-between; margin-top: 18px; }
+.best { margin-top: 5vh; font-size: 12px; letter-spacing: .3em; color: var(--dim); }
+.foot { position: absolute; left: 9vw; bottom: 4vh; font-size: 12px; letter-spacing: .14em; color: var(--dim); }
+.panel { width: min(560px, 90vw); max-height: 88vh; overflow: auto; padding: 34px 40px; background: rgba(8, 8, 9, .94); border: 1px solid #2c2a28; border-top: 2px solid var(--blood); }
+.panel.narrow { width: min(360px, 90vw); }
+.panel.wide { width: min(680px, 92vw); }
+.panel h2 { margin: 0 0 20px; font: 400 26px var(--serif); letter-spacing: .4em; }
+.panel p { font: 15px/2 var(--serif); margin: 0 0 12px; }
+.panel .menu { margin-top: 16px; }
+.dim { color: var(--dim); font-size: 13px !important; }
+.results { text-align: center; }
+.results h2 { font-size: 64px; letter-spacing: .1em; margin: 10px 0 24px; }
+.results .menu { align-items: center; }
+.paper { width: min(520px, 90vw); max-height: 86vh; overflow: auto; padding: 44px 46px 30px; background: #cfc8b6; color: #1b1814; box-shadow: 0 30px 80px #000, inset 0 0 90px rgba(80, 50, 20, .35); transform: rotate(-.6deg); font-family: var(--serif); }
+.paper h3 { margin: 0 0 18px; font-size: 20px; letter-spacing: .2em; border-bottom: 1px solid #1b1814; padding-bottom: 12px; }
+.paper p { margin: 0 0 10px; font-size: 15.5px; line-height: 1.95; }
+.paper .menu { align-items: flex-end; }
+.paper .menu .ghost { color: #5a5247; }
+.doclist { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 14px 0; }
+.doclist button { font: 15px var(--serif); padding: 6px 0; letter-spacing: .1em; opacity: .75; }
+.doclist button:hover { opacity: 1; color: #fff; }
+.pad #code { font: 40px var(--serif); letter-spacing: .5em; text-align: center; margin-bottom: 18px; color: #ff5a4f; text-shadow: 0 0 12px rgba(255, 60, 50, .6); }
+.pad.wrong { animation: wrong .35s; }
+@keyframes wrong { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keys button { padding: 14px 0; font: 20px var(--serif); border: 1px solid #3a3734; transition: .1s; }
+.keys button:hover { background: #26211f; }
+.keys button:active { background: var(--blood); }
+.pad p.padhint { margin: 16px 0 0; line-height: 1.7; }
+.deathbox { text-align: center; }
+.deathbox h1 { font-size: clamp(34px, 5vw, 60px); color: #c9141f; animation: none; }
+.deathbox p { font: 15px var(--serif); letter-spacing: .5em; color: var(--dim); margin-bottom: 6vh; }
+.deathbox .menu { align-items: center; }
+.tabs { display: flex; gap: 26px; margin-bottom: 18px; border-bottom: 1px solid #2c2a28; }
+.tabs i { font-style: normal; padding: 8px 0; cursor: pointer; letter-spacing: .3em; color: var(--dim); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs i.on { color: var(--bone); border-color: var(--blood); }
+.rows { min-height: 250px; }
+/* 按键页十几行排成两列，720p 下「完成」按钮才留在屏幕里 */
+.rows:has(.key) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 36px; align-content: start; }
+.rows:has(.key) .row { padding: 6px 0; }
+.rows:has(.key) p { grid-column: 1 / -1; margin-top: 10px; }
+.row { display: flex; align-items: center; gap: 14px; padding: 9px 0; font-size: 14px; }
+.row > span { flex: 1; letter-spacing: .08em; }
+.row output { width: 50px; text-align: right; color: var(--dim); font-variant-numeric: tabular-nums; }
+input[type=range] { width: 210px; accent-color: var(--blood); }
+.tog, .key { min-width: 76px; padding: 6px 12px; border: 1px solid #3a3734; font-size: 13px; }
+.tog.on, .key.on { border-color: var(--blood); color: #fff; }
+.seg { display: flex; border: 1px solid #3a3734; }
+.seg i { font-style: normal; padding: 6px 14px; cursor: pointer; font-size: 13px; color: var(--dim); }
+.seg i.on { background: var(--blood); color: #fff; }
+
+/* ---------- 过场文字 / 标题卡 / 背包 / 地图 ---------- */
+#screen.story, #screen.card { background: #000; }
+.cardbox { text-align: center; cursor: pointer; animation: card 3.4s both; }
+.cardbox h1 { animation: none; font-size: clamp(44px, 7vw, 88px); }
+.cardbox .subtitle { margin-bottom: 0; }
+@keyframes card { 0% { opacity: 0; } 22%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.introbox { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 16vw; cursor: pointer; background: radial-gradient(ellipse at 50% 60%, #14090a 0%, #000 70%); }
+.introbox .who { height: 24px; font: 14px var(--serif); letter-spacing: .5em; color: var(--dim); }
+.introbox .who.me { color: #e9c98a; }
+.introbox .who.other { color: #b9777a; }
+.introbox .line { min-height: 4.2em; margin: 14px 0 0; font: clamp(18px, 2.1vw, 26px)/1.9 var(--serif); letter-spacing: .1em; }
+.introbox .line.narr { color: #a9a59b; }
+.introbox .hint { position: absolute; right: 5vw; bottom: 5vh; font-size: 12px; letter-spacing: .3em; color: #9a968c; animation: pulse 2.4s infinite; }
+.bag { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 6px 0 14px; }
+.cell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: #121214; border: 1px solid #2c2a28; transition: .12s; }
+.cell b { font: 400 30px var(--serif); color: var(--bone); }
+.cell span { font-size: 11px; color: var(--dim); letter-spacing: .05em; }
+button.cell:hover, .cell.on { border-color: var(--blood); background: #1c1213; }
+.cell.empty { opacity: .45; }
+.bagdesc { min-height: 3.2em; }
+.usebtn { margin-left: 14px; padding: 3px 16px; border: 1px solid var(--blood); color: #fff; font-size: 13px; }
+.usebtn:hover { background: var(--blood); }
+.mapsvg { width: 100%; background: #070708; border: 1px solid #2c2a28; }
+.mapsvg rect.seen { fill: #1d2226; stroke: #59626a; stroke-width: .18; }
+.mapsvg rect.unseen { fill: #0c0c0d; stroke: #26282a; stroke-width: .12; stroke-dasharray: .5 .4; }
+/* 套在大房间里的小间：进去过的比大房间亮一档，没进去过的在大房间的底色上挖一块暗的 */
+.mapsvg rect.inner.seen { fill: #2b343b; stroke: #7d8891; }
+.mapsvg rect.inner.unseen { fill: #111416; stroke: #59626a; }
+.mapsvg text { fill: #8d8a82; font-family: var(--serif); text-anchor: middle; letter-spacing: .1px; }
+.mapsvg .door { stroke-width: .5; }
+.mapsvg .door.open { stroke: #070708; }
+.mapsvg .door.closed { stroke: #c9b58a; }
+.mapsvg .door.locked { stroke: #c9141f; }
+.mapsvg .save { fill: #6fae7c; }
+.mapsvg .goal { fill: none; stroke: #c9141f; stroke-width: .22; animation: pulse 1.2s infinite; }
+.mapsvg .me { fill: #f6d488; stroke: #000; stroke-width: .1; }

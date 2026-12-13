@@ -1,0 +1,156 @@
+{
+  "_doc": [
+    "台词表。改词后运行 python tools/voice/build.py（只重推理改过的句子；原声缓存键 = 朗读文本+音色+语速）。",
+    "text = 字幕原文（写进 manifest）；say = 可选，送进 TTS 的读法（数字、多音字纠正）；override = 可选，覆盖该句的角色参数。",
+    "音色来自 hoyoTTS 的 251 个 speaker（见 W:/data/BiliMaku-TTS/hoyoTTS/config.json 的 data.spk2id）。广播/老周/人事刻意不用派蒙。"
+  ],
+  "_fx_doc": {
+    "speaker": "hoyoTTS 音色名",
+    "speed": "TTS 语速（>1 更快）",
+    "semitones": "rubberband 变调，半音",
+    "keep_formant": "true 时保留共振峰（音色更像原声）；默认 false，共振峰跟着移，伪装更强",
+    "tempo": "rubberband 变速（不变调），<1 更慢",
+    "band": "[低切Hz, 高切Hz]，4 阶带通",
+    "eq": "[[中心Hz, 增益dB, Q], ...]",
+    "narrowband": "降到 8kHz 再升回，模拟电话线",
+    "drive": "推增益 dB 后 atan 软削波（轻微失真）",
+    "crush": "[bits, mix] acrusher 降位深颗粒",
+    "compress": "压缩，语气更平",
+    "echo": "[[延迟ms...], [衰减...]] aecho 多抽头，模拟空旷卖场混响",
+    "post_band": "混响后再限一次频带（喇叭本身的频响）",
+    "lufs": "loudnorm 目标响度",
+    "tail": "句尾补的空白秒数（给混响尾巴）",
+    "channel": "播放通道：同一通道同一时刻只播一条（src/voice.js）"
+  },
+  "encode": { "ext": "ogg", "codec": "libopus", "bitrate": "40k", "extra": ["-vbr", "on", "-application", "voip", "-ar", "48000"] },
+  "roles": {
+    "broadcast": {
+      "channel": "pa",
+      "speaker": "天叔", "speed": 0.9,
+      "semitones": -2.5, "tempo": 0.94,
+      "band": [320, 3200],
+      "eq": [[1400, 5, 1.2], [700, -3, 1.5]],
+      "drive": 9, "crush": [9, 0.25],
+      "compress": true,
+      "echo": [[70, 160, 290, 450, 680], [0.42, 0.3, 0.22, 0.15, 0.09]],
+      "post_band": [250, 4200],
+      "lufs": -17, "tail": 1.3
+    },
+    "zhou": {
+      "channel": "zhou",
+      "speaker": "天叔", "speed": 0.86,
+      "semitones": -2.5, "tempo": 0.95,
+      "band": [90, 7000],
+      "eq": [[220, 2, 1.0], [3000, -3, 1.0]],
+      "echo": [[35, 80], [0.18, 0.08]],
+      "lufs": -19, "tail": 0.5
+    },
+    "zhou_voicemail": {
+      "channel": "phone",
+      "speaker": "天叔", "speed": 0.88,
+      "semitones": -2.5, "tempo": 0.96,
+      "band": [380, 3000],
+      "narrowband": true,
+      "drive": 5, "crush": [8, 0.3],
+      "compress": true,
+      "post_band": [300, 3400],
+      "lufs": -20, "tail": 0.3
+    },
+    "hr_phone": {
+      "channel": "phone",
+      "speaker": "玛格丽特", "speed": 0.97,
+      "semitones": 1.5,
+      "band": [400, 3000],
+      "eq": [[1800, 3, 1.4]],
+      "narrowband": true,
+      "drive": 3, "crush": [10, 0.2],
+      "compress": true,
+      "post_band": [300, 3400],
+      "lufs": -20, "tail": 0.25
+    },
+    "hr_tape": {
+      "channel": "phone",
+      "speaker": "玛格丽特", "speed": 0.95,
+      "semitones": 1.0,
+      "band": [300, 3400],
+      "eq": [[1800, 3, 1.4]],
+      "narrowband": true,
+      "drive": 6, "crush": [8, 0.35],
+      "compress": true,
+      "echo": [[25], [0.15]],
+      "post_band": [300, 3400],
+      "lufs": -21, "tail": 0.3
+    },
+    "phoebe": {
+      "channel": "phoebe",
+      "speaker": "派蒙", "speed": 0.95,
+      "semitones": -2.5,
+      "band": [120, 7500],
+      "eq": [[3500, -3, 1.0]],
+      "lufs": -20, "tail": 0.2
+    },
+    "broadcast_phoebe": {
+      "channel": "pa",
+      "speaker": "派蒙", "speed": 0.85,
+      "semitones": -3.5, "tempo": 0.95,
+      "band": [320, 3200],
+      "eq": [[1400, 5, 1.2], [700, -3, 1.5]],
+      "drive": 9, "crush": [9, 0.25],
+      "compress": true,
+      "echo": [[70, 160, 290, 450, 680], [0.42, 0.3, 0.22, 0.15, 0.09]],
+      "post_band": [250, 4200],
+      "lufs": -17, "tail": 1.3
+    }
+  },
+  "lines": [
+    { "id": "intro_voicemail", "role": "zhou_voicemail", "text": "「菲比，到店里来一趟。灯修好了。」", "ch": 1, "use": "开场 · 语音留言 · 周叔" },
+    { "id": "intro_hr", "role": "hr_phone", "text": "「周师傅没交班。今晚有人替他，他才好走。你从员工门进。」", "ch": 1, "use": "开场 · 电话 · 人事" },
+
+    { "id": "pa_time", "role": "broadcast", "text": "「现在是晚上九点十七分。白鲸百货祝您晚安。」", "ch": 1, "use": "三章共用的闭店报时：ch1 pa.time / ch2 VO.time（货梯到站前）/ ch3 pa.time（进前厅）。同一分钟，同一句话" },
+    { "id": "pa_call", "role": "broadcast", "text": "「菲比，到店里来一趟。灯修好了。」", "ch": 1, "use": "main.js PA.call（广播里放出的周叔留言）" },
+    { "id": "pa_manager", "role": "broadcast", "text": "「展台供电正常。请各位留在原位。」", "ch": 1, "use": "main.js PA.manager" },
+    { "id": "pa_last", "role": "broadcast", "text": "「周师傅，有人接班了。」", "say": "周师傅。有人接班了。", "ch": 1, "use": "main.js PA.last" },
+
+    { "id": "ph_bench", "role": "phoebe", "text": "长凳上那本，是周叔的字。", "ch": 1, "use": "main.js 开局 think" },
+    { "id": "ph_zhoushu", "role": "phoebe", "text": "周叔？", "say": "周叔？", "ch": 1, "use": "ch1 通道里的人站起来（只出声，字幕另写）/ ch3 进广播室看见周叔" },
+    { "id": "ph_seven", "role": "phoebe", "text": "七个。跟本子上写的一样。", "ch": 1, "use": "main.js think" },
+    { "id": "ph_empty", "role": "phoebe", "text": "里面是空的。", "ch": 1, "use": "main.js think" },
+    { "id": "ph_stopped", "role": "phoebe", "text": "它停了。走。", "override": { "speed": 1.05 }, "ch": 1, "use": "main.js think（模特停下）" },
+    { "id": "ph_dont_look", "role": "phoebe", "text": "别回头……别回头。", "override": { "speed": 1.08 }, "ch": 1, "use": "ch2 冷库取下钥匙卡之后" },
+    { "id": "ph_breathe", "role": "phoebe", "text": "呼……没事。没事的。", "override": { "speed": 0.9 }, "ch": 1, "use": "ch2 收货间伏击清完" },
+    { "id": "ph_take_you_out", "role": "phoebe", "text": "周叔，我带你出去。", "ch": 3, "use": "ch3 广播室对话第二句，接「你不该来的」" },
+
+    { "id": "ch2_no_running", "role": "broadcast", "text": "「负一层地面湿滑。请勿奔跑。」", "ch": 2, "use": "守则第二页 · 坡道" },
+    { "id": "ch2_quiet", "role": "broadcast", "text": "「理货员正在补货。请保持安静。」", "ch": 2, "use": "仓储区首次遇理货员" },
+    { "id": "ch2_coldstore", "role": "broadcast", "text": "「冷库里挂着的不是货。请勿清点。」", "ch": 2, "use": "进冷库" },
+    { "id": "ch2_signin", "role": "broadcast", "text": "「替班人员，请到仓储值班室签到。」", "ch": 2, "use": "拿霰弹枪前后" },
+    { "id": "ch2_car", "role": "broadcast", "text": "「停车场的车辆请勿启动。车主仍在店内。」", "ch": 2, "use": "停车场 · 摇把" },
+    { "id": "ch2_lift", "role": "broadcast", "text": "「货梯只在闭店广播时运行。请在货梯厅耐心等候。」", "ch": 2, "use": "货梯厅" },
+    { "id": "ch2_lift_arrive", "role": "broadcast", "text": "「货梯已到达负一层。请替班人员上楼。」", "ch": 2, "use": "守点结束" },
+    { "id": "ch2_zhou_tape", "role": "zhou_voicemail", "text": "「要是菲比来了……别让她下来。」", "ch": 2, "use": "ch2 车后座的录音机：读文档时播；没读过的，开后备箱时自己转起来" },
+
+    { "id": "ch3_open", "role": "broadcast", "text": "「白鲸百货营业中。欢迎光临。」", "ch": 3, "use": "货梯上到顶层" },
+    { "id": "ch3_stop", "role": "broadcast", "text": "「请所有顾客停止走动。」", "ch": 3, "use": "指令：停止走动" },
+    { "id": "ch3_resume", "role": "broadcast", "text": "「感谢配合。请继续购物。」", "ch": 3, "use": "指令解除" },
+    { "id": "ch3_eyes", "role": "broadcast", "text": "「请顾客闭上眼睛。」", "ch": 3, "use": "指令：关手电" },
+    { "id": "ch3_eyes_open", "role": "broadcast", "text": "「好了。可以睁开了。」", "ch": 3, "use": "指令解除" },
+    { "id": "ch3_hr_tape1", "role": "hr_tape", "text": "「值班人员已到岗。陈列缺口一处，已补。」", "ch": 3, "use": "人事部电话录音 1" },
+    { "id": "ch3_hr_tape2", "role": "hr_tape", "text": "「下一位的名字，已经印好了。」", "ch": 3, "use": "人事部电话录音 2" },
+    { "id": "ch3_zhou_1", "role": "zhou", "text": "「菲比……你不该来的。」", "ch": 3, "use": "广播室 · 老周" },
+    { "id": "ch3_zhou_2", "role": "zhou", "text": "「念了三个礼拜了。停不下来。」", "ch": 3, "use": "广播室 · 老周" },
+    { "id": "ch3_zhou_3", "role": "zhou", "text": "「开关在桌子底下。关了它，我就能下班了。」", "ch": 3, "use": "广播室 · 老周（引向结局 A）" },
+    { "id": "ch3_caught", "role": "broadcast", "text": "「有顾客没有停下。店长，请到回廊。」", "ch": 3, "use": "回廊 · 违反「停止走动」" },
+    { "id": "ch3_peek", "role": "broadcast", "text": "「有顾客还睁着眼睛。」", "ch": 3, "use": "回廊 · 违反「闭上眼睛」" },
+    { "id": "ch3_zhou_why", "role": "zhou", "text": "「闸我摸到过。它学你的声音叫我，我应了一声。」", "ch": 3, "use": "广播室 · 老周为什么没关成" },
+    { "id": "ch3_zhou_machine", "role": "zhou", "text": "「闸有店长守着，他站着，谁也拉不下来。墙上那台工牌机，他的牌还插着——拔了它，他也得听广播。」", "ch": 3, "use": "广播室 · 老周指向工牌机" },
+    { "id": "ch3_zhou_read", "role": "zhou", "text": "「他来了。去前厅，按铃。我念，你别动——他也动不了。」", "ch": 3, "use": "拔掉店长工牌之后" },
+    { "id": "ch3_zhou_tired", "role": "zhou", "text": "「菲比……我快念不动了。」", "ch": 3, "use": "店长战最后阶段" },
+
+    { "id": "endA_zhou", "role": "zhou", "text": "「好。下班了。」", "ch": 3, "use": "结局 A" },
+    { "id": "endA_time", "role": "broadcast", "text": "「现在是……晚上九点十八分。」", "override": { "speed": 0.8 }, "ch": 3, "use": "结局 A · 时间跳动（句式跟 pa_time 走，只差一分钟）" },
+    { "id": "endA_zhou_2", "role": "zhou", "text": "「走吧。灯，我修好了。」", "ch": 3, "use": "结局 A · 出门" },
+    { "id": "endB_zhou", "role": "zhou", "text": "「那……我先走一步。」", "ch": 3, "use": "结局 B" },
+    { "id": "endB_pa_phoebe", "role": "broadcast_phoebe", "text": "「现在是晚上九点十七分。白鲸百货祝您晚安。」", "ch": 3, "use": "结局 B · 广播换成菲比；标题画面之后也用这条" },
+    { "id": "endB_pa_phoebe_2", "role": "broadcast_phoebe", "text": "「周师傅，有人接班了。」", "say": "周师傅。有人接班了。", "ch": 3, "use": "结局 B" }
+  ]
+}
