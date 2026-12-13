@@ -234,11 +234,8 @@ const trial = () => {
   const { game, player, advance, count } = trial()
   const yaw = player.yaw
   advance(30, { ...idle, sprint: true, mz: -1 })
-  assert.equal(count('quickTurn'), 1)
-  assert.ok(Math.abs(Math.cos(player.yaw - yaw) + 1) < 1e-6)
-  advance(1)
-  advance(1, { ...idle, sprint: true, mz: -1, aim: true })
-  assert.equal(count('quickTurn'), 1, 'aiming backstep is not a quick turn')
+  assert.equal(count('quickTurn'), 0, 'S + Shift only backs up')
+  assert.equal(player.yaw, yaw)
   advance(90, { ...idle, aim: true })
   assert.ok(player.aimFocus > 0.95)
   game.shoot(18, 1.4, 4, 0, 0, 1)

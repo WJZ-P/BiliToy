@@ -34,6 +34,22 @@ const h = (tag, cls, html) => {
   return e
 }
 
+// 小地图半径（米）：圈里看得到菲比周围这么远
+const MINI_R = 14
+const DEG = 180 / Math.PI
+const f1 = (v) => Math.round(v * 100) / 100
+
+// 当前目标在地图上的位置：目标可以是物件，也可以是门
+function goalPos(g) {
+  const target = g.objectiveTarget()
+  const goal = target && (g.thing(target) || g.doors[target])
+  if (!goal) return null
+  return {
+    x: goal.x ?? (goal.axis === 'x' ? goal.at : goal.pos),
+    z: goal.z ?? (goal.axis === 'x' ? goal.pos : goal.at)
+  }
+}
+
 const write = (node, value) => {
   if (node.textContent !== value) node.textContent = value
 }
@@ -54,7 +70,8 @@ export class UI {
       <div id="hud" hidden>
         <div id="cross"><i></i><i></i><i></i><i></i></div>
         <div id="impact"></div>
-        <div id="objective"></div>
+        <div id="mini"><svg viewBox="${-MINI_R} ${-MINI_R} ${MINI_R * 2} ${MINI_R * 2}"><g id="miniWorld"></g><circle id="miniRing" r="1.1"/><polygon id="miniPin" points="0,-1.2 0.9,0.7 -0.9,0.7"/><polygon id="miniMe" points="0,-1.15 0.78,0.9 0,0.45 -0.78,0.9"/></svg></div>
+        <div id="objective"><small><span id="objHead"></span><em id="objMap"></em></small><p id="objText"></p></div>
         <div id="room"></div>
         <div class="status">
           <div class="ecg"><i id="hp"></i></div>
@@ -64,6 +81,7 @@ export class UI {
         <div id="ammo"><small id="weaponState"></small><em id="weaponName"></em><b id="mag"></b><span id="reserve"></span><i id="reloadBar" hidden></i></div>
         <div id="prompt"><kbd></kbd><span></span></div>
         <div id="hoist" hidden><i></i><span>按住</span></div>
+        <div id="boss" hidden><small><b>店长</b><span></span></small><div class="bar"><i></i><u></u><u></u></div></div>
         <div id="notice" hidden><b></b><i></i></div>
         <div id="toast"></div>
         <div id="sub"></div>
@@ -146,6 +164,7 @@ export class UI {
       sv ? [`继续 <small>${at ? at.kicker + ' · ' : ''}上一次记录</small>`, () => this.hooks.start(true)] : [],
       ['新游戏', () => this.hooks.start(false)],
       pg.unlocked.length > 1 ? ['章节选择', () => this.show('chapters')] : [],
+      pg.endings.length ? [`回到最后的选择 <small>${pg.endings.length < 2 ? '还有另一个结局' : '店长倒下以后'}</small>`, () => this.hooks.choice()] : [],
       ['设置', () => this.openSettings('title')],
       ['说明', () => this.show('about')]
     ])
@@ -201,7 +220,7 @@ export class UI {
     const box = h('div', 'panel', `
       <h2>说明</h2>
       <p>菲比来白鲸百货找一位没能交班的保安。更衣室的长凳上放着一份《夜班守则》。</p>
-      <p>右键举枪，左键射击。贴近跪地或捂住头的空壳，按 ${keyName(this.store.settings.keys.interact)} 踢开。后退时按奔跑可以快速转身。</p>
+      <p>右键举枪，左键射击。贴近跪地或捂住头的空壳，按 ${keyName(this.store.settings.keys.interact)} 踢开。</p>
       <p>模特不会动——只要你一直看着它。</p>
       <p class="dim">配乐与音效实时合成，语音为 AI 合成。进度只保存在本机浏览器。</p>`)
     s.appendChild(box)
@@ -388,13 +407,8 @@ export class UI {
       if (!r || !d.visited.has(r.id)) continue
       svg += `<rect x="${Math.max(r.x0 + 0.1, Math.min(t.x - 0.45, r.x1 - 1))}" y="${Math.max(r.z0 + 0.1, Math.min(t.z - 0.45, r.z1 - 1))}" width="0.9" height="0.9" class="save"/>`
     }
-    const target = g.objectiveTarget()
-    const goal = g.thing(target) || g.doors[target]
-    if (goal) {
-      const gx = goal.x ?? (goal.axis === 'x' ? goal.at : goal.pos)
-      const gz = goal.z ?? (goal.axis === 'x' ? goal.pos : goal.at)
-      svg += `<circle cx="${gx}" cy="${gz}" r="1.1" class="goal"/>`
-    }
+    const goal = goalPos(g)
+    if (goal) svg += `<circle cx="${goal.x}" cy="${goal.z}" r="1.1" class="goal"/>`
     svg += `<polygon points="0,-0.9 0.6,0.7 0,0.35 -0.6,0.7" class="me" transform="translate(${p.x} ${p.z}) rotate(${-p.yaw * 180 / Math.PI})"/></svg>`
     const legend = saves.length ? `<span style="color:#6fae7c">■</span> ${saves[0].label}　` : ''
     const box = h('div', 'panel wide', `<h2>${ch.mapTitle || ch.title}</h2>${svg}<p>${g.objective()}</p><p class="dim">▲ 菲比　<span style="color:#c9141f">○</span> 当前目标　${legend}红线：锁着的门</p>`)
@@ -464,7 +478,10 @@ export class UI {
       <p class="dim">用时 ${Math.floor(d.time / 60)} 分 ${Math.floor(d.time % 60)} 秒 · 读过 ${d.read} / ${d.total} 份文档 · 倒下 ${d.deaths} 次 · 结局 ${d.tbc ? '——' : d.ending || '——'}</p>
       `)
     s.appendChild(box)
-    this.menu(box, [['返回标题', () => this.hooks.toTitle()]])
+    this.menu(box, [
+      d.ending && !d.tbc ? ['回到最后的选择', () => this.hooks.choice()] : [],
+      ['返回标题', () => this.hooks.toTitle(), d.ending && !d.tbc ? 'ghost' : '']
+    ])
   }
 
   openSettings(from) {
@@ -575,6 +592,7 @@ export class UI {
   resetFeedback() {
     this.markT = this.dryT = this.goalT = this.roomT = 0
     this.lastGoal = this.lastRoom = null
+    this.miniKey = null
     this.$('impact').className = ''
     this.$('toast').classList.remove('on')
   }
@@ -609,17 +627,23 @@ export class UI {
     const bar = this.$('reloadBar')
     bar.hidden = d.reload <= 0
     if (!bar.hidden) bar.style.transform = 'scaleX(' + (1 - d.reload / W.reload) + ')'
+    // 右上角常驻当前目标；换目标的头几秒高亮，并把抬头换成「新目标」
     if (this.lastGoal !== d.objective) {
+      if (this.lastGoal && d.objective) this.goalT = 3.5
       this.lastGoal = d.objective
-      this.goalT = 6
-      write(this.$('objective'), d.objective)
+      write(this.$('objText'), d.objective)
     }
+    const fresh = this.goalT > 0
+    write(this.$('objHead'), fresh ? '新目标' : d.chapter || '当前目标')
+    write(this.$('objMap'), d.mapKey ? `${d.mapKey} 地图` : '')
     if (this.lastRoom !== d.room) {
       this.lastRoom = d.room
       this.roomT = 3.2
       write(this.$('room'), d.room)
     }
-    this.$('objective').classList.toggle('on', this.goalT > 0 && !!d.objective)
+    const obj = this.$('objective')
+    obj.classList.toggle('on', !!d.objective)
+    obj.classList.toggle('fresh', fresh && !!d.objective)
     this.$('room').classList.toggle('on', this.roomT > 0)
     const cr = this.$('cross')
     cr.style.opacity = d.aim > 0.4 && d.reload <= 0 ? d.aim : 0
@@ -650,6 +674,86 @@ export class UI {
       no.lastElementChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, d.notice.v ?? 0)) + ')'
     }
     this.$('lockTip').hidden = d.locked
+    if (d.visited) this.updateMini(d)
+    // d.boss: 章节给的头目血条 { name, v, marks, state }
+    const bo = this.$('boss')
+    bo.hidden = !d.boss
+    if (d.boss) {
+      const [label, bar] = bo.children
+      write(label.firstElementChild, d.boss.name)
+      write(label.lastElementChild, d.boss.state || '')
+      bo.classList.toggle('frozen', /定住/.test(d.boss.state || ''))
+      bar.firstElementChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, d.boss.v)) + ')'
+      ;[...bar.querySelectorAll('u')].forEach((u, i) => {
+        const m = d.boss.marks?.[i]
+        u.style.display = m == null ? 'none' : ''
+        if (m != null) u.style.left = (m * 100) + '%'
+      })
+    }
+  }
+
+  // 小地图：以菲比为中心，跟着镜头转（画面正前方永远朝上）；只画去过的房间。
+  // 墙、门、道具只在去过的房间或房门状态变了才重画，平时每帧只改两处 transform。
+  updateMini(d) {
+    const g = this.hooks.game()
+    const p = g.p
+    let key = g.ch.id + '|' + d.visited.size
+    for (const id in g.doors) key += g.doors[id].open ? 'o' : g.doors[id].locked ? 'l' : 'c'
+    if (key !== this.miniKey) {
+      this.miniKey = key
+      this.$('miniWorld').innerHTML = this.miniWorld(g, d.visited)
+    }
+    const yaw = d.mapYaw ?? p.yaw
+    this.$('miniWorld').setAttribute('transform', `rotate(${f1(yaw * DEG)}) translate(${f1(-p.x)} ${f1(-p.z)})`)
+    this.$('miniMe').setAttribute('transform', `rotate(${f1((d.freeYaw || 0) * DEG)})`)
+    // 目标：圈内画红圈；在圈外就把箭头贴在圈边上，指着该往哪边走
+    const goal = goalPos(g)
+    const ring = this.$('miniRing')
+    const pin = this.$('miniPin')
+    ring.style.display = pin.style.display = 'none'
+    if (!goal) return
+    const dx = goal.x - p.x
+    const dz = goal.z - p.z
+    const c = Math.cos(yaw)
+    const s = Math.sin(yaw)
+    let x = dx * c - dz * s
+    let y = dx * s + dz * c
+    const dist = Math.hypot(x, y)
+    const edge = MINI_R - 1.6
+    if (dist <= edge) {
+      ring.style.display = ''
+      ring.setAttribute('transform', `translate(${f1(x)} ${f1(y)})`)
+    } else {
+      x *= edge / dist
+      y *= edge / dist
+      pin.style.display = ''
+      pin.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) rotate(${f1(Math.atan2(x, -y) * DEG)})`)
+    }
+  }
+
+  miniWorld(g, visited) {
+    const ch = g.ch
+    const seen = ch.rooms.filter((r) => !r.outside && visited.has(r.id))
+    const pad = 0.4
+    const touches = (b) => seen.some((r) => b.x1 >= r.x0 - pad && b.x0 <= r.x1 + pad && b.z1 >= r.z0 - pad && b.z0 <= r.z1 + pad)
+    const inside = (x, z) => seen.some((r) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1)
+    const rect = (b, cls) => `<rect x="${f1(b.x0)}" y="${f1(b.z0)}" width="${f1(b.x1 - b.x0)}" height="${f1(b.z1 - b.z0)}" class="${cls}"/>`
+    let svg = ''
+    for (const r of seen) svg += rect(r, r.inner ? 'floor inner' : 'floor')
+    for (const b of g.propBoxes) if (b.h >= 0.9 && inside((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2)) svg += rect(b, 'prop')
+    for (const b of g.walls.solid) if (touches(b)) svg += rect(b, 'wall')
+    for (const id in g.doors) {
+      const o = g.doors[id]
+      if (o.open || !o.rooms.some((r) => visited.has(r))) continue
+      const a = f1(o.pos - o.w / 2)
+      const b = f1(o.pos + o.w / 2)
+      const cls = 'door ' + (o.locked ? 'locked' : 'closed')
+      svg += o.axis === 'x' ? `<line x1="${o.at}" y1="${a}" x2="${o.at}" y2="${b}" class="${cls}"/>` : `<line x1="${a}" y1="${o.at}" x2="${b}" y2="${o.at}" class="${cls}"/>`
+    }
+    for (const t of ch.things) {
+      if (t.device === 'save' && inside(t.x, t.z)) svg += `<rect x="${f1(t.x - 0.5)}" y="${f1(t.z - 0.5)}" width="1" height="1" class="save"/>`
+    }
+    return svg
   }
 
   toast(text) {

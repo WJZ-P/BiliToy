@@ -60,6 +60,8 @@
 | `ownDry(g)` | 返回真 = 这一段打空以后的补给由章节自己管，通用的「衣袋里最后几发」（`CFG.DRY_ROUNDS`）不给。见 `docs/balance.md` |
 | `navTarget(g, x, z, tx, tz)` | 接管敌人寻路：返回下一个落脚点 `[x, z]`，或 `null`（走不到）；不写、或返回 `undefined` 时走通用的房间图。同一间屋里也要绕障碍的地图用它（第二章的货架迷宫：`src/chapters/ch2/nav.js`） |
 | `debug(g, stage)` | `__dbg.goto(章, 阶段)` 时把状态直接摆到那个阶段（发装备、开门、传送） |
+| `choiceStage` | 最后一章可选。通关时没存下结局前检查点（旧存档）时，「回到最后的选择」用这一章的起点装备 + `debug(g, choiceStage)` 把场景摆到选结局前 |
+| `bossBar(g)` | 每帧。返回 `{ name, v, marks, state }` 就在屏幕顶部正中显示头目血条：`v` 是 0～1 的剩余血量，`marks` 是换阶段刻度（0～1 数组），`state` 是名字右边的一行小字。返回空则收起 |
 | `hud(g)` | 每帧。返回 `{ kind, text }` 就在屏幕上方显示一条横幅（`kind`：`warn stop eyes bad hint`，对应 `#notice` 的样式），返回空则收起。`text` 里的 `{light}` 这类 `{动作名}` 会换成玩家当前绑定的按键 |
 | `epilogue(g, ending)` | 最后一章：`g.finish({ ending })` 之后、结算页之前播的过场，返回 `[[说话人, 文字, 语音 id?]]` |
 | `results(g, ending)` | 最后一章：返回结算页的 `{ kicker, title, lines: [] }` |

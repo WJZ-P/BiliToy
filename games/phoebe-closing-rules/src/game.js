@@ -77,7 +77,6 @@ export class Game {
     this.holds = {}
     this.holding = null
     this.pad = null
-    this.turnHeld = false
     this.ended = false
     this.flags = {}
     this.taken = new Set()
@@ -807,13 +806,6 @@ export class Game {
       p.kickTarget = null
     }
     const busy = p.kick > 0
-    const turn = inp.sprint && inp.mz < -0.6
-    if (turn && !this.turnHeld && !busy && p.reload <= 0 && p.heal <= 0 && !this.holding && !inp.aim) {
-      p.yaw = angDiff(p.yaw + Math.PI, 0)
-      p.vx = p.vz = 0
-      this.emit('quickTurn', { yaw: p.yaw })
-    }
-    this.turnHeld = turn
     // 切枪：数字键直选槽位，滚轮按槽位顺序轮换
     if (inp.weaponSlot || inp.weaponNext) {
       const list = this.weaponList()
@@ -873,7 +865,7 @@ export class Game {
 
     // 移动：相对镜头朝向；瞄准、治疗、后退都会变慢
     let mx = inp.mx
-    let mz = turn && !inp.aim ? 0 : inp.mz
+    let mz = inp.mz
     const ml = Math.hypot(mx, mz)
     if (ml > 1) {
       mx /= ml

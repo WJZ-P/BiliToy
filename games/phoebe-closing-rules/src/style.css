@@ -31,10 +31,34 @@ html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color:
 #impact.on { opacity: 1; }
 #impact.head, #impact.kick { width: 22px; height: 22px; color: #ffc27e; }
 #impact.leg { color: #f3b9a0; }
-#objective { position: absolute; left: 3vw; top: 4vh; font: 15px var(--serif); letter-spacing: .12em; padding-left: 12px; border-left: 2px solid var(--blood); max-width: 50vw; }
-#room { position: absolute; right: 3vw; top: 4vh; font: 13px var(--serif); letter-spacing: .3em; color: #aaa69b; }
-#objective, #room { opacity: 0; transition: opacity .45s; }
-#objective.on, #room.on { opacity: .92; }
+/* 右上角常驻当前目标：抬头是章节名（换目标的头几秒变成「新目标」），右边一道红线，和左下血条同一种暗底 */
+#objective { position: absolute; right: 3vw; top: calc(4vh + 184px); width: max-content; max-width: min(400px, 32vw); padding: 7px 14px 8px 16px; text-align: right; background: rgba(8, 8, 9, .6); border-right: 2px solid var(--blood); transition: opacity .45s, background .4s, box-shadow .4s; }
+#objective small { display: flex; justify-content: flex-end; gap: 14px; font: 11px var(--sans); letter-spacing: .25em; color: var(--dim); }
+#objective small em { font-style: normal; color: #8a867c; letter-spacing: .15em; }
+#objective small em:empty { display: none; }
+#objective p { margin: 3px 0 0; font: 15px/1.6 var(--serif); letter-spacing: .1em; color: #e2dccd; }
+#objective.fresh { background: rgba(48, 10, 12, .62); box-shadow: 0 0 18px rgba(163, 18, 28, .35); }
+#objective.fresh small span { color: #e9b26a; animation: noticeBlink .6s steps(2) 3; }
+#objective.fresh p { color: #fff3dc; }
+/* 右上角小地图：圆形，跟镜头转。目标在圈外时红箭头贴边 */
+#mini { position: absolute; right: 3vw; top: 4vh; width: 172px; height: 172px; border-radius: 50%; overflow: hidden; background: rgba(8, 8, 9, .66); box-shadow: 0 0 0 1px #3a3734, 0 0 0 5px rgba(8, 8, 9, .3); }
+#mini svg { display: block; width: 100%; height: 100%; }
+#mini .floor { fill: #1c2125; }
+#mini .floor.inner { fill: #252d33; }
+#mini .prop { fill: #343b40; }
+#mini .wall { fill: #8a939a; }
+#mini .door { stroke-width: .55; }
+#mini .door.closed { stroke: #c9b58a; }
+#mini .door.locked { stroke: #c9141f; }
+#mini .save { fill: #6fae7c; }
+#miniMe { fill: #f1ead6; stroke: #000; stroke-width: .18; }
+#miniRing { fill: none; stroke: #e0333b; stroke-width: .35; animation: pulse 1.2s infinite; }
+#miniPin { fill: #e0333b; stroke: #000; stroke-width: .15; }
+#room { position: absolute; left: 3vw; top: 4vh; font: 13px var(--serif); letter-spacing: .3em; color: #aaa69b; }
+#objective, #room { opacity: 0; }
+#room { transition: opacity .45s; }
+#objective.on { opacity: 1; }
+#room.on { opacity: .92; }
 /* 血条和弹药数各垫一圈很淡的暗底（用 box-shadow 往外扩，不改变原来的位置和宽度）：
    顶层灯火通明的地砖、举枪时留在左下角的帽顶，都比这几行细字亮 */
 .status { position: absolute; left: 3vw; bottom: 5vh; width: 190px; background: rgba(8, 8, 9, .34); box-shadow: 0 0 0 9px rgba(8, 8, 9, .34); }
@@ -63,6 +87,16 @@ kbd { display: inline-block; min-width: 24px; margin-right: 10px; padding: 2px 6
 #hoist i { display: block; height: 100%; background: var(--bone); }
 /* 和互动提示一样垫暗底：按住的时候人正贴着被手电照亮的东西（卷帘、播音台），灰字直接叠上去读不出来 */
 #hoist span { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); padding: 3px 12px; white-space: nowrap; background: rgba(8, 8, 9, .58); font-size: 12px; letter-spacing: .3em; text-indent: .3em; color: #cfc9bb; }
+/* 头目血条：顶部正中，压在广播横幅（11vh）上面 */
+#boss { position: absolute; left: 50%; top: 4vh; width: min(420px, 40vw); transform: translateX(-50%); padding: 5px 10px 7px; background: rgba(8, 8, 9, .6); }
+#boss small { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+#boss small b { font: 400 14px var(--serif); letter-spacing: .4em; color: #e6dccb; }
+#boss small span { font: 12px var(--sans); letter-spacing: .15em; color: #c9b58a; }
+#boss .bar { position: relative; height: 6px; background: rgba(255, 255, 255, .1); }
+#boss .bar i { position: absolute; inset: 0; background: #b3222b; transform-origin: left; transition: transform .2s; }
+#boss .bar u { position: absolute; top: -2px; bottom: -2px; width: 2px; margin-left: -1px; background: #0a0a0b; }
+#boss.frozen small span { color: #ffd77e; animation: noticeBlink .5s steps(2) infinite; }
+#boss.frozen .bar i { background: #e2a63a; }
 /* 章节提示条：顶层的广播指令。warn 预告、stop / eyes 生效中、bad 正在违反 */
 #notice { position: absolute; left: 0; right: 0; top: 11vh; width: max-content; min-width: 300px; margin: 0 auto; padding: 7px 22px 11px; text-align: center; background: rgba(8, 8, 9, .78); border-top: 2px solid #c9a24a; }
 #notice b { display: block; font: 600 17px var(--serif); letter-spacing: .32em; text-indent: .32em; color: #ecd9a4; white-space: nowrap; }

@@ -76,6 +76,29 @@ const ui = new UI(document.getElementById('ui'), store, input, {
     runTime = rec ? rec.time || 0 : 0
     startChapter(id, rec ? rec.carry : null)
   },
+  // 回到最后的选择：通关时存下的那一刻；更早通关、没存下的，用最后一章的起点装备把场景摆到选择前
+  async choice() {
+    const pg = store.progress
+    if (pg.choice) {
+      store.save = structuredClone(pg.choice)
+      store.write()
+      return resume(store.save)
+    }
+    const id = CHAPTERS.at(-1).id
+    const ch = await loadChapter(id)
+    if (!ch || !ch.choiceStage || !ch.debug) return
+    state = 'loading'
+    const rec = pg.starts[id]
+    await preload(rec && rec.carry && rec.carry.read)
+    game.load(ch, { carry: rec ? rec.carry : ch.loadout || null })
+    ch.debug(game, ch.choiceStage)
+    deaths = rec ? rec.deaths || 0 : 0
+    runTime = rec ? rec.time || 0 : 0
+    begin(ch.rooms.map((r) => r.id))
+    checkpoint()
+    pg.choice = structuredClone(store.save)
+    store.write()
+  },
   useBand() {
     latch.healPressed = true
     enter('play')
@@ -240,6 +263,8 @@ async function results(tbc, ending) {
   const total = all.reduce((n, c) => n + (c ? Object.keys(c.notes || {}).length : 0), 0)
   if (!tbc) {
     if (ending && !store.progress.endings.includes(ending)) store.progress.endings.push(ending)
+    // 结局前的最后一个检查点（店长倒下那一刻）留着：结算页和标题页可以从这里回去看另一个结局
+    if (ending && store.save && store.save.chapter === ch.id) store.progress.choice = structuredClone(store.save)
     store.save = null
   }
   store.write()
@@ -635,9 +660,10 @@ function frame(now) {
     ui.updateHud({
       hp: p.hp, stamina: p.stamina, bands: p.bands, healKey: binding('heal'), god: game.god,
       weapon: WEAPONS[p.weapon] || null, weapons: game.weaponList().map((id) => WEAPONS[id]), mag: p.mag, reserve: p.reserve,
-      objective: game.objective(), room: room && !room.outside ? room.name : '', aim: p.aim, aimKind: scene.aimKind, focus: p.aimFocus,
+      objective: game.objective(), chapter: game.ch.kicker ? `${game.ch.kicker} · ${game.ch.title}` : '', mapKey: binding('map'), room: room && !room.outside ? room.name : '', aim: p.aim, aimKind: scene.aimKind, focus: p.aimFocus,
       reload: p.reload, heal: p.heal, reloadKey: binding('reload'), prompt: !p.dead && !game.ended && game.prompt, key: binding('interact'),
-      hold: activeHold(), locked: input.locked || input.free, notice: chapterNotice()
+      hold: activeHold(), locked: input.locked || input.free, notice: chapterNotice(),
+      visited, mapYaw: camYaw + freeYaw, freeYaw, boss: !p.dead && !game.ended ? game.ch.bossBar?.(game) : null
     })
   }
   if (state === 'play' && playing) ui.tick(dt)

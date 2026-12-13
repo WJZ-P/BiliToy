@@ -326,6 +326,13 @@ function objective(g) {
   if (g.stage === 1 && g.roomAt(g.p.x, g.p.z) === 'P') return g.flags.cabinetOpen ? '拿上抽屉里的播音证' : '打开人事部的候补档案柜（四位工号）'
   if (g.stage === 7 && !g.c3.fight) return '他在前厅等着。准备好了再出去'
   if (g.stage === 7 && g.manager.state === 'kneel') return '他跪下了。走过去，踢倒他'
+  if (g.stage === 7) {
+    const m = g.manager
+    if (m.state === 'frozen') return '店长定住了。站着别动，开枪打他'
+    if (g.dir?.src === 'zhou' && g.dir.phase === 'warn') return '周叔在念了。站住，准备开枪'
+    if (m.state === 'stagger' || m.state === 'crash') return '他踉跄了。开枪，或者贴上去踢他'
+    if (!g.dir && g.c3.bellCd > 0) return '等周叔缓口气，再去按另一只呼叫铃'
+  }
   // 只说屋里有什么，不说按了会怎样
   if (g.stage === 8 && g.roomAt(g.p.x, g.p.z) === 'S') return '桌子底下有电闸。周叔旁边空着一个播音席'
   return objectives[g.stage]
@@ -413,8 +420,16 @@ function hud(g) {
   if (!m.boss && m.mode === 'hunt' && m.state !== 'dormant' && m.state !== 'return') {
     return { kind: 'bad', v: Math.max(0, m.huntT) / HUNT, text: m.state === 'wake' ? '店长正在下台' : '店长在找你　·　躲到他看不见的地方' }
   }
-  if (g.c3.fight && !g.flags.bellUsed) return { kind: 'hint', v: 0, text: '墙上的呼叫铃　·　周叔会念「停止走动」' }
+  if (g.c3.fight && !g.flags.bellUsed) return { kind: 'hint', v: 0, text: '按墙上的呼叫铃　·　周叔念「停止走动」时，店长会定住' }
   return null
+}
+
+// 店长战的血条：两道刻度是换阶段的地方；最后一段打空他跪下，要走过去踢倒
+function bossBar(g) {
+  const m = g.manager
+  if (g.stage !== 7 || !g.c3.fight || !m?.boss || m.state === 'dead') return null
+  const state = m.state === 'frozen' ? '定住了 · 伤害加倍' : m.state === 'kneel' ? '跪下了 · 踢倒他' : m.state === 'stagger' || m.state === 'crash' ? '踉跄' : ''
+  return { name: '店长', v: Math.max(0, m.hp) / BOSS.HP, marks: [BOSS.P2 / BOSS.HP, BOSS.P3 / BOSS.HP], state }
 }
 
 // ---------- 读档 / 调试 ----------
@@ -499,6 +514,8 @@ function debug(g, stage) {
 
 export default {
   id: 'ch3', kicker: '第三章', title: '营业中', mapTitle: '白鲸百货 · 顶层', next: null,
+  // 「回到最后的选择」摆到这一阶段：店长倒下，广播室里电闸和话筒都在
+  choiceStage: 8,
   // 这一层灯火通明：一开始就通着电，而且灯不会像一层那样闪回应急红
   power: true, steadyLight: true,
   rooms, walls, doors, lockText, props, things, notes, items, enemies, lamps, emergency, decals,
@@ -588,7 +605,7 @@ export default {
       g.emit('scare', { id: 'drawer' })
     }
   },
-  devices, objectiveTarget, objective, triggers, playerStep, hud, debug,
+  devices, objectiveTarget, objective, triggers, playerStep, hud, bossBar, debug,
   // 店长战里两把枪都打空有南墙的抽屉（见上面的 dry），不再走通用的「衣袋里最后几发」
   ownDry: (g) => g.c3.fight,
   // 最后一章：按结局给收尾过场和结算页
