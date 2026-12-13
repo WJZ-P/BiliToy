@@ -1,0 +1,42 @@
+[
+  {
+    "id": "bg_council_room_night",
+    "out": "art/gen/bg/council_room_night.png",
+    "refs": [
+      "art/gen/bg/council_room.png"
+    ],
+    "prompt": "The attached image is a background of this game. Create a variant: the same room at night, lights off except one warm desk lamp on the long table, moonlight through the window. Keep the same location layout, art style and composition.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_rooftop_dusk",
+    "out": "art/gen/bg/rooftop_dusk.png",
+    "refs": [
+      "art/gen/bg/rooftop.png"
+    ],
+    "prompt": "The attached image is a background of this game. Create a variant: the same rooftop at dusk, orange and pink sunset sky, long shadows. Keep the same location layout, art style and composition.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_rooftop_night",
+    "out": "art/gen/bg/rooftop_night.png",
+    "refs": [
+      "art/gen/bg/rooftop.png"
+    ],
+    "prompt": "The attached image is a background of this game. Create a variant: the same rooftop at night under a starry sky, server towers glowing blue. Keep the same location layout, art style and composition.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_courtyard_dusk",
+    "out": "art/gen/bg/courtyard_dusk.png",
+    "refs": [
+      "art/gen/bg/courtyard.png"
+    ],
+    "prompt": "The attached image is a background of this game. Create a variant: a closer view of the flower bed with the row of small tombstones at dusk, warm orange light. Keep the same location layout, art style and composition.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_courtyard_night",
+    "out": "art/gen/bg/courtyard_night.png",
+    "refs": [
+      "art/gen/bg/courtyard.png"
+    ],
+    "prompt": "The attached image is a background of this game. Create a variant: the same flower bed at night, moonlight, fireflies. Keep the same location layout, art style and composition.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  }
+]

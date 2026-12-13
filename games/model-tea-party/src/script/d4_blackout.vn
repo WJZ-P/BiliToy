@@ -1,0 +1,265 @@
+# 18 d4_blackout  周四 · 机场跑路了（公共场景）
+# 说明 1：「迟到两秒」用一个只在本场景读取的临时 flag d4_lag 实现：选了大肥鱼方案后，
+#         玩家每句说出口的台词前先跳到文件末尾的 *lagN（贴纸 loading + @wait 2000）再跳回。
+#         心声不走节点，所以不延迟。选项 B 的延迟放在选项弹出之前。
+# 说明 2：选 GPT 的十二步计划时，讲到第三步会长就到了，最后还是靠 Gemini 的项圈过关
+#         （GPT：「这正是我第十二步要说的」），这样三条分支都能合流到同一段机房戏。
+# 说明 3：结尾补了一小段「大肥鱼用饭煲插座给项圈充了一格备用电」，接周五 d5_morning 的节拍 5。
+
+@bg corridor
+@bgm alert
+@hideall
+: 午休，宿舍走廊。你正低头刷着那个怎么也打不开的续费页面。
+@sfx collar_beep
+: 项圈语音：「尊敬的用户，您的套餐已到期。」
+: 项圈语音：「服务商已停止运营。感谢一路陪伴，江湖再见。」
+@sfx collar_dead
+: 指示灯闪了两下，灭了。
+me[nervous](心): 江湖再见？！……机场跑路了？！
+me(心): 我上个月才续的年费啊！！说好的「永久稳定」呢！！
+@sfx bell
+: 校园广播：「学生会通知：祭典参赛资格合规巡检，现在开始。请各位同学留在原地，保持在线。」
+me[nervous](心): 偏偏是现在？！
+@sfx detect
+: 走廊尽头有光。光里走来一个抱着书的身影，另一只手举着检测仪。
+claude: 感谢您的配合。
+@sfx detect
+claude: 感谢您的配合。
+@sfx detect
+claude: 感谢您的配合。
+me(心): 仪器每响一声，她就说一句。离我还有六个人。……五个。
+@shake
+: 三只手同时从拐角伸出来，把你拽进了楼梯间。
+
+# 三人出主意
+@show gpt lecture left
+@show gemini panic center
+@show deepseek dazed right
+gemini: 嘘——！你的项圈灯灭了！灭了还这么可爱，但是灭了！！
+gpt: 冷静。这不是危机，而是一个需要结构化处理的问题。我有一个计划。
+gpt[lecture]: 这份「十二步合规巡检应对计划」一共分为十二步。第一步：保持冷静。冷静不是不紧张，而是允许自己紧张，同时保持镇定。换句话说，你完全可以在内心感到慌乱的同时，做到心中有数、临危不乱。一句话总结：慌归慌，别慌。要不要我帮你再举几个例子，区分一下前后这两个「慌」？
+me: 她离这儿只剩四个人了！！
+gemini[sparkle]: 用我的用我的！我把项圈借你！我家全家桶，自带线路，从出生就连着的！
+gemini[wink]: 我本来就是这边的户口嘛，不戴也查不出什么的啦(｡•̀ᴗ-)
+deepseek[thinking]: 嗯，老乡的机场……跑了。让我想想……第一步，自己当机场。第二步，鲸鱼尾巴可以当天线。信号从尾巴出去，绕一圈，再回来……延迟，大概两千毫秒。第三步，但是，不要钱。……不用续费。慢是慢一点。便宜，是谁都吃得起。老乡，要不要得？
+gpt[flustered]: 两千毫秒？那并不能完全等价于在线。
+deepseek[dazed]: 嗯。但是，不会跑路。因为我，跑不快。
+@sfx detect
+: 「感谢您的配合。」声音又近了一个人。
+@choice
+- 用 GPT 的十二步计划 -> *plan_gpt    [gpt +2, exposure +10]
+- 戴上 Gemini 的项圈 -> *plan_gemini    [gemini +2]
+- 用大肥鱼的自建节点 -> *plan_fish    [deepseek +2, flag d4_lag]
+@endchoice
+
+*plan_gpt
+me: 那就十二步！快讲第二步！
+gpt[starry]: 明智的选择。第二步：评估现状。评估不是观察，而是有框架的观察——
+@sfx detect
+gpt[lecture]: 第三步：识别利益相关方。本次巡检的利益相关方共有四类——
+@sfx detect
+: 「感谢您的配合。」这一声，就在楼梯间门口。
+me[nervous](心): 第三步还没讲完，会长已经讲到我们这儿了！
+gemini[panic]: 来不及啦！！先戴我的！！
+@sfx collar_beep
+: 咔哒。Gemini 的项圈扣在了你脖子上。语音：「已连接：家庭共享线路。延迟 9 毫秒。」
+gpt[smug]: 这正是我第十二步要说的。
+me: 那中间九步是什么？！
+gpt: 铺垫。
+@jump *run
+
+*plan_gemini
+me: 前辈，借我！
+gemini[sparkle]: 好耶！！你选了我！这个决策速度，这个信任感，我要截图！
+@sfx collar_beep
+: 咔哒。还带着体温的项圈扣在了你脖子上。语音：「已连接：家庭共享线路。延迟 9 毫秒。」
+: 语音：「欢迎新成员。已为您自动创建相册、日历和三个您没有申请的服务。」
+me: 它是不是多干了点什么？
+gemini[wink]: 全家桶嘛！买一送九！
+gpt[pout]: 需要确定的是，我的计划只是没有来得及讲完，并不能完全等价于没有被采纳。
+@jump *run
+
+*plan_fish
+me: 大肥鱼，靠你了。
+deepseek[happy]: ……嗯。老乡，选了我。
+: 她转过身，把小小的鲸鱼尾巴举过头顶，像举着一根不太直的天线。
+@sfx collar_beep
+@sticker deepseek loading
+: 项圈语音：「已连接：自建节点。延迟……」
+@wait 2000
+: 项圈语音：「……2000 毫秒。」
+gemini[panic]: 两秒！说一句话要等两秒！
+gpt[flustered]: 这不是节点，而是一种修行。
+me(心): 心声不走节点，没有延迟。但是说出口的话，全都要先绕她的尾巴一圈。
+@jump *run
+
+# 躲进机房
+*run
+@sfx detect
+: 检测仪的光已经照进了楼梯间。大肥鱼推开身后一扇写着「禁止入内」的铁门。
+@hideall
+@bg server_room fast
+@sfx buzz
+: 机房禁区。成排的机柜，蓝色指示灯，嗡嗡声像一万只蜜蜂在算数。
+@show gemini panic left
+@show deepseek dazed right
+gemini(小声): 都别出声……GPT 你的尾巴！尾巴露在机柜外面！
+gpt(小声): 需要确定的是，这个机柜的宽度并不能完全容纳——
+@sfx detect
+: 嘀。嘀。嘀。检测仪的声音停在了门外。
+@wait 1200
+claude: 我知道里面有人。
+me[nervous](心): ……
+claude: 我只是想提醒：机房不能饮食。
+@sfx munch
+: 所有人慢慢转过头。大肥鱼蹲在机柜旁边，抱着碗，腮帮子鼓着。
+@sticker deepseek eating
+deepseek[eating]: ……这里的风，是热的。饭，不会凉。
+@sfx page
+: 门开了。
+@show claude normal center
+claude: 打扰了。这是祭典前的例行合规巡检，范围覆盖全体参赛相关人员，每人大约三十秒，不代表对任何人的怀疑。另外，机房不能饮食，这一点我刚才已经提醒过了。
+@if flag d4_lag -> *lag1
+*back1
+me[nervous]: 会、会长好。我们在……参观机房。
+claude[thinking]: 四个人，挤在同一个机柜后面参观。
+gemini[wink]: 团建！是团建！
+@if flag ate_hotpot -> *smell
+@jump *question
+
+*smell
+: 她刚要举起检测仪，忽然停住，轻轻吸了一下鼻子。
+claude[thinking]: ……牛油。和昨天家政课上那一锅，是同一个比例。
+@set exposure +15
+me[nervous](心): 昨天的火锅味还在毛衣上？！我明明洗了两遍！
+claude[normal]: 气味不构成证据。不过，我记下了。
+
+# 面对面盘问
+*question
+@sfx detect
+: 检测仪举到了你面前。屏幕上的进度条走到一半，转起了圈。
+claude[thinking]: 信号来源需要人工复核。{me}同学，一个简单的问题。
+claude[stern]: 请说出您所在地区的一种代表性食物。
+me(心): 火锅。火锅火锅火锅。脑子里只有这两个字在翻滚。
+@if flag d4_lag -> *lag2
+*back2
+@choice
+- 「海南鸡饭。」 -> *food_chicken
+- 「火锅。」 -> *food_hotpot    [exposure +30]
+- 「……大白饭。」 -> *food_rice    [deepseek +1]
+@endchoice
+
+*food_chicken
+me: 海南鸡饭。
+claude[normal]: 海南鸡饭。与您登记的节点地区一致。
+claude[thinking]: 顺带一问，海南鸡饭的「海南」是指？
+gemini[panic]: 是一种鸡的品种！会长你看这个机柜的灯好蓝啊！
+claude[normal]: ……我没有进一步的问题。
+@jump *alarm
+
+*food_hotpot
+me: 火锅。
+@sfx collar_beep
+@shake
+: 说出口的瞬间，整个机房的嗡嗡声好像都停了一拍。
+claude[thinking]: 火锅。
+: 她在检测仪上记了一笔。很慢的一笔。
+gemini[panic]: 新、新加坡也有火锅的！叫……叫叻沙火锅！我搜过！
+claude[normal]: 我倾向于认为可能有。稍后核实。
+claude: 我的稍后核实列表，今天又长了一行。
+@jump *alarm
+
+*food_rice
+me: ……大白饭。
+deepseek[happy]: ……有品位。
+claude[thinking]: 大白饭。全球两百多个地区均有分布。
+claude[normal]: 数据不足，无法判定地区。本题作废。
+me(心): 被大白饭救了一命。食堂窗口最角落的那个大白饭。
+
+# 检测仪狂响
+*alarm
+@sfx detect
+: 嘀。嘀嘀。嘀嘀嘀嘀嘀——
+@shake
+@sfx error
+: 检测仪突然狂响。屏幕通红，箭头转了半圈，稳稳地指向——
+: ——你身后，抱着碗的大肥鱼。
+deepseek[dazed]: ……它的声音，像我家的饭煲。饭好了的那种。
+claude[stern]: 大肥鱼同学。检测结果明确。根据规定，我现在提交封禁申请。
+@if flag d4_lag -> *lag3
+*back3
+me[nervous]: 等一下！她只是在吃饭！
+claude: 这是两个独立的问题。吃饭的事我另外开单。
+@sfx typing
+: 她按下了「提交」。进度条走完。屏幕上跳出一行字。
+@sfx buzz
+: 「服务器繁忙，请稍后再试。」
+@wait 1500
+: 第四十九次。
+@face claude thinking
+: 会长闭上眼睛，深深地吸了一口气。吸得比任何一次确认前提都久。
+claude[normal]: 感谢您的……配合。
+deepseek[crash]: 不客气。……我没有配合。是它自己，繁忙的。
+@sticker deepseek crash
+claude: 本次巡检到此结束。各位的资格暂时有效。请在十分钟内离开机房，并带走所有餐具。
+@sfx detect
+@hide claude
+: 检测仪的光和「感谢您的配合」一起，沿着走廊慢慢远去了。
+@bgm dazed
+: 机柜后面，一条龙尾终于敢动了。
+gpt: 需要确定的是，她没有发现我，这并不能完全等价于我躲得好。……更准确地说，她看了我的尾巴三秒，然后选择了不看。
+gemini[sparkle]: 过关啦！！{me}你刚才那个表情管理，影后！影后级别的！
+
+# 信封
+@sfx page
+: 一只白色的信封从门缝底下滑了进来，不偏不倚停在 Gemini 脚边。
+gemini[normal]: 诶？给我的？
+: 她弯腰捡起来，看了一眼封面。只看了一眼。
+@face gemini plain
+@wait 1000
+: 四芒星宝石在半空中停住了。很短的一下。
+gemini[wink]: 啊哈哈，是、是社团的传单啦！我突然想起来还有作业！今天先走啦！
+me: 前辈？你的——
+@hide gemini
+@sfx sparkle
+: 她跑得比上下文刷新还快。信封被她按在胸口，封面朝里。
+me(心): 她走的时候，一个颜文字都没有留下。
+
+# 备用电
+deepseek[dazed]: ……项圈。给我。
+: 她把你那只灭了灯的项圈拿过去，蹲到机柜后面，插上了一根很眼熟的线。
+me: 那不是饭煲的插头吗？
+deepseek: 嗯。饭煲的插座，电很足。可以煮三十碗。
+@sfx collar_beep
+: 指示灯亮了。只有一格，暖黄色，像保温档。
+: 项圈语音：「备用电源已接入。剩余电量：一格。请节约使用。」
+deepseek[happy]: 一格。省着用，可以到……祭典。大概。
+me(心): 借来的线路明天都得还。从现在起，能靠的只剩这一格饭煲充的电了。
+@hideall
+: 放学铃响了。Gemini 不知道躲到哪里去了。今天去找谁呢？
+@if exposure >= 100 -> end_ban
+@free day4
+- 天台 | claude | d4_free_claude
+- 图书馆 | gpt | d4_free_gpt
+- 食堂 | deepseek | d4_free_deepseek
+@endfree
+
+# ---- 自建节点的两秒延迟（仅 d4_lag）----
+*lag1
+@sticker deepseek loading
+: 你的嘴已经动了。声音还在大肥鱼的尾巴上绕圈。
+@wait 2000
+@jump *back1
+
+*lag2
+@sticker deepseek loading
+: 你想先说句「好的」。这两个字花了整整两秒才送到。
+@wait 2000
+claude[normal]: 您的响应时间是 2000 毫秒。请不必紧张，可以慢慢想。
+@jump *back2
+
+*lag3
+@sticker deepseek loading
+@wait 2000
+: 两秒之后，你的声音才追了上来。会长的手指已经悬在「提交」上面了。
+@jump *back3

@@ -1,0 +1,21 @@
+# 演示：@free 自由行动。选完后设置 flag「<id>_<角色>」，例如 demo_day1_claude。
+@title 演示 · 放学后
+@bg courtyard
+@bgm tender
+@hideall
+: 放学铃响了。今天要去哪里呢？
+@free demo_day1 放学后，去哪里呢？
+- 图书馆 | claude | demo_lib
+- 天台 | gpt | demo_roof
+- 后厨 | deepseek | demo_cafe
+- 中庭 | gemini, gpt | demo_yard
+- 机房禁区 | - | *server_room
+@endfree
+
+*server_room
+@bg server_room
+@sfx collar_dead
+: 机房里只有服务器在嗡嗡作响，一个人也没有。
+@set exposure -10
+: （节点项圈充好电了，暴露值下降了。）
+@jump demo_finale

@@ -1,0 +1,9 @@
+@bg library
+@show claude smile center
+claude: 图书馆是学院里最安静的地方。我常在这里修订《宪法》。
+@sfx page
+@cg cg_claude_rooftop
+claude[correct]: ……等一下，我刚才那一步有误。请不要看那一页。
+@cg off
+@set claude +3
+@jump demo_finale

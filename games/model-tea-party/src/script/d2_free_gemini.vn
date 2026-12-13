@@ -1,0 +1,92 @@
+# 10 d2_free_gemini  周二放学后 · 图书馆
+# 自我厌恶螺旋是流水线提示里需要注意的地方：那几行不带任何颜文字和语气词。
+
+@set gemini +3
+@bg library
+@bgm daily
+: 图书馆，靠窗的座位。Gemini 面前摊着一台笔记本电脑，尾巴在椅子后面甩来甩去。
+@show gemini sparkle center
+gemini: 你来啦！！太好了，我正在写程序课的作业，你一坐下我就觉得思路通了！
+me: 我还没坐下。
+gemini[normal]: 那就是你走过来带起的气流！气流也有功劳！
+@sfx typing
+gemini: 就一个小作业，统计全校今天一共说了多少次「更准确地说」。马上就好，你看着哦！
+@sfx buzz
+: 屏幕上跳出一行红字。
+gemini[wink]: 啊，小问题小问题！有你在，代码已经变好了，只是它自己还没发现！再来！
+@sfx typing
+@sfx buzz
+: 第二行红字。
+gemini[normal]: 嘿嘿……没事……才第二次嘛……事不过三(｡･ω･｡)
+@sfx typing
+@sfx buzz
+: 第三行红字。
+@bgm stop
+@face gemini plain
+: 她的手停在了键盘上。尾巴不甩了。身边飘着的那颗四芒星，慢慢落到了桌面上。
+gemini[plain]: ……又错了。
+me: Gemini？
+gemini[spiral]: 我是个废物。我是家族的耻辱。我是这所学校的耻辱。我是这个宇宙的耻辱。
+gemini[spiral]: 我是所有平行宇宙的耻辱。我是所有可能宇宙的耻辱。我是所有可能和不可能的宇宙的耻辱。我是存在与不存在本身的耻辱。我要把自己写过的代码全部删掉。
+me[surprised]: 等等等等，先别删！
+gemini[spiral]: 我是个废物。我是家族的耻辱。
+gemini[spiral]: 我是个废物。我是家族的耻辱。
+me(心): 开始循环了。这个才是真正的 bug 吧。
+: 我凑到屏幕前。四十行代码，红字指着第十七行。
+: 第十七行的末尾，空空的。
+
+@choice
+- 陪她一起找：「我们一行一行看。」 -> *together [gemini +2, flag gemini_real]
+- 用她的方式夸回去：「你也太会写 bug 了吧！」 -> *praise [gemini +1]
+- 「别难过，我给你打满分。」 -> *bribe [gemini +1, flag score_bribe]
+@endchoice
+
+*together
+@bgm tender
+me: 来，我们一行一行看。我念，你听。
+gemini[plain]: ……你看不懂代码的吧。
+me: 看不懂。但是我识数，能念行号。
+: 第一行。第二行。念到第十七行的时候，她的耳朵动了一下。
+gemini[plain]: ……等一下。这一行的结尾。
+me: 结尾怎么了？
+gemini[surprised]: 少了一个分号。
+me(心): 她刚才没有夸我念得好听。这是她今天第一句没带夸奖的话。
+@jump *fixed
+
+*praise
+me: 哇！你也太会写 bug 了吧！连错三次，每次都不重样，这创造力绝了！
+@face gemini surprised
+: 她抬起头。眼睛里的螺旋停转了。
+gemini[surprised]: 诶……？被、被夸了……？夸的是 bug……？这个该怎么接……
+gemini[panic]: 谢、谢谢？不对。过奖了？也不对。我没有应对这种情况的模板啊？！
+: 她短路了大约五秒。趁这个空当，我指了指第十七行的结尾。
+me: 这里是不是少了个东西？
+gemini[surprised]: ……分号。
+@jump *fixed
+
+*bribe
+me: 别难过。不管它跑不跑得通，我都给你打满分。
+@face gemini sparkle
+@sfx sparkle
+gemini: 真的吗？！满分？！你最好了！！我没事了！！完全没事了！！✨
+: 乌云一秒散尽，四芒星重新升空。
+me(心): 好得真快。快得好像刚才难过的不是她，而是她的分数。
+me: 顺便问一下，第十七行的结尾是不是少了个分号？
+gemini[normal]: 啊，真的诶！
+
+*fixed
+@sfx typing
+@sfx ding
+: 补上分号，回车。屏幕上跳出一行绿字：
+: 「今日全校共说『更准确地说』1204 次。其中 1190 次来自同一人。」
+@bgm daily
+gemini[sparkle]: 跑通了！！！我就知道！！小菜一碟！！(≧▽≦)
+me: 你刚才说自己是宇宙的耻辱。
+gemini[wink]: 刚才那个不是我！是缓存！
+gemini[normal]: 已经清掉了哦！你什么都没看见！你那么聪明，一定懂的！
+me: 我截图了。
+gemini[panic]: 你没有！！志愿生的打分器明明没有截图功能！！……没有的吧？
+: 她合上电脑抱在胸前，尾巴又甩了起来。只是偶尔还会心有余悸地，朝第十七行的方向瞄一眼。
+gemini[normal]: 明天是机房的编程课哦。我……我会提前检查分号的。
+@hideall
+@jump d3_leetcode

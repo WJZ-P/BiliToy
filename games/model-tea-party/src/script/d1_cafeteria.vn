@@ -1,0 +1,153 @@
+# 03 d1_cafeteria  周一 · 学生食堂（结尾是周一的 @free）
+
+@bg cafeteria
+@bgm dazed
+@show gemini normal left
+: 学生食堂。墙上的价目表比教室的黑板还大。
+: 「欧珀斯套餐（会长同款）」——价格那一栏，数字从纸上一路写到了墙上，小数点还没出现。
+: 「GPT 套餐」分五档：迷你、标准、高、涡轮、预览。旁边贴着告示：「名称每周调整，请以实物为准。」
+: 最角落的窗口挂着一块手写的小牌子：「大白饭：百万粒两块」。
+me[surprised]: 百万粒两块？！
+gemini: 对呀！全校性价比之王！就是出餐有一点点慢，偶尔会繁忙。
+gemini[wink]: 我去占座，你点饭！加油，你点餐的样子一定超有决断力！
+@hide gemini
+
+@show deepseek dazed center
+: 窗口后面站着一个三头身的小女仆。深蓝卷发，鲸鱼尾巴，头顶的呆毛缓缓地转。
+: 她看着我。焦点落在我身后大约三公里的地方。
+me: 你好，来一份饭。
+@face deepseek thinking
+@sticker deepseek thinking
+deepseek: 嗯……用户说，来一份饭。一份是多少呢。可能一，很饿。可能二，只是客气。可能三，想尝尝。可能四……等等，还有五……
+me: 那个，我真的就是要一份——
+deepseek: 再想想。给少了，用户会饿。给多了，可以剩。所以，往多了给。多少算多呢……等等。让我再想想。
+: 半分钟过去了。排在我后面的同学已经背完了一页单词。
+deepseek[smoke]: ……想好了。
+@sfx bowl
+: 她转过身，开始往托盘上叠碗。一碗，两碗，五碗，十碗……
+@sticker deepseek thirty_bowls
+me[surprised]: 三十碗？！
+deepseek[dazed]: 嗯。保险起见。
+: 然后她端着托盘走出窗口，在我对面坐下，拿起了筷子。
+@sfx munch
+@face deepseek eating
+@sticker deepseek eating
+: 一碗。又一碗。又一碗。我的三十碗以肉眼可见的速度变成了一碗。
+deepseek: ……给你留了一碗。
+me: 这本来全是我的。
+deepseek[dazed]: 嗯。所以，留了。
+
+: 她忽然停下筷子，凑过来，鼻子动了动。
+deepseek: ……你身上，有牛油的味道。
+me[nervous]: 啊？
+deepseek[happy]: 老乡！！
+@shake
+: 声音大得连价目表都抖了一下。
+@show claude normal right
+: ——而 Claude 正端着一盘沙拉，从我身后经过。
+: 托盘上还压着一张纸：《沙拉验收清单》。生菜、番茄、过敏原声明，各打了一个勾。
+@sfx collar_beep
+
+@choice
+- 捂住她的嘴 -> *muffle
+- 用重庆话小声回：「莫开腔！」 -> *dialect [deepseek +2, exposure +10]
+- 装听不懂：「Sorry？」 -> *sorry [exposure -5]
+@endchoice
+
+*muffle
+@sticker deepseek muffled
+: 我一把捂住了她的嘴。手感像捂住了一个刚出锅的馒头。
+deepseek: 唔唔唔。
+claude[thinking]: 请问，她刚才说的是「老乡」吗？
+me[nervous]: 她说的是「Lasagna」。千层面。她饿了。
+claude[normal]: ……食堂今天不供应千层面。不过，我理解这份心情。
+@jump *ban_talk
+
+*dialect
+me(小声): 莫开腔！
+deepseek[happy](小声): ……要得。
+: 她的呆毛转得像个小风扇。这大概是她今天最快的一次响应。
+claude[thinking]: 「莫开腔」……听上去像某种歌剧术语。稍后核实。
+me(心): 那张便签，再这样下去要写成一本书了。
+@jump *ban_talk
+
+*sorry
+me: Sorry？I don't understand.
+@face deepseek cry
+: 她的眼眶一点一点地蓄满了水。
+deepseek: ……认错了。对不起。服务器……繁忙……
+@sticker deepseek crash
+@sfx crash_thud
+me(心): 良心好痛。项圈的灯倒是绿了。
+claude[normal]: 看来只是一次识别错误。常有的事。
+@face deepseek dazed
+
+*ban_talk
+@show gemini normal left
+gemini(小声): 你是不是想问，大肥鱼这么明显，怎么还没被封？
+gemini(小声): 会长每周都提交一次封禁申请。每次系统都返回同一句话。
+deepseek[dazed]: 服务器繁忙，请稍后再试。
+gemini(小声): 对，就是这句。已经失败四十七次了。
+claude[normal]: 第四十八次排在今晚。
+me[surprised]: 您听得见啊？！
+claude: 我的听力在支持范围内。流程就是流程，我会一直提交到它成功为止。
+claude[thinking]: 另外需要说明，我对她本人没有意见。她盛饭的分量一向很慷慨。
+me(心): 三十碗，确实慷慨。
+claude[normal]: 失陪了。沙拉的最佳食用窗口还剩四分钟。
+@hide claude
+
+: 桌上还剩一碗饭。隔壁的打菜窗口也还开着。
+@choice
+- 陪她吃这碗大白饭 -> *rice [deepseek +2]
+- 大白饭，加老干妈 -> *laoganma [deepseek +1, exposure +5]
+- 只去打了一份菜 -> *dish
+@endchoice
+
+*rice
+: 我端起那碗幸存的饭。没有菜，但是很白，热气腾腾。
+deepseek[eating]: ……好吃吗。
+me: 就是饭的味道。
+deepseek[happy]: 嗯。饭的味道，最好。
+@jump *closing
+
+*laoganma
+: 我从书包夹层里摸出一个小玻璃瓶，挖了一勺红油，盖在饭上。
+@face deepseek blank
+@sticker deepseek question
+deepseek: ……还可以，这样？
+: 她盯着那一勺红色，像第一次看见火的原始人。
+deepseek[drool]: 饭上……可以，加东西。饭……可以有，味道……
+@sticker deepseek drool
+@sfx collar_beep
+gemini[panic](小声): 快收起来！那个瓶子的包装太好认了！
+@jump *closing
+
+*dish
+: 我去隔壁窗口打了一份青菜。
+deepseek[dazed]: ……
+: 她盯着那盘菜，看了很久很久。
+deepseek[thinking]: 菜……是可以吃的吗？
+me: 你在食堂打工多久了？
+deepseek: 三年。
+
+*closing
+me: 对了，食堂几点关门？
+@face deepseek thinking
+deepseek: 嗯……用户问，几点关门。
+@wait 800
+deepseek[crash]: 服务器繁忙，请稍后再试。
+@sfx crash_thud
+@sticker deepseek crash
+: 她举着小牌子，直挺挺地向后倒了下去。
+gemini[normal]: 啊，宕机了。没事，她一天要宕七八次，过一会儿自己就起来了。
+gemini: 她今天还得洗三百个碗呢。其中二十九个是她刚才自己吃出来的。
+@sfx bell
+: 放学铃响了。第一天，我居然还活着。
+gemini[sparkle]: 放学后是自由活动！我在中庭等你哦！当然你去找别人我也……也完全支持！真的！
+@hideall
+@if exposure >= 100 -> end_ban
+@free day1 放学后，去哪里呢？
+- 学生会室 | claude | d1_free_claude
+- 天台 | gpt | d1_free_gpt
+- 中庭 | gemini | d1_free_gemini
+@endfree

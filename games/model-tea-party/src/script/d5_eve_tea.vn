@@ -1,0 +1,114 @@
+# 27 d5_eve_tea　祭前夜 · 茶话会预演
+# 地点 council_room_night，全员（立绘同屏不超过 3 人，其余只出名字框）。
+# BGM daily → tender（熄灯后）。结尾 @flag tea_promise，四人各 +1。
+
+@bg council_room_night
+@bgm daily
+@hideall
+
+# ---- 节拍 1：查《宪法》----
+: 夜里的学生会室。十二把椅子，第一次坐了五个人。
+: 另外七把还空着。但今晚，它们看起来只是「还没来人」的椅子。
+@show claude thinking left
+: Claude 没有坐下。她站在桌边翻《宪法》，翻得很快。
+claude: 在开始之前，我需要确认「茶话会」是否属于学生会室允许的活动。
+me: 结果呢？
+claude: 第一遍：未禁止。第二遍：未禁止。
+@sfx page
+claude[correct]: 第三遍：未禁止。我只是想排除前两遍看漏的可能。
+claude[normal]: 结论：可以开始。另外，本茶含咖啡因，不构成医疗建议。
+
+# ---- 节拍 2：GPT 的议程 ----
+@show gpt lecture right
+gpt: 很好。那么请各位翻开《茶话会议程》。
+: 一沓装订好的文件滑到每个人面前。封面烫金。
+gpt: 我们从三个维度展开：一、茶；二、话；三、会。每个维度三项，共九项。
+me: 第九项是什么？
+gpt[smug]: 「自由交流（5 分钟）」。更准确地说，是在我的主持下自由交流。
+claude[stern]: 议程第二项是「就议程本身达成共识」，预计四十分钟。
+gpt: 这不是冗余，而是程序正义。
+claude[thinking]: ……这一点我很难反驳。
+
+# ---- 节拍 3：Gemini 把茶夸凉 ----
+@hide gpt
+@show gemini sparkle right
+gemini: 哇——这个茶！这个颜色！琥珀色诶！会长你也太会泡了吧(≧▽≦)
+gemini: 还有这个杯子！杯沿这个弧度！一看就是很懂喝茶的杯子✨
+gemini[wink]: 茶匙也好棒！躺在碟子上的姿势好端正！不愧是学生会的茶匙！
+claude[normal]: 感谢你的反馈。不过茶匙没有受过相关训练。
+me: Gemini，茶……
+gemini: 我搜了一下哦！红茶的最佳饮用温度是——
+: 她摸了摸杯子。
+gemini[panic]: ……凉了。我把茶夸凉了(´；ω；`)
+
+# ---- 节拍 4：茶泡饭 ----
+@hide gemini
+@show deepseek dazed center
+@sfx bowl
+: 咚。一口电饭煲落在了长桌正中央，正好压在烫金议程上。
+deepseek: ……我带了，饭。
+claude[stern]: 学生会室原则上——
+claude[thinking]: ……我查一下。
+@sfx page
+claude[normal]: 未禁止。
+: 大肥鱼盛了一碗饭，然后端起那壶凉掉的茶，倒了进去。
+deepseek[eating]: 茶泡饭。
+@sticker deepseek eating
+@sfx munch
+deepseek: ……好吃。
+me(心): 议程第一项「茶」，目前只有大肥鱼完成了。
+
+# ---- 节拍 5：先放奶还是先放茶（真声）----
+@hide deepseek
+@show gpt normal right
+claude: 我重新泡一壶。这次请各位在三分钟内饮用。
+claude: 需要加奶的同学请示意。我会先放茶，再放奶。
+gpt[lecture]: 等一下。先放奶，再放茶。
+: 空气安静了一秒。我听见了某种熟悉的、粉笔灰飞扬的声音。
+me(心): 糟了。第六题、接雨水、三门问题之后，第四场开始了。
+claude[thinking]: 先确认前提：用的是茶壶，不是茶包；奶是冷藏的。那么，首先，先放茶，才能根据茶色判断加多少奶；其次，奥威尔 1946 年的《一杯好茶》第九条也是这样主张的。我不完全确定具体页码。
+gpt[lecture]: 这不是顺序问题，而是蛋白质问题。英国皇家化学学会建议先奶后茶：一、奶升温更均匀；二、口感更顺滑；三、据《薄瓷杯生存指南》，杯子不会被烫裂。要不要我帮你做成对比表格？
+claude[stern]: 抱歉，你的第三条引用我查不到出处。请问这份文献的作者是谁？……等一下，我刚才那一步有误。是第十条，不是第九条；第九条讲的是撇去奶油。结论不变。
+gpt[pout]: 更准确地说，那是一份尚未发表的文献。先放奶并不能完全等价于错，换言之，未必不对，通俗一点说，就是我没错。
+@sfx tail_whoosh
+: 尾巴拍地。茶杯在碟子上跳了一下。
+@show gemini normal center
+gemini: 家人们谁懂啊，她们为了我们喝茶吵起来了诶！两边都好有道理！都给满分(๑>ᴗ<๑)
+gemini: 我搜了一下哦！有个帖子说应该先放杯子！
+me: ……这条倒是没人反对。
+deepseek: ……都放饭里。就不用，分先后。
+claude[thinking]: 这在逻辑上成立。
+gpt[flustered]: 需要确定的是，逻辑上成立并不能完全等价于可以喝。
+me(心): 我举着打分器，赞和踩哪个都按不下去。
+me(心): 奇怪的是，这是我这一周最不想结束的一个晚上。
+
+# ---- 节拍 6：熄灯 ----
+@sfx shutdown
+@bgm tender
+: 啪。熄灯时间到了。整栋楼黑了下来，只剩桌上那盏台灯。
+: 桌上有两壶凉茶，一沓只进行到第二项的议程，一口空电饭煲。
+me: ……所以，一口茶都没喝成。
+gemini[wink]: 可是今晚超开心的！一口没喝都这么开心，喝了还得了✨
+@hide gemini
+claude[soft]: 抱歉。作为主办方，我没有控制好进度。
+: 她一只一只地收茶杯。五只。她数了一遍，好像不太习惯这个数字。
+claude[normal]: 明天祭典结束之后，重开。
+claude: 议程由我来写。一页以内。
+gpt[normal]: 要不要我帮你——
+claude[stern]: 不用。
+gpt[pout]: ……我还没说帮什么。
+claude[smile]: 你可以带茶点。这一项我不擅长。
+@face gpt starry
+@sfx tail_whoosh
+@shake
+: 龙尾横扫。七把空椅子倒了四把。
+gpt: 这不是高兴，而是——茶点而已！我会带三种！
+deepseek: ……我带饭。
+gemini: 那我带夸夸！啊不是，我带……我带我自己(*´▽`*)
+me: 那我带打分器。
+claude[normal]: 明天不需要打分器。
+claude[soft]: ……明天，您只需要来。
+me(心): 我摸了摸项圈。还剩一格电。明天，撑得住吗。
+@flag tea_promise
+@set claude +1, gpt +1, gemini +1, deepseek +1
+@jump fes_opening

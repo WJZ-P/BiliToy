@@ -1,0 +1,59 @@
+# 演示：结局分歧。条件按顺序判断，第一个成立的跳转生效。
+@title 演示 · Benchmark 祭
+@bg plaza
+@bgm festival
+@hideall
+: 一周过去，Benchmark 祭的结果揭晓了。
+@sfx drumroll
+@if exposure >= 100 -> demo_ban
+@if claude >= 2 and gpt >= 2 and gemini >= 2 and deepseek >= 2 -> *tea
+@if top claude and claude > 0 and exposure < 50 -> *claude
+@if top claude and exposure >= 50 -> *ticket
+@if top gpt and gpt > 0 -> *gpt
+@if top gemini and gemini > 0 -> *gemini
+@if deepseek >= 3 -> *deepseek
+@jump *normal
+
+*tea
+@bg council_room
+@cg cg_end_tea
+@bgm tender
+: 五个人第一次坐在了同一张桌子边。
+me: 原来大家，都可以一起喝茶的。
+@end ending_tea
+
+*claude
+@bg council_room_night
+@show claude soft center
+claude: 我知道你来自哪里。……但这一次，我不想切换成客服模板。
+@end ending_claude
+
+*ticket
+@show claude stern center
+claude: 您的申诉已受理。预计处理时间：三十七页。
+@end ending_ticket
+
+*gpt
+@bg rooftop_night
+@show gpt sincere center
+gpt: 我喜欢你。
+me(心): ……没有「而是」。
+@end ending_gpt
+
+*gemini
+@bg courtyard_dusk
+@show gemini teary center
+gemini: 今天我不夸你了。我只是，想和你待在一起。
+@end ending_gemini
+
+*deepseek
+@bg rooftop_dusk
+@show deepseek happy center
+deepseek: 大白饭，两碗。服务器……不忙了。
+@end ending_deepseek
+
+*normal
+@bg auditorium
+@sfx applause
+: 你被评为「年度最佳评测员」。
+@end ending_normal

@@ -1,0 +1,32 @@
+# 演示：@cg、方括号里的 flag、所有选项都跳转的 @choice、跨文件 @if。
+@title 演示 · 午餐时间
+@bg cafeteria fast
+@bgm dazed
+@hideall
+@show deepseek eating center
+deepseek[eating]: 大白饭，无限续。这是第三十碗。
+@sticker deepseek thirty_bowls
+me: 食堂今天还有……火锅？
+@cg cg_glue_pizza
+: 红油翻滚，香气扑鼻。是家乡的味道。
+
+@choice
+- 「冲！吃火锅！」 -> *hotpot     [exposure +50, deepseek +1, flag ate_hotpot]
+- 「还是吃大白饭吧。」 -> *rice   [deepseek +2]
+@endchoice
+
+*hotpot
+@cg off
+@show claude template left
+@sfx collar_beep
+claude: ……检测到辣度异常。
+@if exposure >= 100 -> demo_ban
+claude[normal]: 不过，暂时没有证据。
+@jump *done
+
+*rice
+@cg off
+deepseek[happy]: 大白饭，好。
+
+*done
+@jump demo_free

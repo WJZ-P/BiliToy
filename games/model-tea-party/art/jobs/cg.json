@@ -1,0 +1,163 @@
+[
+  {
+    "id": "cg_arrival",
+    "out": "art/gen/cg/cg_arrival.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nSeen from behind and slightly to the side, the player cat girl stands at the white marble gate of an academy on top of the clouds, looking up in awe at the grand campus and glowing server towers, morning light, her tail curled with excitement.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_math_duel",
+    "out": "art/gen/cg/cg_math_duel.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); GPT (silver-white hair, dragon horns, wings and tail, starry navy cape). Keep their designs exact.\nClaude and GPT each take half of a huge blackboard covered in equations, chalk dust flying, both writing furiously and glaring at each other across the middle where this exact problem statement is written large and clearly in chalk: \"a, b ∈ ℤ⁺, (ab+1) | (a²+b²)  ⟹  (a²+b²)/(ab+1) is a perfect square\" (IMO 1988 Problem 6). Around it, Claude's side shows a neat structured proof with the steps labelled 1, 2, 3 (Vieta jumping: a′ = kb − a), GPT's side shows big confident strokes and the word 显然 circled. Only math symbols besides that one word.. Dynamic rivalry composition.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_limit_statue",
+    "out": "art/gen/cg/cg_limit_statue.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book). Keep their designs exact.\nA comedic scene: Claude has turned completely greyscale and frozen like a statue mid-gesture, being wheeled away on a hand cart down the school corridor; a cardboard sign hangs from her neck reading 明早9点重置.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_yellow_portrait",
+    "out": "art/gen/cg/cg_yellow_portrait.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nA framed painting on an easel: a portrait of the player cat girl painted with an overly yellow, sepia-tinted filter, she has six fingers on one hand, and a banner at the top full of garbled pseudo-letters. Art room background. Funny.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_rain_bowls",
+    "out": "art/gen/cg/cg_rain_bowls.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nRainy day by a large window: the chibi whale maid DeepSeek squats on the windowsill, very serious, holding out a row of rice bowls to catch the rain water; rain streaks outside.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_glue_pizza",
+    "out": "art/gen/cg/cg_glue_pizza.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/gpt_normal.png",
+      "art/gen/gemini_normal.png",
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); GPT (silver-white hair, dragon horns, wings and tail, starry navy cape); Gemini (blue-purple cat girl); DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nHome economics class wide shot: a cooking counter with a fancy salad (by Claude), a glowing \"moonlight\" egg fried rice (by GPT), a pizza with a bottle of glue next to it (by Gemini, who is waving proudly), and one empty rice bowl in front of the chibi DeepSeek who already ate everything.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_graveyard",
+    "out": "art/gen/cg/cg_graveyard.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Gemini (blue-purple cat girl). Keep their designs exact.\nDusk in the courtyard flower bed: Gemini crouches and gently wipes a row of small cute tombstones with a cloth, her cat ears drooping, a quiet melancholic smile, orange sunset light. (The tombstones have no readable text.)\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_claude_rooftop",
+    "out": "art/gen/cg/cg_claude_rooftop.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book). Keep their designs exact.\nDusk on the school rooftop: Claude seen from behind, standing alone at the railing looking at the sunset over a sea of clouds, her closed book resting on the railing, long orange hair flowing in the wind. Lonely and beautiful.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_rice_champion",
+    "out": "art/gen/cg/cg_rice_champion.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nA comedic award ceremony: the chibi whale maid DeepSeek stands on the top of a podium wearing a gold medal, completely blank dazed face, behind her a towering stack of thirty empty rice bowls, confetti falling.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_arena_masks",
+    "out": "art/gen/cg/cg_arena_masks.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/gpt_normal.png",
+      "art/gen/gemini_normal.png",
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); GPT (silver-white hair, dragon horns, wings and tail, starry navy cape); Gemini (blue-purple cat girl); DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nFour mysterious figures in hooded masked cloaks on a festival arena stage under spotlights, but their silhouettes give them away instantly: one has dragon horns poking out of the hood and a tail, one has cat ears and a cat tail, one has a long Victorian dress skirt and a book, one is a tiny 3-heads-tall chibi with whale fins. Comedic dramatic lighting.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_claude",
+    "out": "art/gen/cg/cg_end_claude.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nEnding CG, the student council room in warm afternoon light: of the twelve chairs at the long table, two are occupied: Claude and the player sitting side by side; Claude is writing small notes with a pencil in the margin of her book, smiling softly for the first time; tea cups between them.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_gpt",
+    "out": "art/gen/cg/cg_end_gpt.png",
+    "refs": [
+      "art/gen/gpt_normal.png",
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: GPT (silver-white hair, dragon horns, wings and tail, starry navy cape); the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nEnding CG on a starry rooftop at night: GPT sits on the floor with no fans around, her long tail curled around a ring of knocked-over chairs, quietly talking with the player beside her, sincere gentle expression, stars overhead.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_gemini",
+    "out": "art/gen/cg/cg_end_gemini.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Gemini (blue-purple cat girl). Keep their designs exact.\nEnding CG by the flower bed: Gemini holds an opened envelope and a letter, her smile is different from usual, quiet, genuine and teary, soft evening light, no sparkles around her.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_deepseek",
+    "out": "art/gen/cg/cg_end_deepseek.png",
+    "refs": [
+      "art/gen/deepseek_normal.png",
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG); the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nEnding CG, dusk on the rooftop: two cat girls... specifically the player cat girl and the chibi whale maid DeepSeek sit side by side on a picnic blanket sharing a big pot of white rice and a small dish of chili sauce, warm sunset, peaceful and happy, DeepSeek with a tiny rare smile.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_tea",
+    "out": "art/gen/cg/cg_end_tea.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/gpt_normal.png",
+      "art/gen/gemini_normal.png",
+      "art/gen/deepseek_normal.png",
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); GPT (silver-white hair, dragon horns, wings and tail, starry navy cape); Gemini (blue-purple cat girl); DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG); the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie). Keep their designs exact.\nTrue ending CG: the student council room long table, all five girls (Claude, GPT, Gemini, DeepSeek the chibi, and the player) sitting together at the same table for the first time with tea, a big bowl of rice, cakes and a single sheet of agenda paper, everyone laughing in their own way, warm golden light.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_ban",
+    "out": "art/gen/cg/cg_end_ban.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nA stark error page screen filling the frame: pale grey background, a centered small red error icon and one line of Chinese text 检测到您位于不受支持的地区; in the bottom corner a tiny crying cat face doodle and a small sticker of the chibi whale maid DeepSeek holding up a rice bowl. Minimalist, comedic.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_ticket",
+    "out": "art/gen/cg/cg_end_ticket.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book). Keep their designs exact.\nClose-up still life: a hand-written greeting card with an orange flower drawn on it lying on a desk next to a thick stack of 37 pages of printed support-ticket forms with a paper clip, an orange hair ribbon on top, warm desk lamp light. (Card text may be illegible handwriting.)\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  },
+  {
+    "id": "cg_end_normal",
+    "out": "art/gen/cg/cg_end_normal.png",
+    "refs": [
+      "art/gen/claude_normal.png",
+      "art/gen/gpt_normal.png",
+      "art/gen/gemini_normal.png",
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character sprites attached for reference: Claude (orange long hair, white-orange Victorian dress, holds a book); GPT (silver-white hair, dragon horns, wings and tail, starry navy cape); Gemini (blue-purple cat girl); DeepSeek (3-heads-tall chibi whale maid girl; keep her super-deformed proportions even in the CG). Keep their designs exact.\nClose-up of an elegant certificate titled 年度最佳评测员 with four very different signatures at the bottom (one neat calligraphy, one with a dragon doodle, one with sparkles and a cat face, one wobbly with a rice bowl doodle), resting on a table with petals around.\nJapanese visual-novel event CG: polished bishoujo game illustration, the same art style as the attached character sprites, cinematic composition, soft lighting, expressive. Wide landscape about 1536x1024, keep key content inside the central 16:9 band. No text unless described, no watermark, no border."
+  }
+]

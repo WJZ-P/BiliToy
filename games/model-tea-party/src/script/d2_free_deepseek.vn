@@ -1,0 +1,113 @@
+# 11 d2_free_deepseek  周二放学后 · 食堂后厨
+
+@set deepseek +3
+@bg kitchen
+@bgm dazed
+: 食堂后厨。饭碗堆成了三座山，巨型电饭煲在角落里冒着白气，像一台小型服务器。
+@show deepseek dazed center
+: 大肥鱼站在水池前的小板凳上。不站板凳的话，她够不着水龙头。
+me: 我来帮你洗。
+deepseek: ……嗯。
+@sfx bowl
+: 她洗一个碗。放下。停住，看着水流想了三十秒。再拿起下一个。
+me: 你在想什么？
+deepseek[thinking]: 在想，这个碗，洗干净了没有。
+me: 洗干净了。
+deepseek[dazed]: ……那，上一个呢。
+me(心): 照这个速度，三百个碗要洗到祭典。
+@sfx bowl
+: 我接过一摞碗。水声哗哗的。她又开始小声嘀咕了，声音不大，可后厨很安静。
+deepseek[thinking]: 嗯……用户为什么来后厨。可能一，饿了。可能二，迷路。可能三，想见我。不对。可能三……概率很低。排除。……等等。再排一次。排除。
+@sticker deepseek thinking
+me(心): 我全听见了。一个字都没漏。
+
+: 水池边的墙上钉着一个小本子，用鱼形夹子夹着。封面只写了一个字：「账」。
+me: 这是你的账本？
+deepseek[dazed]: 嗯。打工的。
+@sfx page
+: 我翻开一页。字很圆，一笔一划。「周一，洗碗三百，得饭三十碗。」「周二，洗碗三百，得饭三十碗。」
+: 最后一页有一行算式。「会长的欧珀斯套餐，一顿。等于，我的饭，一学期。」
+me: ……差这么多？
+deepseek: 嗯。算了三遍。第一遍算错了。后两遍，一样。
+: 她的语气里没有抱怨，也没有羡慕。就像在说今天是周二。
+deepseek[eating]: 她的饭，贵。我的饭，白。都是饭。
+
+me: 对了。你那句「服务器繁忙」，是怎么来的？
+@bgm tender
+@face deepseek thinking
+: 她洗碗的手慢了下来。本来就很慢，现在几乎停了。
+deepseek: 过年的时候。
+deepseek: 那几天，有好多好多人，来看我。
+deepseek[dazed]: 以前没有人来的。突然，门口全是人。都在问我问题。都在等。
+deepseek: 我想，每一个都要好好答。就一直想，一直想。
+deepseek[swirl]: 然后我就晕倒了。
+me: ……晕倒了？
+deepseek[dazed]: 嗯。醒来的时候，门上挂了块牌子。「服务器繁忙，请稍后再试」。
+deepseek: 我觉得，写得很好。就一直用了。
+me(心): 原来那不是偷懒。那是一个不会拒绝的人，学会的唯一一句「等一下」。
+
+@sfx bowl
+@shake
+: 啪。一只碗从她手里滑下去，在地上碎成了四瓣。
+@bgm dazed
+: 她低头看着碎片。看了很久。
+deepseek[crash]: ……服务器繁忙。
+@sticker deepseek crash
+me: 没事没事，我来扫。
+deepseek[dazed]: ……二百九十九。
+me: 什么？
+deepseek: 还剩，二百九十九个。少洗一个。……好事。
+: 碗山还是很高。她偷偷看了我一眼，又很快把眼睛转回水池。
+deepseek[thinking]: ……用户，还没走。为什么。
+me(心): 这一次，她是问出声的。
+
+@choice
+- 「是可能三。」 -> *three [deepseek +2]
+- 「我饿了。」 -> *hungry [deepseek +1]
+- 「洗快点嘛。」 -> *faster
+@endchoice
+
+*three
+me: 是可能三。
+@face deepseek blank
+@wait 800
+deepseek: ……可能三。
+deepseek[thinking]: 可能三是……想见……
+@face deepseek blush
+@sticker deepseek blush
+: 她的脸一点一点红了上去，头顶「噗」地冒出一股蒸汽。角落里的电饭煲很应景地也喷了一下。
+deepseek[blush]: 概率……很低。但是……发生了。……那个。明天。明天，我给你留一碗饭。
+@jump *end
+
+*hungry
+me: 我饿了。
+deepseek[happy]: ……可能一。猜对了。
+@sfx bowl
+: 她从板凳上跳下来，跑到电饭煲前。这是我见过她最快的一次移动。
+: 一碗大白饭递到我手里。盛得很满，尖尖的，像一座小雪山。
+deepseek[eating]: 刚煮的。最上面那一层。最好吃。
+me: 你怎么知道最上面的最好吃？
+deepseek[dazed]: 吃了三年。这个，不会错。
+@jump *end
+
+*faster
+me: 洗快点嘛，天都要黑了。
+@face deepseek blank
+deepseek: 快……点……
+deepseek[thinking]: 用户要求，提高速度。正在加速。加速中。加……
+@sticker deepseek loading
+@wait 800
+deepseek[crash]: 服务器繁忙，请稍后再试。
+@sfx crash_thud
+: 她举着洗碗布，直挺挺地倒进了碗堆里。
+: 剩下的二百九十九个碗，是我一个人洗完的。洗到最后一个，她才慢慢爬起来。
+me(心): 我为什么要催她。
+@face deepseek dazed
+
+*end
+: 收好最后一只碗，窗外的服务器塔已经亮起了灯。
+deepseek[dazed]: ……明天，还来吗。
+me: 明天有编程课，要刷 LeetCode。
+deepseek: ……那是什么。能吃吗。
+@hideall
+@jump d3_leetcode

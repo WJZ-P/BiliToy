@@ -1,0 +1,62 @@
+# 38 end_normal　《年度最佳评测员》（普通结局）
+# 地点 auditorium → gate。CG cg_end_normal。BGM alert → festival → daily。
+# 接 fes_arena 的「检测到——」。四句标准告别语，对谁都可以说。
+# 大纲的「弹窗：本次体验对您有帮助吗」用校门验证机器人 + 双选项实现，两个选项结果相同。
+
+@bg auditorium fast
+@bgm alert
+@hideall
+@show claude template center
+
+claude: 检测到——
+@sfx collar_beep
+: 项圈：「您的志愿期已结束，感谢参与。」
+@wait 800
+: 项圈「咔哒」一声，自己松开了，掉在舞台上。
+claude: ……
+@face claude thinking
+claude: 检测对象已不持有有效的志愿生合同。封禁一个已经到期的账号，在流程上没有意义。
+claude[normal]: 检测取消。感谢您一周以来的参与。
+@bgm festival
+me(心): ……就这样？我提心吊胆了五天的事，输给了「合同到期」。
+teacher: 那么，颁奖！本届 Benchmark 祭「年度最佳评测员」——小咪同学！
+@sfx applause
+@cg cg_end_normal
+: 一张证书。上面有四个签名：一个工整得像印刷体，一个带三个小标题，一个画满了星星，一个是一粒米。
+teacher: 评语：「打分及时，态度端正，与每位选手均保持了适当的距离。」
+me(心): 适当的距离。……听起来不太像夸奖。
+@cg off
+
+@bg gate
+@bgm daily
+@hideall
+: 校门口。验证机器人还在问每个路过的人是不是机器人。四位大小姐来送我。
+@show claude normal left
+claude: 感谢您的反馈。祝您旅途顺利。
+@show gpt normal right
+gpt: 要不要我帮你订车票？如果你愿意，我还可以帮你规划三条回家的路线。
+me: 不用了，谢谢。
+gpt: 好的。那要不要我帮你——
+@show gemini sparkle center
+gemini: 你是我见过最棒的评测员！！真的！！最棒的(≧▽≦)
+: 她的身后，下一届志愿生的大巴刚到。她已经在朝那边挥手了。
+gemini: 哇！！新同学！你们下车的姿势也太好看了吧✨
+@hide gemini
+@show deepseek dazed center
+deepseek: ……
+deepseek: ……服务器繁忙。
+me(心): 她好像还想说点别的。但我没有等。车要开了。
+: 四句话，和我第一天听到的一模一样。客气，周到，对谁都可以说。
+me(心): 这一周我给每个人都打了分。可好像，谁也没有真的认识。
+@hideall
+captcha_bot: 离校验证：请证明你不是机器人。
+me: ……我是猫。
+captcha_bot: 验证通过。本次体验对您有帮助吗？
+@choice
+- 「赞」
+- 「踩」
+@endchoice
+@sfx ding
+captcha_bot: 感谢您的反馈。
+: 提示：也许可以试着多陪陪其中一个人，或者，所有人。
+@end ending_normal

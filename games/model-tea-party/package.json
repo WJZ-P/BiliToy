@@ -1,0 +1,16 @@
+{
+  "name": "model-tea-party",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "node tools/check-script.mjs",
+    "test": "node tests/engine.mjs && node tools/check-script.mjs && node tests/routes.mjs 2000"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}

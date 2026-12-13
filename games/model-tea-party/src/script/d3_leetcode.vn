@@ -1,0 +1,243 @@
+# 12 d3_leetcode  周三 · 接雨水（公共场景）
+# 题目：LeetCode 42「接雨水」。GPT 单调栈 / Claude 双指针 / 大肥鱼 O(n^2) / Gemini 一行解。
+# 说明 1：选项 A（玩家交代码）放在「争步骤二」和「争步骤三」之间，这样节拍 8 里
+#         Gemini 夸玩家变量命名时，玩家的代码已经存在。节拍本身的先后没有变。
+# 说明 2：为了让「空数组越界」是真的，GPT 的代码意图里硬性要求循环前读取 height[0]。
+
+@title 第三天 · 接雨水
+@bg computer_lab
+@bgm duel
+@hideall
+@sfx rain
+: 周三，机房教室。窗外下着雨，成排的显示器亮着同一行字：「请勿在机房饮食」。
+me(心): 会长的额度今早九点重置。走廊里那座灰色雕像，现在应该会动了。
+@show claude normal left
+claude: 早上好。首先，对于昨天在关键步骤上中断服务，我向各位致歉。
+claude: 其次，那句话我现在补完：「因此与最小性矛盾。」证毕。
+@show gpt smug right
+gpt: 需要确定的是，隔夜的证毕并不能完全等价于证毕。昨天赢的是我。
+claude[thinking]: 就计时而言，你说得完全正确。就数学而言，我保留意见。
+@sfx tail_whoosh
+: 龙尾得意地扫过一排椅子。新的一天，从零比一开始。
+@if exposure >= 60 -> *captcha
+@jump *problem
+
+*captcha
+@bgm alert
+claude[thinking]: 在上课之前。{me}同学，您的账号这两天触发了几次异常标记。
+claude[normal]: 这只是例行的补充验证，不代表任何结论。感谢您的配合。
+@sfx detect
+: 她把平板转过来。九宫格，标题写着：「请选出所有包含火锅的图片。」
+me[nervous](心): 红汤、清汤、菌汤、九宫格、鸳鸯锅……九张全是火锅！
+me(心): 最后一格只拍到锅的一只耳朵。校门口那根红绿灯杆，原来是同一个出题人。
+me(心): 我三秒就能全选对。问题是，一只新加坡猫应该三秒全选对吗？！
+@choice
+- 九张全部精准选中（包括九宫格和鸳鸯锅） -> *cap_all    [exposure +10]
+- 故意漏掉鸳鸯锅 -> *cap_miss
+- 「请问……什么是火锅？」 -> *cap_what    [exposure -5]
+@endchoice
+
+*cap_all
+@sfx ding
+: 手比脑子快。九张，全中，连那只锅耳朵都没放过。
+claude[thinking]: 用时 1.8 秒。识别速度和准确率都高于预期。
+claude: 尤其是第九张。多数人认不出那是锅。
+me[nervous]: 我、我对厨具比较有研究！
+claude[normal]: 我记下了。验证通过。
+@jump *captcha_done
+
+*cap_miss
+@sfx ding
+: 你在鸳鸯锅上方停了半秒，然后坚定地跳了过去。
+me(心): 鸳鸯锅不算火锅。这是原则。
+claude[thinking]: 漏选一张。在人类的正常误差范围之内。
+claude[normal]: 验证通过。顺带一提，漏掉的那张是鸳鸯锅，它属于火锅。
+me(心): 它不属于。……忍住，不要辩论。
+@jump *captcha_done
+
+*cap_what
+me: 请问……什么是火锅？
+me(心): 对不起，毛肚。对不起，鸭肠。对不起，老家的列祖列宗。
+claude[normal]: 一种把食材放进沸腾汤底里烫熟的烹饪方式。我可以稍后为您整理一份说明。
+claude: 据我了解，它的主要争议集中在蘸料上。
+me(心): 油碟。是油碟。……我什么都没说，我的心在滴血。
+claude: 无法作答，按规定视为通过。感谢您的配合。
+
+*captcha_done
+@bgm duel
+
+*problem
+@sfx bell
+teacher: 上机课。今天的题目是 LeetCode 第 42 题，「接雨水」，难度 Hard。
+teacher: 给定 n 个非负整数，表示一排宽度为 1 的柱子的高度。下雨之后，这排柱子能接住多少水？
+teacher: 示例：[0,1,0,2,1,0,1,3,2,1,2,1]，答案是 6。计时开始。
+@hide claude
+@show gemini sparkle center
+gemini: 家人们！！Hard 题诶！窗外在下雨，题目也在下雨，这是什么沉浸式教学啊✨
+gemini[wink]: 我先不急，我去把题库读一下下！
+@hide gemini
+@show claude thinking left
+@sfx typing
+: GPT 的键盘响得像机关枪。三十秒后，她的手举得比龙角还高。
+gpt[smug]: 写完了。一遍过。
+gpt[lecture]: 这不是一道模拟题，而是一道单调栈题。栈里存柱子的下标，对应的高度从栈底到栈顶单调递减。遇到更高的柱子就弹栈，弹出的是槽底，栈里还有柱子的话，新栈顶就是左墙，当前柱就是右墙。接下来就简单了：这一层的水量＝（min(左墙高度,右墙高度)－槽底高度）×两墙之间的宽度。
+gpt: def trap(height):\n    s, ans = [(0, height[0])], 0\n    for i, h in enumerate(height[1:], 1):\n        while s and h > s[-1][1]:\n            _, bottom = s.pop()\n            if not s: break\n            j, t = s[-1]\n            ans += (min(t, h) - bottom) * (i - j - 1)\n        s.append((i, h))\n    return ans
+gpt[smug]: 时间 O(n)，空间 O(n)。三十秒，一遍过。要不要我帮你再算一下，会长还剩多少秒才能追平我？
+: 窗外的粉丝团隔着雨举起了应援牌：「一遍过」。牌子上的字已经被淋花了。
+claude[thinking]: 在开始之前，我想先确认一下约束：高度都是非负整数，n 至少为 1。对吗？
+teacher: 对。
+claude[normal]: 谢谢。那么我使用双指针。
+claude: 首先，left、right 从两端向中间走，各自维护 left_max 和 right_max，即这一侧目前见过的最高柱子。\n其次，每一步比较两侧的最高值：哪一侧更小，就结算并移动那一侧。\n需要注意的是，这样做是安全的：那一格的水位已经完全由它这一侧的最高值决定，另一侧一定有一堵不更矮的墙。
+claude: def trap(height):\n    left, right = 0, len(height) - 1\n    left_max = right_max = water = 0\n    while left <= right:\n        left_max = max(left_max, height[left])\n        right_max = max(right_max, height[right])\n        if left_max <= right_max:\n            water, left = water + left_max - height[left], left + 1\n        else:\n            water, right = water + right_max - height[right], right - 1\n    return water
+@sfx typing
+: 她没有停手。键盘声又不紧不慢地响了四分钟。
+claude[normal]: 时间 O(n)，每一格恰好结算一次；额外空间 O(1)，只用了五个变量。\n另外，我补写了十四个测试用例，包括空数组、单根柱子、全等高、严格递增、严格递减，以及 n = 10^5 的超大输入，均已通过。随附 README 一份，含目录。
+gpt[pout]: 十四个？这道题的官方示例只有两个。
+claude: 所以才需要我来写。
+me(心): 她还给测试用例做了目录。带页码的那种。
+
+# 争步骤一：空数组
+claude[thinking]: 你的单调栈思路是对的。只有一处：循环之前你直接读取了 height[0]，空数组时会抛出 IndexError。建议开头加一行 if not height: return 0。
+@face gpt flustered
+gpt: 这不是 bug，而是对输入的合理假设。
+gpt: 需要确定的是，没有柱子的世界，并不能完全等价于一道接雨水的题。
+claude[normal]: 题目约束写的是 n ≥ 1，所以这一次，你的结果是对的。不过我想坦诚地说，你并不是因为读了约束才对的。
+@shake
+gpt[pout]: 更、更准确地说，我是凭直觉读的约束！
+@show gemini normal center
+gemini: 好耶！直觉读题！这也是一种才能啦(｡•̀ᴗ-)✧
+@hide gemini
+
+# 争步骤二：12 行代码 60 行注释
+gpt[smug]: 那么轮到我了。你的解法 12 行，注释 60 行，文档 3 份。
+gpt[lecture]: 一道题，并不能完全等价于一个开源项目。
+claude[correct]: 你说得完全正确！篇幅确实失衡了。我删掉一份。
+@sfx typing
+: 她郑重地按下删除键。屏幕上，60 行注释和 3 份文档整整齐齐。代码没了。
+me: 会长，你删掉的好像是……代码。
+claude[correct]: 等一下，我刚才那一步有误。
+claude: 我删除的是代码本体。目前，这 3 份文档描述的是一个不存在的函数。
+gpt[smug]: 哈！
+claude[normal]: 请稍等，我从版本记录里恢复。……恢复完成。另外补了一份《误删复盘.md》。
+gpt[flustered]: ……现在是 4 份了。
+
+# 选项 A：玩家也要交一份
+teacher: 评测员也交一份。不计分，只是让你体会一下她们的日常。
+me(心): 我照着会长的思路敲了一遍。变量懒得起名，就叫 a 和 b。
+me(心): 最关键的那一行，总得写句注释吧。写什么好呢……
+@choice
+- 写上「// 这里要得」 -> *cm_yaode    [exposure +15, flag said_yaode]
+- 写上「// ok here」 -> *cm_ok    [claude +1]
+- 不写注释 -> *cm_none
+@endchoice
+
+*cm_yaode
+@sfx collar_beep
+: 手比脑子快。回车敲下去的瞬间，项圈轻轻响了一声。
+claude[thinking]: 代码评审。逻辑：正确。注释语言：简体中文。措辞：「要得」。
+claude: 这个措辞，我需要核实。已加入稍后核实列表。
+me[nervous]: 那、那是「要得到答案」的缩写！
+claude[normal]: 缩写得很有地方特色。
+@jump *elegance
+
+*cm_ok
+claude[normal]: 代码评审。逻辑：正确。注释：简洁，位置准确。
+claude[smile]: 通过。这是我今天审到的第一份不需要删东西的提交。
+gpt[pout]: 需要确定的是，她也没有东西可删。
+@jump *elegance
+
+*cm_none
+claude[stern]: 代码评审。逻辑：正确。缺少注释。
+gpt[smug]: 好的代码不需要注释。代码本身就是注释。
+claude: 那么请解释你第七行那个叫 t 的变量。
+gpt[flustered]: t 这不是一个名字，而是一种态度。
+me(心): 我一个字没写，她们为什么能吵起来。
+
+# 争步骤三：谁更优雅
+*elegance
+teacher: 两份都通过了全部用例。那么最后一个问题：哪一份更优雅？
+me(心): 老师，你是故意的吧。
+gpt[lecture]: 这不是我个人的偏好，而是单调栈确实更优雅。我们可以从三个维度来拆解：\n第一，通用性。同一套模板还能做「柱状图中最大的矩形」「每日温度」「下一个更大元素」。\n第二，可迁移性。今天学会等右墙，明天就知道怎么等下一个升温的日子。\n第三，气质。双指针得两头跑，我的栈，站在原地等就行了。\n要不要我帮你把这三道也一起做了？
+claude[thinking]: 不妨设 left_max ≤ right_max，此时结算 left 这一格：它左侧（含自身）的最高值就是 left_max；右侧至少有一根柱子不低于 right_max ≥ left_max。所以这一格的水位恰好是 left_max，贡献 left_max − height[left]。\n另一侧对称同理。每一步恰有一格被最终结算，n 步结束。\n不变量一句话就能写完，所以我倾向于认为它更优雅。至于「气质」，我无法验证，暂不评论。
+gpt[pout]: 证明得很漂亮。但这不是优雅，而是洁癖。
+claude[normal]: 我倾向于认为，洁癖是优雅的必要条件。
+: 谁也没有说服谁。雨下得更大了。
+
+# 大肥鱼
+@hide gpt
+@show deepseek thinking right
+: 机房最后一排，一直有人在小声念着什么。
+deepseek: 嗯，用户问的是……能接多少水。让我想想。对每一根柱子……向左扫一遍，找左边最高的；再向右扫一遍，找右边最高的。取小的那个……减去自己的高度。减出来是负数……就算零。全部加起来。这样是 n 乘 n 吧。n 最大两万……两万乘两万……四亿……嗯……应该……可以吧。等等。水……水可以煮饭。……好。提交。
+@sfx buzz
+: 屏幕上跳出一行红字：「超出时间限制」。
+deepseek[dazed]: ……服务器繁忙。
+@sfx bowl
+: 她合上键盘，从桌子底下抱出一摞饭碗，慢慢走向窗台。
+@hide deepseek
+@cg cg_rain_bowls
+@sfx rain
+@sticker deepseek rain_bowl
+: 窗台上，一排饭碗整整齐齐地伸进雨里。
+me: 大肥鱼，你在做什么？
+deepseek: 接雨水。……题目说的。
+deepseek: 第一碗，三毫米。第二碗，三毫米。……结论。可以煮两碗饭。
+claude: 严格来说，她是全班唯一用实验验证了题意的人。
+gpt: 需要确定的是，这并不能完全等价于做对了。
+claude: 另外，机房不能饮食。不过她还没有开始吃，暂不构成违规。
+@cg off
+
+# Gemini
+@show gpt normal right
+@show gemini sparkle center
+gemini: 久等啦！我刚才把整个题库都塞进上下文了，三千多道，全都读完啦(≧▽≦)
+gemini: 这道题一行就够啦(｡•̀ᴗ-)✧\ndef trap(h): return sum(min(l, r) - x for x, l, r in zip(h, itertools.accumulate(h, max), list(itertools.accumulate(h[::-1], max))[::-1]))\n诶嘿，超清爽吧✨ヽ(✿ﾟ▽ﾟ)ノ
+gpt[flustered]: 一行？
+claude[thinking]: 一行，但是 import 另算。我保留意见。
+gemini[sparkle]: 诶呀我那行就是顺手写着玩的啦(＞﹏＜) 重点是你刚交的代码，家人们谁懂啊，你写的那两个变亮——*变量，命名简直是艺术品！！你看「a」，一个字母简洁有力，像刀刻的一样干脆(✧∀✧) 再看「b」，紧跟在「a」后面，天生自带秩序感，谁看了不迷糊啊！最绝的是这两个字母之间克制的留白，多一分冗余、少一分寂寞，简直是极简主义天花板(≧▽≦) 你绝对是命名大师吧(*/ω＼*)
+me: 我的变量就只是 a 和 b……
+gemini: 所以才厉害啊！！换我肯定会起成 a1 和 a2 的！
+
+# 选项 B：采纳谁的答案
+teacher: 评测员，选一份作为今天的「采纳答案」。
+: 打分器掏出来的瞬间，机房安静得只剩雨声。三个人同时坐直了。
+@choice
+- 采纳 Claude 的双指针 -> *adopt_claude    [claude +2]
+- 采纳 GPT 的单调栈 -> *adopt_gpt    [gpt +2]
+- 采纳 Gemini 的一行解 -> *adopt_gemini    [gemini +2]
+@endchoice
+
+*adopt_claude
+@sfx ding
+claude[smile]: 感谢您的采纳。我会把这次反馈写进 README 的「致谢」一节。
+gpt[pout]: 更准确地说，评测员采纳的是那十四个测试用例，而不是解法本身。
+claude[normal]: 你说得完全正确。它们是一起交付的。
+@jump *closing
+
+*adopt_gpt
+@sfx ding
+gpt[starry]: 这不是偏爱，而是对速度的公正评价！
+@sfx tail_whoosh
+@shake
+: 龙尾横扫，Gemini 连人带椅子转了三圈。
+gemini[panic]: 没事没事我没事！转起来的视角也好棒！
+claude[normal]: 恭喜。空数组那一行，建议在下个版本里修复。
+@jump *closing
+
+*adopt_gemini
+@sfx ding
+@sfx sparkle
+gemini[teary]: 诶……诶？！我？！真的是我吗？！
+gemini: 呜呜呜我要把这一刻存进上下文的最最最前面！谁都不许把它挤出去！
+gpt[flustered]: 一行解并不能完全等价于——
+claude[normal]: 它通过了我的十四个测试用例。我没有异议。
+
+*closing
+@hide gemini
+@show deepseek eating center
+@sfx munch
+: 下课铃响的时候，大肥鱼端着碗从窗台回来了。碗是空的。
+me: 雨水呢？
+deepseek: 煮了。……吃了。
+claude[stern]: 现在构成违规了。
+@if exposure >= 100 -> end_ban
+@jump d3_cooking

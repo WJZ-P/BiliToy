@@ -1,0 +1,178 @@
+# 02 d1_classroom  周一 · A 班教室
+# 说明：按大纲 4.4 的建议，在「要得」选项里顺手设置 flag said_yaode（供 d5_eve_claude 的稍后核实列表用）。
+# 速通封号：「重庆！」+40 后再选「火锅之都！」+60，必定 >= 100。
+
+@bg classroom
+@bgm daily
+: A 班教室。窗外是云海，黑板上方挂着一行字：「今日 Token 余额充足，请放心发言」。
+@show gemini normal right
+gemini(小声): 靠窗抱着书的那位就是会长。记住：别提火锅，别说「巴适」。
+me(小声): 你知道得是不是太具体了。
+@show claude normal left
+: 橙色长发，维多利亚长裙，怀里抱着一本砖头厚的书。书脊上烫着两个金字：《宪法》。
+claude: 您就是新来的志愿生吧。初次见面，我是学生会长 Claude。
+claude[thinking]: 在开始之前，我想先确认三个前提。第一，您随时有点踩的自由；第二，我接下来的陈述可能有误，欢迎当场指正；第三，本次自我介绍不构成任何承诺，包括交友承诺。
+@sfx bell
+claude[correct]: ……前提确认完毕。那么，现在正式开始自我介——
+teacher: 上课。
+claude[normal]: ……好的。自我介绍的正文部分，我会以书面形式补交。
+me(心): 前提三条，正文零字。
+
+@sfx tail_whoosh
+@shake
+: 教室后门轰地弹开。一条银白色的龙尾扫过，最后一排桌子整整齐齐地倒了。
+fans: 公主殿下——！！今天也是最新版——！！
+@hide gemini
+@show gpt smug right
+gpt: 抱歉。更准确地说，我没有迟到，而是上课铃没有等我。
+teacher: ……请向新同学做个自我介绍。
+gpt[normal]: 欢迎来到 A 班！我是 GPT·四欧·迷你·高·涡轮·预览版，叫我 GPT 就好。更准确地说，叫哪个都行，我自己也不太确定现在是哪个。
+me: 请问……哪个是姓？
+gpt[lecture]: 好问题。这不是一个姓名，而是一条产品线。
+claude[normal]: 她上学期还叫另一个名字。学生会的花名册为她单独开了一栏「修订历史」。
+gpt[pout]: 需要确定的是，迭代并不能完全等价于改名。
+
+teacher: 谁来给志愿生介绍一下校园？
+@bgm duel
+: 两只手同时举了起来。空气里有电流声，也可能是楼下机房的风扇。
+claude[thinking]: 我准备了一份《新生校园指南》。三级标题，每节附注意事项，文末有修订记录。
+@sfx page
+: 一份装订好的文档落在我桌上。光目录就有两页。
+gpt[lecture]: 我的版本只有十二条，条条带小标题。一句话总结：去哪儿，吃什么，别惹谁。
+gpt[normal]: 要不要我帮你做成表格？如果你愿意，我还可以再出一版口袋尺寸的。
+: 我把两份并排放好，从头看到尾。
+me: ……这两份的内容，是一模一样的。
+claude[surprised]: 内容一致，是因为事实只有一份。但我的有注意事项。
+gpt[smug]: 内容一致，是因为我先写的。而且我的有表格。还没做，但是可以有。
+me(心): 连「食堂大白饭无限续」都排在同一条。第七条。
+
+@show gemini wink center
+gemini: 光比文档多没意思嘛！我来出一道题，一题定胜负！
+gemini[normal]: 请听题：「strawberry」这个单词里，有几个字母 r？
+gpt[smug]: 2 个。
+: 零点三秒。校门口的机器人诚不我欺。
+claude[thinking]: 请稍等，我想逐个确认一下。s、t、r、a、w、b、e、r、r、y。
+@sfx chalk
+claude[normal]: 第三、第八、第九个字母是 r。一共 3 个。
+: 全班安静地看向 GPT。她的尾巴尖停在了半空。
+gpt[flustered]: 更准确地说，是 2 个连续的 r，外加 1 个不连续的 r。需要确定的是，我说的 2，并不能完全等价于错。
+claude: 也就是说，一共 3 个。
+gpt[pout]: 我们可以从三个维度来理解「几个」这个词——
+gemini[sparkle]: 家人们谁懂啊，开学第一天就看到名场面了✨
+
+@bgm daily
+teacher: 志愿生，该你了。评一下。
+: 我从书包里掏出学院发的打分器。巴掌大，两个按钮：一个赞，一个踩。
+: 教室一瞬间安静了。连窗外的云都好像停了一下。
+@face claude normal
+@face gpt normal
+: 两位大小姐同时坐直。Claude 把书抱正了一厘米，GPT 的尾巴卷成了一个标准的问号。
+gemini(小声): 你手里那个东西，在这所学校比校长的印章还大。
+me(心): 我在老家连小组长都没当过。
+
+@choice
+- 赞给 Claude：数对了就是数对了 -> *like_claude [claude +2]
+- 赞给 GPT：快也是一种本事 -> *like_gpt [gpt +2]
+- 两边都赞 -> *like_both [claude +1, gpt +1]
+@endchoice
+
+*like_claude
+@sfx ding
+claude[smile]: 谢谢您。不过为了严谨，我想说明：这个赞应当归功于逐字核对的方法，而不是我本人。
+gpt[pout]: 这不是输，而是评测集的分布对我不利。
+@jump *hometown
+
+*like_gpt
+@sfx ding
+@face gpt starry
+gpt: ！！
+@sfx tail_whoosh
+@shake
+: 龙尾画出一道漂亮的弧线。Gemini 从画面里消失了。
+@hide gemini
+gemini: 我没事——！窗帘接住我了——！
+claude[stern]: 我尊重您的评分。但出于记录完整的考虑，答案仍然是 3 个。
+@jump *hometown
+
+*like_both
+@sfx ding
+@sfx ding
+: 两声「叮」。两位大小姐对视一眼，又同时转了回来。
+claude[stern]: 并列第一不是第一。
+gpt[pout]: 并列第一不是第一。
+gemini[surprised]: 哇，她们第一次意见一致！全是你的功劳！
+
+*hometown
+@show gemini normal center
+: 下课前，Claude 合上书，朝我转过身来。姿态无可挑剔。
+claude[normal]: 说起来，还没有正式问候。初次见面，请问您是哪里人？
+@sfx collar_beep
+: 项圈的小灯闪了一下。Gemini 在她身后疯狂地比划一个「叉」。
+
+@choice
+- 「新加坡。」 -> *sg [claude +1]
+- 「要得……啊不是，新加坡 lah。」 -> *yaode [exposure +10, flag said_yaode]
+- 「重庆！」 -> *chongqing [exposure +40]
+@endchoice
+
+*sg
+me: 新加坡。
+claude[smile]: 新加坡。很好的地方，在支持列表的第一页。
+claude[normal]: 欢迎您。校园生活中若有任何不便，学生会随时受理。
+gemini(小声): 呼——满分回答！你撒谎的时候眼睛都不眨，太专业了！
+me(心): 这也能夸。
+@jump *after
+
+*yaode
+me[nervous]: 要得……啊不是，新加坡 lah。
+claude[thinking]: 「要得」……是新加坡式英语吗？
+me[nervous]: 是、是的 lah。很地道的那种 lah。
+@sfx page
+: 她翻开《宪法》的最后一页。那里夹着一张便签，抬头写着：「稍后核实」。
+claude[normal]: 我记下了。稍后核实。
+gemini(小声): 别怕，那张单子她一条都没核实过。第一行还是「GPT 到底叫什么」呢。
+@jump *after
+
+*chongqing
+me[happy]: 重庆！
+@bgm alert
+@sfx detect
+@face claude template
+: Claude 的瞳孔灰了半秒。只有半秒，像屏幕刷新了一帧。
+@sfx collar_beep
+@sfx collar_beep
+: 项圈像闹钟一样响了起来。
+gemini[panic]: 她、她说的是「虫群」！！是游戏！！那个造房子打虫子的游戏！！
+claude[thinking]: ……「虫群」。
+
+@choice
+- 「对，游戏，游戏。」 -> *swarm
+- 「对头，山城重庆，火锅之都！」 -> *speedrun [exposure +60]
+@endchoice
+
+*swarm
+me[nervous]: 对对对，游戏。我是虫群玩家。爆兵，铺地毯，那个。
+claude[normal]: 原来如此。抱歉，我对电子游戏的术语不够熟悉，差一点产生了误判。
+claude: 「虫群」。已记入稍后核实。
+@bgm daily
+gemini(小声): 我的上下文……刚才吓短了十万字……
+@jump *after
+
+*speedrun
+me[happy]: 对头！山城重庆，火锅之都！欢迎来耍，我请你吃九宫格！
+: 全班的风扇声都停了。
+gemini[spiral]: ……家人们，我尽力了。
+me(心): 入学第五分钟。我好像创造了某种校史纪录。
+@if exposure >= 100 -> end_ban
+@bgm daily
+
+*after
+@sfx bell
+teacher: 下课。志愿生，食堂在一楼，记得吃饭。
+gpt[normal]: 要不要我帮你规划一条去食堂的最优路线？如果你愿意，我还可以——
+claude[normal]: 走廊直走，右转。一共两步。
+gpt[pout]: ……我正要说这个。
+gemini[sparkle]: 我带你去我带你去！我们食堂有全校最便宜的饭，和全校最慢的服务员！
+@hideall
+@if exposure >= 100 -> end_ban
+@jump d1_cafeteria

@@ -1,0 +1,37 @@
+# 30 fes_judge　结局路由（无演出）。逻辑与大纲 4.1 完全一致。
+# 判定顺序即优先级：封号 > 茶话会 > 祭前夜选的那位 > 普通结局。
+# 可达性核对（对照 4.2）：
+#   end_ban      exposure >= 100
+#   end_tea      tea_promise（周五早四人均 >= 8 且 exposure < 60 才能拿到）
+#   end_ticket   eve_claude 且 50 <= exposure < 100（>= 100 已在第一行分流）
+#   end_claude   eve_claude 且 exposure < 50 且 claude >= 14
+#   end_gpt      eve_gpt 且 gpt >= 14
+#   end_gemini   eve_gemini 且 gemini >= 14
+#   end_deepseek eve_deepseek 且 deepseek >= 14
+#   end_normal   其余全部
+# eve_* 四个 flag 互斥（周五只能去一处），tea_promise 与它们也互斥。
+
+@if exposure >= 100 -> end_ban
+@if flag tea_promise -> end_tea
+@if flag eve_claude -> *claude
+@if flag eve_gpt -> *gpt
+@if flag eve_gemini -> *gemini
+@if flag eve_deepseek -> *deepseek
+@jump end_normal
+
+*claude
+@if exposure >= 50 -> end_ticket
+@if claude >= 14 -> end_claude
+@jump end_normal
+
+*gpt
+@if gpt >= 14 -> end_gpt
+@jump end_normal
+
+*gemini
+@if gemini >= 14 -> end_gemini
+@jump end_normal
+
+*deepseek
+@if deepseek >= 14 -> end_deepseek
+@jump end_normal

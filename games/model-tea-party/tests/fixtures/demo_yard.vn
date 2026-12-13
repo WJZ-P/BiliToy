@@ -1,0 +1,12 @@
+@bg courtyard
+@show gemini sparkle left
+@show gpt normal right
+@sfx sparkle
+gemini: 你来中庭找我了！！这个选择也太棒了吧！！一百分！！
+gpt: 需要确定的是，她是来找我的。
+@cg cg_graveyard
+gemini[plain]: 我们去土书馆吧。
+gemini: *图书馆
+@cg off
+@set gemini +3, gpt +2
+@jump demo_finale

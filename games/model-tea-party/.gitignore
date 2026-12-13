@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.env*
+!.env.example
+.DS_Store
+.tmp-browser/
+.shots/
+
+# raw generator output (~2 MB PNGs) and user-supplied reference art (third-party, not for the public repo)
+art/gen/
+art/ref/
+tools/lines/run*.log

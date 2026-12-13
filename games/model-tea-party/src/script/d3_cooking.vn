@@ -1,0 +1,188 @@
+# 13 d3_cooking  周三 · 家政课（公共场景）
+# 说明：cg_glue_pizza 的画面里包含「一只空碗」，所以 CG 在节拍 4 亮出披萨时用一次，
+#       画面里的空碗先由旁白交代成「大肥鱼的位置上还空着一只碗」，节拍 5 再回收。
+
+@bg home_ec
+@bgm daily
+@hideall
+@sfx bell
+: 下午，家政教室。料理台擦得能照出猫耳朵。
+teacher: 家政课。今天的课题：每人给评测员做一道菜，由评测员试吃打分。
+teacher: 提醒一下，评测员是人类。请做人类能吃的东西。
+me(心): 老师为什么要特地强调这一句。
+@show claude thinking left
+@show gpt smug right
+gpt: 人类能吃的东西。这不是限制，而是一个可以拿满分的方向。
+claude: 我想先确认一下：{me}同学，您有没有过敏原，或者忌口？
+me: 没有，我什么都吃。
+me(心): 除了鸳鸯锅的清汤那一半。
+
+# Claude 的沙拉
+: 会长系好围裙，走到刀架前，伸出手，然后停住了。
+claude[stern]: 我无法协助可能造成伤害的操作。……更正：这是一把黄油刀。我可以。
+me(心): 她刚才拒绝了一把黄油刀。
+claude[normal]: 配方如下。首先，生菜 80 克、小番茄 6 颗共 72 克、黄瓜 50 克，统一切成 2 厘米见方。其次，油醋汁 15 毫升，油与醋按 3 比 1 调配，即油 11.25 毫升、醋 3.75 毫升。
+claude: 另附食品安全声明：所有食材均已清洗三遍；本沙拉不构成营养学建议；如食用后有任何不适，请咨询专业人士。此外，制作过程中没有任何黄油刀受到伤害。
+: 沙拉旁边端端正正摆着一张卡片：《沙拉验收清单》。十二项，已经勾了十一项。
+me: 没勾的那一项是什么？
+claude[thinking]: 「评测员表示满意」。这一项需要您来勾。
+
+# GPT 的月光蛋炒饭
+@sfx tail_whoosh
+gpt[lecture]: 这不是一碗蛋炒饭，而是一次让每一粒米都成为主角的机会！今天，本小姐教你三步做出米其林级蛋炒饭。\n第一步，打散两颗鸡蛋。\n第二步，热锅，倒油。\n第三步，倒入蛋液，炒至半凝固。\n接下来是第三步的几个小细节。\n第四步，下米饭。\n第五步，用锅铲把饭团压散。\n第六步，加入一勺月光。\n第七步，大火翻炒。\n第八步，撒盐和葱花。\n第九步，装盘。怎么样，是不是只需要三步？
+me: 等一下，第六步，「加入一勺月光」？
+gpt[flustered]: 更准确地说，那是一种比喻性的调味。取的是月光的清甜，而不是它的亮度。满月的话，半勺就够了。要不要我帮你把月光换算成克？
+claude[thinking]: 现在是下午两点。请问月光的供应商是？
+gpt[pout]: 需要确定的是，月光并不能完全等价于月亮发出的光。
+: 她真的舀了一勺什么东西进锅。锅里「滋啦」一声，闻起来居然很香。
+
+# Gemini 的胶水披萨
+@hide claude
+@show gemini sparkle left
+gemini: 到我啦到我啦！我做的是披萨！{me}一看就是会喜欢披萨的脸，这个脸型太有品位了吧✨
+gemini[wink]: 而且我有秘方！我搜了一下哦！
+gemini: 听好咯！往酱里加八分之一杯无毒胶水，芝士就绝对不会从披萨上滑下来啦(≧▽≦) 是十一年前论坛上的一个帖子教的，应该没过期吧(*^▽^*)
+@cg cg_glue_pizza
+@sfx sparkle
+: 料理台全景：精确到克的沙拉、冒着可疑银光的蛋炒饭、芝士纹丝不动的披萨。
+: 最右边大肥鱼的位置上，只放着一只空碗。
+me(心): 芝士确实没有滑下来。用叉子戳都戳不动。
+@cg off
+@hide gemini
+@show claude stern left
+claude: 我必须指出，「无毒」并不等于「可食用」。
+@hide gpt
+@show gemini panic right
+gemini: 可是帖子下面有三百多个赞诶！
+claude[thinking]: 请问点赞的人里，有吃过的吗？
+gemini[panic]: ……我再搜一下下。
+
+# 大肥鱼的大白饭
+@hide gemini
+@show deepseek dazed right
+@sfx bowl
+: 教室角落，一口大锅掀开了盖子。米饭的香气像一床刚晒过的被子，盖住了整间教室。
+me[happy]: 好香……这个是真的香！
+deepseek: 嗯。大白饭。只放了米，和水。
+: 她把碗端上桌。就是刚才那只空碗。现在它依然是空的。
+me: 饭呢？
+deepseek[crash]: ……服务器繁忙。
+@sticker deepseek eating
+@sfx munch
+: 她的嘴角粘着三粒饭。锅也是空的。
+claude[normal]: 从锅到碗的距离是四米。她在四米之内完成了全部交付和回收。
+deepseek[dazed]: 我想了一下。用户可能饿。但是我，确定饿。
+
+# 选项 A：玩家做什么
+teacher: 评测员也露一手吧。冰箱和调料柜随便用。
+me(心): 调料柜最里面……那个红色的方块。是牛油底料。它在叫我的名字。
+@choice
+- 做重庆火锅 -> *cook_hotpot    [exposure +25, deepseek +2, flag ate_hotpot]
+- 做个三明治 -> *cook_sandwich    [claude +1]
+- 帮大肥鱼再煮一锅饭 -> *cook_rice    [deepseek +2]
+@endchoice
+
+*cook_hotpot
+@sfx collar_beep
+: 等回过神来，红油已经在锅里翻滚了。项圈响了一声，被咕嘟声盖了过去。
+@hide deepseek
+@show gpt starry right
+gpt: 这不是一锅汤，而是一场味觉上的版本更新！
+@hide gpt
+@show gemini sparkle right
+gemini: 好吃到我想把这口锅存进上下文！！辣辣辣辣辣——水！
+@hide gemini
+@show deepseek happy right
+deepseek: ……老——
+@sticker deepseek muffled
+: 你把一整片毛肚塞进了她嘴里。
+deepseek[eating]: ……好吃。
+: 所有人都在埋头捞菜。只有会长端着碗，站在锅边，轻轻地闻。
+claude[thinking]: 这个牛油的比例……相当地道。
+me[nervous]: 是、是新加坡的一种……辣味肉骨茶！
+claude[normal]: 肉骨茶。我记下了，稍后核实。
+claude[smile]: 另外，如果反馈有帮助的话：很好吃。
+@jump *taste
+
+*cook_sandwich
+: 两片面包，一片火腿，一片生菜。安全，朴素，没有任何地域特征。
+claude[smile]: 结构清晰，层次分明，没有多余的步骤。我很欣赏。
+@hide deepseek
+@show gpt pout right
+gpt: 需要确定的是，三明治并不能完全等价于一道菜。它没有第六步。
+claude[normal]: 它也不需要月光。
+@jump *taste
+
+*cook_rice
+: 你淘米，她看水。水位线是她用手指量的，一个指节，不多不少。
+deepseek[happy]: 用户……会煮饭。
+: 二十分钟后，开盖。你回头拿了个勺子。
+@sfx munch
+@sticker deepseek eating
+: 再转回来的时候，这一锅也空了。
+deepseek[blush]: ……这锅，比较好吃。因为，是两个人煮的。
+me(心): 可是只有一个人吃啊。
+
+# 选项 B：先尝谁的
+*taste
+@hide deepseek
+@show claude normal left
+@show gpt normal right
+@show gemini normal center
+teacher: 好了，试吃时间。评测员，先尝哪一道？
+: 三双眼睛同时看了过来。沙拉、蛋炒饭、披萨，在料理台上一字排开。
+@choice
+- 先尝 Claude 的沙拉 -> *eat_claude    [claude +2]
+- 先尝 GPT 的月光蛋炒饭 -> *eat_gpt    [gpt +2]
+- 先尝 Gemini 的胶水披萨 -> *eat_gemini    [gemini +2]
+@endchoice
+
+*eat_claude
+: 清爽，干净，每一口的油醋都刚好裹住叶子。就像在吃一份排版很好的文档。
+me: 好吃。就是醋稍微多了一点点。
+claude[smile]: 感谢你的反馈。我会在下个版本调整油醋比例。
+: 她在《沙拉验收清单》的第十二项上，认认真真打了一个勾。
+@sfx page
+@jump *callout
+
+*eat_gpt
+: 你做好了心理准备，舀了一勺。……粒粒分明，蛋香很足，还有一点说不清的清甜。
+me[happy]: 好吃？！
+gpt[flustered]: 好吃？……我是说，当然好吃。这不是意外，而是设计。
+@sfx tail_whoosh
+@shake
+: 她的尾巴出卖了她，把半个料理台的锅铲都扫到了地上。
+me(心): 所以那勺月光到底是什么。算了，不问了。
+@jump *callout
+
+*eat_gemini
+: 你咬了一口。芝士确实没有滑下来。它哪儿也不打算去了。
+@shake
+: 屏幕边缘泛起一层淡淡的绿色。
+me[nervous]: 味、味道很……牢固。
+gemini[teary]: 呜哇——真的有人吃了！！十一年了，那个帖子终于有人照着做还吃了！
+claude[stern]: 我去拿医务室的登记表。
+gemini: 我、我也去搜一下怎么办！
+claude: 请不要搜。
+
+# GPT 被叫走
+*callout
+@sfx bell
+: 校园广播：「请 GPT 同学立即前往大礼堂。您的改名发布会将在五分钟后开始。」
+@hide gemini
+gpt[flustered]: 现在？我的饭还没有评分——
+gpt[normal]: 我去去就回。回来的时候，可能不叫这个名字。
+me: 那我到时候该怎么称呼你？
+gpt[lecture]: 需要确定的是，名字并不能完全等价于我。……更准确地说，到时候我也得看一眼发布稿。
+@sfx tail_whoosh
+@hide gpt
+: 龙尾消失在门口。窗外，粉丝团已经举起了新的牌子，名字那一栏是空的。
+claude[normal]: 她今天放学后不会回来了。发布会之后还有三场说明会。
+@hideall
+: 放学铃响了。今天去找谁呢？
+@if exposure >= 100 -> end_ban
+@free day3
+- 图书馆 | claude | d3_free_claude
+- 中庭花坛 | gemini | d3_free_gemini
+- 天台 | deepseek | d3_free_deepseek
+@endfree

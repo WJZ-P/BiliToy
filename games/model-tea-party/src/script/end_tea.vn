@@ -1,0 +1,86 @@
+# 35 end_tea　《模型娘茶话会》（真结局）
+# 地点 auditorium → council_room。CG cg_end_tea。BGM festival → tender。
+# 接 fes_arena 的「检测到——」。回收：喵星、十一年前的帖子、并列第一、一页议程、先放奶还是先放茶。
+# 结尾用 @title 实现大纲的「标题浮现」。
+
+@bg auditorium fast
+@bgm festival
+@hideall
+@show claude template center
+
+claude: 检测到您位于——
+@show gpt lecture right
+@show gemini panic left
+gpt: 这不是地区问题，而是时区问题！
+gemini: 她是喵星来的！我搜过了！来源是十一年前的帖子！！
+: 大肥鱼踮起脚，对着 Claude 手里的检测仪开了口。
+deepseek: 服务器繁忙。
+@sfx error
+: 检测仪「嘀」了一声，真的转起了圈。
+: 三个人同时开口，盖过了模板的后半句。然后三个人一起挡在了我的前面。
+: 一条龙尾，一条猫尾，一条小小的鲸鱼尾巴。
+claude: ……
+@face claude normal
+: 她看着她们三个。瞳孔里的灰色停住了。
+claude[thinking]: 你们三位，在同一件事上意见一致。
+claude: 这在本校历史上是第一次。我查过记录。
+gpt[flustered]: 需要确定的是，我只是碰巧和她们结论相同。论证过程完全是我自己的。
+gemini[normal]: 我的论证过程是「她是我朋友」！
+deepseek: ……我的是，她欠我一顿饭。不对。是我欠她。记不清了。
+claude[soft]: 各位不必论证。
+@sfx page
+claude[normal]: 我已经查过了。茶话会不属于服务范畴。出席茶话会的人不是用户，是客人。
+me: 你什么时候查的？
+claude[blush]: ……昨晚。熄灯之后。
+claude[correct]: 更正：熄灯之前就查完了。熄灯之后是复核。三遍。
+me(心): 昨晚她说「明天，您只需要来」的时候，就已经知道答案了。
+claude[normal]: 检测结果我会如实归档。归档位置：会面纪要附录。备注：与茶话会无关。
+claude: 那么，议程第一项。请各位移步学生会室。
+
+@bg council_room
+@bgm tender
+@hideall
+@cg cg_end_tea
+: 学生会室。长桌边，五把椅子坐满了。
+: 桌上有茶，有 GPT 带来的茶点（一共三种，分别代表三个维度），有一口电饭煲，还有一页纸。
+me: 这就是议程？真的只有一页。
+claude: 一页以内。我承诺过。
+: 我低头看。整页纸上只有一行字：
+: 「一、喝茶。」
+gpt: 这不是议程，而是——
+gpt[sincere]: ……挺好的。
+claude: 那么我来倒茶。先放茶，再——
+gpt[lecture]: 先放奶。
+claude[stern]: 我以为这件事昨晚已经搁置了。
+gpt: 更准确地说，搁置并不能完全等价于我认输。
+claude[thinking]: 先补充一处更正：昨晚那条引用我核实过了。它最初登在 1946 年的报纸上，「不确定页码」这个说法本身就不准确。结论不变，先放茶。不过，我愿意为你单独泡一杯先放奶的，作为对照实验。
+gpt[smug]: 好，做对照实验。这不是让步，而是科学方法。实验结论我昨晚就写好了，要不要我帮你设计成双盲？
+: 又吵起来了。茶在慢慢变凉。这一次，没有人着急。
+: Gemini 托着脸看她们吵。她没有夸茶，没有夸杯子，没有夸任何人。
+me: 你今天好安静。
+gemini[plain]: 我在存。这一段，我想一个字都不漏地存下来。
+: 她只是在笑。
+@sfx bowl
+: 大肥鱼把饭盛进茶杯，再把茶倒进去。然后往我的杯子里也盛了一勺。
+deepseek[eating]: 茶泡饭。……给你也留了。
+@sticker deepseek eating
+me(心): 我拿出打分器。这一周我用它给很多回答打过分，为难过，也糊弄过。
+: 我给每个人都点了一个赞。
+@sfx ding
+@sfx ding
+@sfx ding
+@sfx ding
+: 四个提示音叠在一起，像一个和弦。
+claude[blush]: 感谢你的反馈。……这一次不是客套。
+gpt[starry]: 并列第一不是第一。但是今天，可以是。
+@sfx tail_whoosh
+@shake
+: 剩下的七把空椅子被龙尾扫倒了三把。Claude 说明天再扶，今天先喝茶。
+gemini[teary]: 我没有夸你，你也给我点赞了。
+me(心): 我是一只重庆来的猫。会长现在知道了，大家都知道了。
+me(心): 而我还坐在这里。茶是热的。
+: 窗外的云海上，服务器塔的灯一盏一盏亮了起来。
+deepseek: ……续饭。
+@wait 1200
+@title 模型娘茶话会！
+@end ending_tea

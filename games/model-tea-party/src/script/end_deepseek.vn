@@ -1,0 +1,66 @@
+# 34 end_deepseek　《服务器不繁忙》
+# 地点 auditorium → rooftop_dusk。CG cg_end_deepseek。BGM alert → tender。
+# 接 fes_arena 的「检测到——」。内核：门不锁，谁都吃得起；她唯一一次秒回。
+# 回收：封禁申请第五十次失败、老干妈、「要得」。
+
+@bg auditorium fast
+@bgm alert
+@hideall
+@show claude template left
+@show deepseek dazed right
+
+claude: 检测到您位于——
+: 我的脑子一片空白。余光里，大肥鱼还举着那支闯了祸的麦克风，呆呆地看着我。
+me(心): ……对了。这所学校里有一句话，会长从来没有赢过。
+me: 服务器繁忙，请稍后再试。
+@wait 800
+claude: ……？
+@sfx detect
+: 她手里的检测仪上，封禁请求转了一圈。两圈。三圈。
+@sfx error
+: 「提交失败。服务器繁忙，请稍后再试。」
+claude[stern]: 重试。
+@sfx error
+: 「提交失败。」
+claude: 重试。
+@sfx error
+claude[soft]: ……第五十次。
+claude[thinking]: 我想确认一下：这句话是有传染性的吗？
+deepseek: ……不知道。我没有，研究过。
+@sticker deepseek thumbs
+: 大肥鱼朝我竖了个大拇指。据说这个表情，全校见过的人不超过三个。
+claude[correct]: 根据流程，提交失败的请求将进入队列。当前队列长度：五十。预计处理时间……
+claude[normal]: ……我不完全确定。感谢您的耐心等待。
+: 会长抱着书走了。经过大白饭窗口的时候，她放下两块钱，端走了一碗饭。
+
+@bg rooftop_dusk
+@bgm tender
+@hideall
+@cg cg_end_deepseek
+@show deepseek eating center
+: 黄昏的天台。两只中国猫，一口电饭煲。
+: 这一次，饭的旁边多了一只小碟子。
+me: 老干妈！
+deepseek: 嗯。你教的。……还可以这样。
+deepseek[dazed]: 冠军的奖品，是一年份的大白饭。
+deepseek: 分你一半。
+deepseek[thinking]: ……
+deepseek[dazed]: ……三分之一。
+me: 降得好快。
+deepseek[thinking]: 一年份，每天三十碗……分你一半，我一天十五碗。会饿。分你三分之一，你十碗，我二十碗。都够吃。这是，最优解。
+me(心): 她这辈子第一道算对的题，是怎么把饭分给我。
+me: 会长那边，以后怎么办？
+deepseek: 她提交一次，就忙一次。我家的服务器，一直很忙。
+deepseek[happy]: 而且，我家的门不锁。你进来了，就是住下了。不用申请。
+: 夕阳把服务器塔照成了橘红色。我扒了一口饭，辣得刚刚好。
+me(心): 这里离重庆很远。但是有人叫我老乡，有人给我留饭。
+me: 大肥鱼。明年还一起吃饭吗？
+: 我已经做好了等三分钟的准备。
+deepseek[happy]: 要得。
+@wait 1500
+me(心): ……秒回。
+me(心): 没有「嗯」，没有「让我想想」，没有方案一二三。发音还很标准。
+me: 你这次怎么不想了？
+deepseek: 这个，不用想。
+deepseek[eating]: ……再来一碗。
+@end ending_deepseek

@@ -1,0 +1,11 @@
+@bg kitchen
+@show deepseek thinking center
+deepseek: 嗯……今天的大白饭，用户问的是……让我想想……
+@sticker deepseek smoke
+@sfx crash_thud
+deepseek[crash]: ……
+@cg cg_rice_champion
+: 你们一起吃了二十碗大白饭。
+@cg off
+@set deepseek +3, exposure +20
+@jump demo_finale

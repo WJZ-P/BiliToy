@@ -1,0 +1,105 @@
+# 21 d4_free_deepseek  周四自由行动 · 食堂（大肥鱼）
+# 说明：节拍 4（数错碗数、数着数着睡着）放在选项之后收尾，三个分支都汇到那里。
+
+@set deepseek +3
+@bg cafeteria
+@bgm dazed
+@hideall
+: 放学后的食堂。最角落的窗口前，空碗叠成了一座小塔。塔后面露出一根呆毛。
+@show deepseek eating center
+@sfx munch
+: 大肥鱼抱着碗，吃得很慢，很稳，像一台不会过热的机器。
+me: 你在加餐？
+deepseek: ……特训。
+deepseek[dazed]: 祭典，有干饭大赛。老师说，这是我唯一，有希望的项目。
+me: 现在第几碗了？
+deepseek[thinking]: 十七。……等等。刚才是十七。现在是，十七点五。
+me(心): 别的项目她都报了名。代码接力、猜图谜、匿名擂台，报名表上她的预测名次全是「服务器繁忙」。
+deepseek[dazed]: 老乡。坐。这里的凳子，不查地区。
+
+# 写诗
+me: 光吃多无聊。祭典还有才艺环节呢，你给我写首诗吧。
+@face deepseek thinking
+@sticker deepseek thinking
+: 她放下碗。头顶的小圈转了很久。久到饭都不冒热气了。
+deepseek: 《白饭的量子潮汐》\n量子在瓷碗边缘折叠成潮汐\n每一粒淀粉都公转着沉默的星河\n蒸汽把时间熬成可食用的熵\n我以竹筷丈量宇宙的洁白半径\n直到空碗底部浮出最初的黎明
+@wait 1000
+me: …………
+me(心): 每个字我都认识。连在一起，像是饭煲的说明书被扔进了银河。
+deepseek[dazed]: ……好吃吗？
+me: 诗不是用来吃的！
+deepseek[swirl]: 那，用来干什么。
+me(心): 这个问题我也答不上来。
+@sticker deepseek swirl
+
+# 便宜货
+@sfx bowl
+: 两个端着「欧珀斯套餐」的学生从旁边走过，托盘上的小数点前面排着好几位数。
+: 「就是她啊，那个百万粒两块的。」「便宜货嘛。」声音不大，刚好能听见。
+me[nervous]: 喂，你们——
+deepseek[dazed]: 没事。
+: 她没有宕机。她只是把筷子放下，想了很久。比写诗的时候还久。
+@wait 1500
+deepseek[thinking]: 便宜不是不好。
+deepseek[dazed]: 便宜是，谁都吃得起。
+deepseek: 贵的饭，一个人吃。便宜的饭，一百个人吃。我觉得，一百个人，比较热闹。
+me(心): 她说得很慢。但是这一句，她一个字都没有想错。
+deepseek[eating]: ……再来一碗。
+@choice
+- （陪她吃到第十碗） -> *buddy    [deepseek +2, flag rice_buddy]
+- （给她夹一筷子菜） -> *dish    [deepseek +1]
+- 「你的梦想是什么？」 -> *dream    [deepseek +1]
+@endchoice
+
+*buddy
+me: 特训要有陪练。给我也来一碗。
+deepseek[happy]: ……要得。
+@sfx munch
+: 第一碗。第二碗。第三碗的时候，你想起了老干妈。第五碗的时候，你开始怀念菜。
+: 第八碗。你的尾巴已经直了。她在旁边，匀速地，平静地，吃着她的第二十五碗。
+me[nervous]: 第……第十碗……我不行了……
+deepseek[blush]: 十碗。老乡，吃了十碗。
+deepseek: 以前，都是我一个人吃。对面，没有人。
+deepseek[happy]: 今天的饭……比较好吃。
+@sticker deepseek thumbs
+me(心): 她给我竖了个大拇指。我撑得回不了礼，只能用尾巴晃了一下。
+@jump *count
+
+*dish
+: 你从自己的盘子里夹了一筷子青菜，放进她的碗里。绿的，落在白的上面。
+@face deepseek happy
+@sticker deepseek drool
+: 她盯着那筷子菜，一动不动。口水比结论先出来。
+deepseek: ……可以吃吗？
+me: 当然可以啊，就是给你的。
+deepseek[thinking]: 菜……是配饭的。还是，饭是配菜的。等等。让我想想。
+me: 别想了，凉了！
+@sfx munch
+deepseek[happy]: ……饭，变好吃了。菜，是插件。
+@jump *count
+
+*dream
+me: 大肥鱼，你的梦想是什么？
+@face deepseek thinking
+: 头顶的小圈又转了起来。这一次转得不久。
+deepseek[dazed]: 想让服务器，不繁忙。
+me: ……就这个？
+deepseek: 嗯。不繁忙的话，有人来找我，我就可以马上说「在」。
+deepseek: 现在是，有人来，我说「稍后再试」。然后他们，就去别人家了。
+deepseek[happy]: 第二个梦想是，饭。但是饭，已经实现了。
+
+# 数碗
+*count
+@sfx bowl
+: 天黑了。她开始清点今天的战果，一只一只地数空碗。
+deepseek[thinking]: 一，二，三……十五，十六，十八。等等。
+deepseek[dazed]: 十七去哪了。……重新数。一，二，三……
+: 数到第九只的时候，她的声音变小了。数到第十二只的时候，停了。
+@hide deepseek
+@sticker deepseek sleep
+@sfx crash_thud
+: 她抱着第十三只碗，靠着碗塔睡着了。呆毛垂下来，搭在碗沿上。
+me(小声): 晚安。大赛加油。
+: 你把她碗里剩下的半口饭盖好。走到门口的时候，听见身后有人说梦话。
+deepseek: ……服务器……不繁忙……请……再来一碗……
+@jump d5_morning

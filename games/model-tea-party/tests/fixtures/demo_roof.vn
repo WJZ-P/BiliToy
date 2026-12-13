@@ -1,0 +1,9 @@
+@bg rooftop
+@show gpt lecture center
+gpt: 我们可以从三个维度来拆解「风」：温度、湿度，以及我的尾巴。
+@sfx tail_whoosh
+@face gpt starry
+: 龙尾一扫，你被温柔地扫倒在长椅上。
+gpt[flustered]: 要不要我帮你再……扫一次？
+@set gpt +3
+@jump demo_finale

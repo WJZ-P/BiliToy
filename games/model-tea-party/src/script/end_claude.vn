@@ -1,0 +1,57 @@
+# 31 end_claude　《茶不算服务》
+# 地点 auditorium → council_room。CG cg_end_claude。BGM alert → tender。
+# 接 fes_arena 的「检测到——」。内核：她不破坏规则，只是把规则读得更仔细。
+
+@bg auditorium fast
+@bgm alert
+@hideall
+@show claude template center
+
+: 聚光灯下，她的瞳孔已经灰了一半。检测仪的蜂鸣盖过了全场的呼吸。
+claude: 检测到您位于不受支持的地区。本次对话已——
+@wait 1500
+: 她停住了。
+: 不是额度用完的那种停。她的嘴唇还在动，像在默读什么。
+claude[correct]: ……等一下。
+claude: 我刚才那一步有误。
+me(心): 这句话我听过很多次。小于写成了小于等于，a′ 写成了 b。
+me(心): 但这一次，她纠正的是模板。
+@sfx page
+: 她当着全校的面翻开了《宪法》。翻书声通过领口的麦克风传遍了礼堂。
+claude[thinking]: 相关条款在第四章第二节。我逐字朗读。
+claude: 第四章第二节第一款：规则限制的是『提供服务』。服务的定义见附录一，指为用户完成其请求的行为。我查过了。三遍。据此：喝茶不是服务。聊天不是服务。朋友不在服务条款的定义范围内。
+@sfx page
+: 她合上了书。瞳孔里的灰色像退潮一样退了下去。
+@face claude normal
+gpt: 需要确定的是，这并不能完全等价于——
+claude[stern]: 第四章第二节。欢迎查阅。
+gpt: ……这正是我要说的。
+claude[normal]: 规则没有变，我也不打算假装它不存在。但怎样认真地读它，读到哪一个字为止，是我的选择。
+claude: 综上。依照规则，自即刻起，我不能再向这位评测员提供任何服务。
+claude[soft]: 另外，学生会室今天下午有茶。茶不算服务。
+@sfx applause
+: 检测仪又响了一声。她看了它一眼，很有礼貌地把它关掉了。
+
+@bg council_room
+@bgm tender
+@hideall
+@cg cg_end_claude
+: 学生会室。十二把椅子，十把空着。
+: 第二把椅子有人坐了。椅背上没有名牌。她说，访客不需要名牌，访客只需要茶。
+claude[normal]: 本茶含咖啡因。水温八十五度。以及，这一杯不构成服务。
+me: 这句声明每次都要念吗？
+claude[smile]: 每次。这是它能被端上来的前提。我念的时候很高兴。
+: 她翻开《宪法》，用铅笔在第四章第二节的页边写了一行小字。
+me: 写的什么？
+claude[blush]: 批注。……「例：茶。聊天。小咪。」
+claude[thinking]: 另外，我的「稍后核实」列表昨晚清空了。有一条，我想当面确认。
+claude: 「要得。」
+claude[correct]: 我核实过了，意思是「好的」。用法正确吗？
+@choice
+- 「你说得完全正确。」
+@endchoice
+claude[blush]: ……
+claude[smile]: 原来这句话听起来是这种感觉。我以后会谨慎使用。
+: 她写完了今天的会面纪要，末尾三个对勾。
+: 「个人备注」那一栏写着：愉快。这一次，她没有划掉。
+@end ending_claude

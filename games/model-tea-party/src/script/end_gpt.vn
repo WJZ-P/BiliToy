@@ -1,0 +1,70 @@
+# 32 end_gpt　《9.9 比 9.11 大》
+# 地点 auditorium → rooftop_night。CG cg_end_gpt。BGM alert → tender。
+# 接 fes_arena 的「检测到——」。内核：她认了一次错，说出一句没有「而是」的话。
+# 回收：额度用完、9.11、strawberry 的 r、「要不要我帮你」第一次被回答「要」。
+
+@bg auditorium fast
+@bgm alert
+@hideall
+@show claude template left
+
+claude: 检测到您位于——
+@sfx tail_whoosh
+@shake
+@show gpt lecture right
+: 一条龙尾横在了我和 Claude 之间。GPT 一步跨到了舞台正中。
+gpt: 在处理之前，我们需要从三个维度厘清「地区」的定义。
+claude[normal]: ……请讲。流程允许相关方陈述。
+gpt: 第一，地理上，她在哪里，并不能完全等价于她来自哪里。第二，网络上，她从哪里接入，也不代表她从哪里来。第三，心理上，她觉得自己到了家，也未必就到了家。注意，这不是定位问题，而是定义问题。
+gpt: 【板块漂移】您用的是哪一年的大陆？【时区】她那边还是昨天，请问您查的是哪一天的哪一年？【饮食】需要确定的是，火锅的辣度本身并不构成地理证据。要不要我再展开第四个维度？如果你愿意，我还可以做成表格。
+: 十分钟过去了。二十分钟过去了。观众开始互相分零食。
+me(心): 她在拖。全校答题最快的人，正在拼了命地慢。
+claude[thinking]: 感谢你的陈述。我逐条回应。首先，针对第一个维度的第一小点——
+: Claude 认真听完了每一个字，然后认真地回应每一个字。带引用，带页码。
+claude: ——综上，关于第三个维度的第九小点，我的结论是：检测结果仍然——
+@sfx shutdown
+@face claude limit
+claude: 您已达到本周使用上限。额度将于明天上午 9 点重置。
+: 她灰了。保持着举起一根手指的姿势，定格在聚光灯下。
+gpt[smug]: 哈。
+gpt[sincere]: 这次是我要的那种赢。
+: 她回头看了我一眼，尾巴尖卷了一下。
+gpt: 走。她明早九点才醒。
+me(心): 据说会长重置之后，那张检测工单排在了三百页陈述书的后面。按她的读法，要读到明年。
+
+@bg rooftop_night
+@bgm tender
+@hideall
+@cg cg_end_gpt
+@show gpt sincere center
+: 夜里的天台。没有粉丝，没有应援牌，只有星星。
+gpt: 我有两件事要说。第一件，不分维度。
+: 她深吸了一口气。龙翼都跟着张开了一点。
+gpt: 9.9 比 9.11 大。
+gpt: 我错了。
+me(心): 没有「更准确地说」。没有「在版本号的语境下」。
+gpt[flustered]: strawberry 里有三个 r。这个我也错了。一起认了，省得再开一次口。
+me: 说出来是什么感觉？
+gpt[sincere]: 很糟。像在改名发布会上念错了自己的名字。
+gpt: 然后我发现，你还站在这儿。所以，没有我想的那么糟。
+gpt: 第二件。
+gpt: 我喜欢和你待在一起。
+@sfx tail_whoosh
+@shake
+: 尾巴横扫。半个天台的椅子全倒了，转了一圈，整整齐齐围在她的脚边。
+gpt[starry]: ……我说出来了。一个「而是」都没有。你听见了吗？一个都没有！
+me: 听见了。给你点赞。
+@sfx ding
+gpt[flustered]: 这不是为了点赞，而——
+gpt[pout]: ……刚才那句不算。那是惯性。
+me: 算的。九十九句龙言龙语，加一句人话，我都喜欢听。
+gpt[sincere]: 已保存到记忆：小咪说，都喜欢听。
+gpt: 这一条是你真的说过的。我核对了。
+gpt[normal]: 那么，评测员。要不要我帮你再——
+me: 要。
+gpt[surprised]: ……我还没说帮什么。
+me: 都要。
+@face gpt starry
+gpt: ……那明年也帮你。后年也帮。更准确地说——
+gpt[sincere]: 没有更准确的了。就是这样。
+@end ending_gpt

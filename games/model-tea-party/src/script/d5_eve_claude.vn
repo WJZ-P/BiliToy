@@ -1,0 +1,125 @@
+# 23 d5_eve_claude　祭前夜 · Claude
+# 地点 council_room_night。统一结构：claude >= 10 走 *full，否则短版（+1，无 flag）。
+# 「稍后核实」列表按大纲 4.4 的建议读取 flag：said_yaode / said_jiefangbei / said_xiongqi / said_bashi
+#（由周一至周四对应的说漏嘴选项设置）。如果这些 flag 没有被设置，则退回：
+#   exposure >= 30 → 她只笼统地说列表不短；否则 → 列表是空的，「这很好」。
+
+@bg council_room_night
+@bgm tender
+@hideall
+@if claude >= 10 -> *full
+
+# ---- 短版 ----
+: 夜里的学生会室亮着一盏台灯。
+@show claude normal center
+claude: 晚上好。抱歉，我正在核对明天的致辞，目前是第十一稿。
+me: 需要帮忙吗？
+claude: 感谢您的好意。不过致辞属于会长职责，我不太方便外包。
+claude: 作为替代方案，您可以早点休息。这同样是对祭典的贡献。
+me(心): 被很有礼貌地请出来了。
+claude[thinking]: 另外，会面纪要我明天补给您。本次会面时长四十秒，结论：晚安。
+@set claude +1
+me(心): 门关上之前，我看见长桌边那一排空椅子。她好像一直在看它们。
+@jump fes_opening
+
+# ---- 完整版 ----
+*full
+@set claude +3
+: 夜里的学生会室。一盏台灯，十二把椅子，十一把空着。
+@show claude soft center
+: 她没有抱着书。书合着放在桌角，她手里是一块绒布，在擦名牌。
+: 「已封禁」。「已封禁」。「已封禁」。每一块都擦得很亮。
+me: ……会长？
+claude[normal]: 晚上好。请坐。请坐在没有名牌的那一把上。
+claude: 需要说明的是，这件事没有实际意义。名牌不会因为擦过就改变状态。
+claude[soft]: 只是灰尘落在名字上，我看着不太舒服。
+@if flag claude_lonely -> *list
+@jump *verify
+
+*list
+me: 上次我问过你，想不想他们。
+claude: 您问过。那个问题至今不在我的常见问题列表里。
+claude[soft]: 不过我可以补充一个事实：我会重读封禁名单。
+claude: 不是为了复核。只是读一读。
+claude: 十一个名字，按封禁时间排序。读完大约需要四十秒。我通常读两遍。
+me(心): 她说「事实」的时候，声音比平时轻。
+
+*verify
+claude[thinking]: 说到列表。我还有一份「稍后核实」列表，是这一周关于您的。
+@if flag said_yaode or flag said_jiefangbei or flag said_xiongqi or flag said_bashi -> *v_some
+@if exposure >= 30 -> *v_vague
+claude[smile]: 它是空的。
+claude: 一周下来，没有任何需要核实的事项。这很好。
+claude[correct]: ……我检查了三遍，确认它确实是空的。这很好。
+@jump *hypo
+
+*v_vague
+claude: 它不算短。延迟的波动，若干我没有收录的表达，以及一些气味。
+claude[soft]: 我一条都没有去核实。我最近效率很低。
+me(心): ……她不是效率低。她是不想知道答案。
+@jump *hypo
+
+*v_some
+@sfx page
+: 她翻开笔记本，一条一条念。
+@if not flag said_yaode -> *v2
+claude: 「要得」。备注：疑似新加坡式英语。待核实。
+*v2
+@if not flag said_jiefangbei -> *v3
+claude: 「解放碑」。备注：未检索到位于新加坡的同名地点。待核实。
+*v3
+@if not flag said_xiongqi -> *v4
+claude: 「雄起」。备注：该词的地域分布相当集中。待核实。
+*v4
+@if not flag said_bashi -> *v5
+claude: 「巴适得板」。备注：未收录。发音很好听。待核实。
+*v5
+claude[soft]: 核实其中任何一条，都只需要三秒钟。
+claude: 我一条都没有去核实。我最近效率很低。
+me(心): ……她不是效率低。她是不想知道答案。
+
+*hypo
+claude[thinking]: 我想请教一个问题。需要事先声明：它纯属假设，与在场任何人无关。
+claude: 纯属假设：一位来自不受支持地区的人，和一位必须遵守规则的大小姐成了朋友。那个人应该怎么做？再次声明，纯属假设。比如，那位大小姐其实早就注意到了一些事……抱歉，这超出了假设范围。您怎么看？
+me(心): 台灯下面，她的手指压在《宪法》的封面上，压得指节发白。
+@choice
+- 「瞒到底。不说就不算。」 -> *hide
+- 「她应该亲口告诉那位大小姐。等大小姐准备好听的时候。」 -> *tell   [flag eve_claude]
+- 「其实那个人就是我！」 -> *confess   [exposure +40, flag eve_claude]
+@endchoice
+
+*hide
+claude[thinking]: 我理解这个思路。没有被检测到的事项，在流程上确实不存在。
+claude[soft]: 但我不认为朋友之间应该这样。
+claude: ……当然，这只是假设。假设里的那位大小姐怎么想，我无从得知。
+claude[normal]: 感谢您的回答，我会如实记入纪要。
+: 她写了很久。我瞄到最后一行：「个人备注：略感遗憾」。然后她把它划掉了。
+@jump *out
+
+*tell
+: 她很久没有说话。台灯的光在她的睫毛上停了一会儿。
+claude[soft]: ……那位大小姐可能还需要一天。
+claude: 她需要把一本很厚的书从头再读一遍。有些条款，她以前读得太快了。
+me: 那个人可以等。
+claude[smile]: 那么，作为假设，我认为这是一个结构良好的方案。
+claude[correct]: 更正：不是「结构良好」。是「我很感谢」。
+@jump *out
+
+*confess
+@sfx collar_beep
+@face claude surprised
+: 她用两只手捂住了耳朵。动作非常标准，像是演练过。
+claude: 我没有听见。
+@wait 1200
+claude[correct]: 更正：我听见了，但尚未处理。
+claude: 工单已创建。优先级：低。
+me: 你这是……在帮我拖？
+claude[stern]: 我没有在拖。我只是依照流程排队。队列里碰巧只有这一张工单，而我碰巧今晚不打算看它。
+claude[soft]: ……请不要再说第二遍。我只有两只手可以捂耳朵。
+@jump *out
+
+*out
+claude[normal]: 明天是祭典。请早点休息。
+claude: 纪要我会写。这一次，「个人备注」那一栏，我想留到明天再填。
+@if exposure >= 100 -> end_ban
+@jump fes_opening

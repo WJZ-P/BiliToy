@@ -1,0 +1,11 @@
+# 演示：跨文件跳转到坏结局。ban_screen 是程序绘制的报错页。
+@hideall
+@cg off
+@bgm stop
+@bg ban_screen fast
+@sfx error
+@shake 800
+@cg cg_end_ban
+: 检测到您位于不受支持的地区。
+: 本次对话已终止。感谢您的理解。
+@end ending_ban

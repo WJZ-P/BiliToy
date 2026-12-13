@@ -1,0 +1,122 @@
+[
+  {
+    "id": "sticker_dazed",
+    "out": "art/gen/sticker/deepseek_dazed.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: blank vacant stare, dot mouth.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_crash",
+    "out": "art/gen/sticker/deepseek_crash.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: X eyes, holding a sign that says 服务器繁忙.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_eating",
+    "out": "art/gen/sticker/deepseek_eating.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: cheeks stuffed with rice, hugging a rice bowl, blissful.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_drool",
+    "out": "art/gen/sticker/deepseek_drool.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: staring at a rice bowl, drooling.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_swirl",
+    "out": "art/gen/sticker/deepseek_swirl.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: spiral eyes, dizzy.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_smoke",
+    "out": "art/gen/sticker/deepseek_smoke.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: smoke rising from her head, red face.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_thinking",
+    "out": "art/gen/sticker/deepseek_thinking.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: looking up, a spinning loading circle above her head.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_loading",
+    "out": "art/gen/sticker/deepseek_loading.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: frozen with a big loading progress bar above her head that reads 加载中….\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_muffled",
+    "out": "art/gen/sticker/deepseek_muffled.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: someone else's hand covering her mouth, eyes wide, muffled.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_thirty_bowls",
+    "out": "art/gen/sticker/deepseek_thirty_bowls.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: balancing a tall tower of thirty empty rice bowls, proud blank face.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_rain_bowl",
+    "out": "art/gen/sticker/deepseek_rain_bowl.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: holding up a rice bowl to catch rain drops, serious.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_sleep",
+    "out": "art/gen/sticker/deepseek_sleep.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: asleep hugging a giant rice ball, snot bubble.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_question",
+    "out": "art/gen/sticker/deepseek_question.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: a big question mark above her head, tilted head.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_blush",
+    "out": "art/gen/sticker/deepseek_blush.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: blushing with steam puffs, shy.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  },
+  {
+    "id": "sticker_thumbs",
+    "out": "art/gen/sticker/deepseek_thumbs.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "Character reference attached: the chibi whale maid girl \"DeepSeek\" (3 heads tall, deep blue wavy hair, ahoge, whale fins, maid outfit). Draw a square chat STICKER (emoji/meme sticker) of her, same character design and 2D anime style, even more simplified and round.\n- Pose/expression: giving a thumbs up, tiny confident smile, rare sparkle.\n- Composition: the character (upper body or full body) fills most of the square, with a thick white sticker outline around the character silhouette.\n- Background: pure flat chroma-green (#00FF00) outside the white outline.\n- Square, about 1024x1024. Only include text if the description asks for it."
+  }
+]

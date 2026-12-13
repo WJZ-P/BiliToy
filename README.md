@@ -11,6 +11,8 @@ B 站 [Toy](https://www.bilibili.com/toy/intro) 托管并展示已构建的互�
 
 **新原型：[溯光 · 第一章 深井](games/suguang-ascent/README.md)**。第一人称跑酷，从井底一路爬到云上；Vite + JavaScript + Three.js，贴图与音频全部程序生成。规则层与渲染层的 Node 测试和构建已通过，尚未在浏览器里人工验收，也未发布到 B 站。
 
+**新原型：[模型娘茶话会！](games/model-tea-party/README.md)**。中文搞笑 galgame：重庆小猫娘转进全是模型娘的贵族女校，Claude、GPT、Gemini、DeepSeek 四位女主的关键台词由各自模仿的模型本人生成（流水线在 `tools/lines/`），三场对决（IMO 题、LeetCode、三门问题）是模型真实解题。5 天 + 祭典、38 个场景、8 个结局；Vite + 原生 JS 的 DOM 视觉小说引擎，立绘、背景、CG、表情包由 GPT 出图，BGM 与音效为原创离线合成。引擎单测、剧本检查、随机路线（8 结局全可达）与构建通过，无头浏览器截图看过主要画面；尚未真人试玩，也未发布到 B 站。
+
 **新原型：[菲比 · 闭店守则](games/phoebe-closing-rules/README.md)**。第三人称越肩恐怖生存，对 `phoebe-after-hours` 的整体重做（旧工程保留未动），现为三章、两个结局：一层「闭店」（只在没人看时移动的模特、部位硬直与踢击、打不死的店长）、负一层（只听声音的理货员、霰弹枪、守货梯）、顶层「营业中」（广播对「顾客」下指令，照做或违反各有代价）。生命、弹药、武器、已读文档跨章继承，带章节号的本地存档与章节选择；骨骼 IK 行走、合成枪声与分层配乐，关键台词有预录语音（本机 Bert-VITS2 合成后变调处理，流水线在 `tools/voice/`）。四套 Node 测试与构建通过，跨章流程用无头浏览器走查并看过截图；真实指针锁定下的手感、音量平衡与首玩难度尚未真人试玩，也未发布到 B 站。
 
 **独立旧作（暂停迭代）：[菲比的末日行者 I · 闭店之后](games/phoebe-after-hours/README.md)**。单机键鼠试玩，使用 Vite + JavaScript + Three.js（WebGL 2），界面用 HTML/CSS。[第一章复盘](games/phoebe-after-hours/REVIEW_CHAPTER1.md) 记录实际验证与待办；没有在 B 站发布。不要用下方针对新游戏的目录示例覆盖现有工程。

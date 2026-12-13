@@ -1,0 +1,89 @@
+# 26 d5_eve_deepseek　祭前夜 · 大肥鱼
+# 地点 cafeteria（打烊后）。统一结构：deepseek >= 10 走 *full，否则短版（+1，无 flag）。
+# flag rice_buddy（周四陪她吃到第十碗）触发额外 +2。
+
+@bg cafeteria
+@bgm dazed
+@hideall
+@if deepseek >= 10 -> *full
+
+# ---- 短版 ----
+: 打烊后的食堂。灯关了一半，后厨传来洗碗的声音。
+@show deepseek dazed center
+deepseek: ……老乡。
+deepseek: 明天，干饭大赛。要洗三百个碗。备用。
+me: 要帮忙吗？
+deepseek[thinking]: 嗯……帮忙的话，会比较快。但是，要说话。说话，就慢了……
+deepseek[crash]: 服务器繁忙，请稍后再试。
+@sfx crash_thud
+@sticker deepseek crash
+@set deepseek +1
+: 她举着洗碗布宕机了。我帮她把水龙头关上，走了。
+me(心): 走到门口回头看，窗口上放着一碗饭。不知道是留给谁的。
+@jump fes_opening
+
+# ---- 完整版 ----
+*full
+@set deepseek +3
+: 打烊后的食堂。价目表的灯灭了，只有大白饭窗口还亮着一小盏。
+@show deepseek dazed center
+deepseek: ……老乡。你来了。
+: 窗口上放着一碗饭。满的，上面倒扣着另一只碗保温。
+deepseek: 给你留的。
+me: 你今天吃了多少碗？
+deepseek: 三十碗。这是，第三十一碗。
+deepseek[drool]: ……没舍得吃。
+@sticker deepseek drool
+me(心): 干饭冠军候选人，对着一碗饭忍了一晚上。这比任何榜单都有说服力。
+me: 那我开动了。
+@sfx munch
+: 就是很普通的大白饭。有点凉了，米粒很甜。
+@if flag rice_buddy -> *buddy
+@jump *talk
+
+*buddy
+deepseek[dazed]: 上次。你陪我吃到，第十碗。
+deepseek[thinking]: 我后来想了很久。为什么那天的饭……比较好吃。
+deepseek: 米是一样的。水是一样的。锅也是一样的。
+deepseek[happy]: 变量只有一个。……是你。
+@set deepseek +2
+me(心): 她用控制变量法，证明了一碗饭。
+
+*talk
+deepseek[dazed]: 老乡。我有一件事，想说。
+me: 你说。
+deepseek[thinking]: 嗯。我想对老乡说一件事。怎么说比较好。方案一，直接说。太长。方案二，吃饭时说。太奇怪。方案三，写下来。写完会饿。方案四，先吃一碗再说。……这不算方案。方案五，说到一半停住。停住以后，更饿。等等。刚才要说什么。饭，很白。再想。
+deepseek[smoke]: 嗯……「说」这个动作，真的有必要吗。方案六，不说，只把饭推过去。方案七，等你先问。等等……让我再想想……
+@sticker deepseek smoke
+me(心): 她头顶真的在冒烟。食堂的烟雾报警器闪了一下，犹豫了一会儿，又灭了。
+@choice
+- 「想好了吗？快说嘛。」 -> *rush
+- （放下筷子，等她。） -> *waitfor   [flag eve_deepseek]
+@endchoice
+
+*rush
+deepseek[crash]: 服务器繁忙，请稍后再试。
+@sfx crash_thud
+@sticker deepseek crash
+: 她直挺挺地倒在了饭桌上。呆毛还在转。
+me: ……大肥鱼？
+deepseek: ……
+: 我等到食堂熄灯，她也没有重启。那件事是什么，今晚不会知道了。
+me(心): 我把围裙盖在她身上，把那只空碗洗了。
+@jump fes_opening
+
+*waitfor
+@sticker deepseek thinking
+@wait 5000
+: 我没有催。窗外的服务器塔一闪一闪，像在陪她一起算。
+deepseek[thinking]: ……
+deepseek[dazed]: ……想好了。
+deepseek[blush]: 明天……一起吃饭。
+me: ……就这个？
+deepseek: 嗯。方案一到方案七，最后都是这个。
+deepseek[happy]: ……谢谢你等我。别人都，等不了这么久。
+@sticker deepseek blush
+me: 要得。明天一起吃。
+deepseek: 要……得。
+me(心): 她学得还是不太像。但这是我这一周听过最标准的一句话。
+@jump fes_opening

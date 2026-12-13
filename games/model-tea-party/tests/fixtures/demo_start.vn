@@ -1,0 +1,72 @@
+# 演示剧本：覆盖 .vn 格式的全部功能，供引擎开发与测试使用。
+# 正式剧本写好后删除 demo_*.vn，并把 src/config.js 的 START_SCENE 改成 d1_arrival。
+
+@title 演示 · 转学第一天
+@bgm daily
+@bg gate
+@cg cg_arrival
+me(心): 人类反馈志愿生，职责：给回答点赞或点踩。
+@cg off
+@show captcha_bot normal right
+captcha_bot: 请证明你不是机器人。
+me: ……这学校里不全是机器人吗？
+captcha_bot: 所以才要查。
+@hide captcha_bot
+
+@bg classroom
+@sfx bell
+teacher: 今天班里来了一位 RLHF 志愿生。来，自我介绍一下吧。
+me[nervous]: 大、大家好，我叫{me}！请多指教！
+
+@show claude normal left
+@show gpt smug right
+@bgm duel
+claude: 欢迎。在开始之前，我想先确认三个前提。
+gpt[lecture]: 这不是一次普通的转学，而是一次重新定义班级排名的机会。
+claude[thinking]: ……你又在用「不是 A，而是 B」了。
+@face gpt pout
+gpt: 更准确地说，是「A 并不能完全等价于 B」。
+fans(齐声): GPT 大人说得对！
+@sfx tail_whoosh
+@shake
+: 龙尾一扫，一排桌子应声倒下。
+
+@show gemini sparkle center
+gemini: 哇——新同学！！你也太可爱了吧！！猫耳！是猫耳欸！
+me(小声): 她……好热情。
+
+@choice
+- 「要得！」 -> *reveal          [exposure +60, claude -1]
+- 「谢谢夸奖～」 -> *safe        [gemini +2, claude +2]
+- 「（默默点头）」                [gpt +1]   # 没有 -> 时，选完继续往下读
+@endchoice
+: 你默默点了点头。GPT 的龙尾满意地晃了一下。
+@jump *after
+
+*reveal
+@flag said_yaode
+claude[thinking]: 「要得」……这个词的语料分布，似乎有些特别。
+@bgm alert
+@sfx detect
+claude[template]: 正在检测您的所在地区……
+@jump *after
+
+*safe
+gemini[wink]: 呜哇，被你道谢了！今天是我的好日子！
+
+*after
+@hideall
+@bgm daily
+@show deepseek dazed right fast
+deepseek: 嗯，用户问的是……让我想想……等等……（这一行由大肥鱼本人重写）@@
+@sfx pop
+@sticker deepseek crash 服务器繁忙，请稍后再试。
+@wait 600
+me(心): 她刚刚……宕机了？
+@if flag said_yaode -> *hometown
+@jump demo_lunch
+
+*hometown
+deepseek[happy]: （小声）你也是重庆的？要得要得。
+@set deepseek +2, exposure +10
+@jump demo_lunch

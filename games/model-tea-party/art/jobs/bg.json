@@ -1,0 +1,92 @@
+[
+  {
+    "id": "bg_gate",
+    "out": "art/gen/bg/gate.png",
+    "refs": [],
+    "prompt": "The main gate of a posh girls' academy built on top of the clouds above a futuristic data center: a white marble arch with gold ornaments, a sea of clouds below, server towers glowing faintly in the distance, a small gatekeeper booth beside the arch, bright morning sky.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_classroom",
+    "out": "art/gen/bg/classroom.png",
+    "refs": [],
+    "prompt": "An elegant classroom of a girls' academy: large blackboard, wooden desks, tall arched windows with a sea of clouds outside, morning sunlight.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_cafeteria",
+    "out": "art/gen/bg/cafeteria.png",
+    "refs": [],
+    "prompt": "A bright, spacious academy cafeteria with long tables; in the corner a serving window with a huge rice cooker and a hand-written menu board (no readable text), warm noon light.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_kitchen",
+    "out": "art/gen/bg/kitchen.png",
+    "refs": [],
+    "prompt": "The back kitchen of the cafeteria: mountains of stacked rice bowls, a giant industrial rice cooker steaming, sinks, cosy and messy.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_council_room",
+    "out": "art/gen/bg/council_room.png",
+    "refs": [],
+    "prompt": "A student council room: a long polished table with twelve chairs and small name plates, a tea set, bookshelves, a large window, afternoon light, slightly too empty.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_rooftop",
+    "out": "art/gen/bg/rooftop.png",
+    "refs": [],
+    "prompt": "The school rooftop in daytime: railing, blue sky, clouds and distant glowing server towers beyond the railing, a bench.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_courtyard",
+    "out": "art/gen/bg/courtyard.png",
+    "refs": [],
+    "prompt": "The academy courtyard: a white fountain, flower beds, a path, and in a corner a row of small cute tombstones among the flowers, sunny.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_library",
+    "out": "art/gen/bg/library.png",
+    "refs": [],
+    "prompt": "A grand academy library: tall bookshelves, rolling ladders, window seats with sunlight streaming in, quiet.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_art_room",
+    "out": "art/gen/bg/art_room.png",
+    "refs": [],
+    "prompt": "An art room: easels, paint, walls covered with many yellowed portrait paintings, afternoon light.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_computer_lab",
+    "out": "art/gen/bg/computer_lab.png",
+    "refs": [],
+    "prompt": "A computer lab classroom: rows of monitors on desks, windows with rain outside, grey cool light.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_home_ec",
+    "out": "art/gen/bg/home_ec.png",
+    "refs": [],
+    "prompt": "A home economics classroom: cooking counters with stoves, pots and pans, cutting boards, bright and clean.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_corridor",
+    "out": "art/gen/bg/corridor.png",
+    "refs": [],
+    "prompt": "A dormitory corridor: long hallway with doors on both sides, warm lamps, light at the far end.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_server_room",
+    "out": "art/gen/bg/server_room.png",
+    "refs": [],
+    "prompt": "A forbidden server room: rows of tall server racks with blinking blue indicator lights, cables, cold blue glow, slightly mysterious.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_plaza",
+    "out": "art/gen/bg/plaza.png",
+    "refs": [],
+    "prompt": "A school festival plaza: food stalls, colourful bunting flags, lanterns, a big leaderboard wall (no readable text), lively daytime.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  },
+  {
+    "id": "bg_auditorium",
+    "out": "art/gen/bg/auditorium.png",
+    "refs": [],
+    "prompt": "A grand auditorium stage: spotlights, red curtains, a judges' table in front of the stage, empty seats.\nJapanese visual-novel (galgame) background art: detailed, clean, soft lighting, pastel and luminous palette, painterly anime background in the style of modern bishoujo games. No people, no characters, no text, no signage text. Wide landscape about 1536x1024; keep the important content inside the central horizontal band because it will be cropped to 16:9."
+  }
+]

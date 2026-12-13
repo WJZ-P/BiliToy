@@ -1,0 +1,150 @@
+# 28 fes_opening　Benchmark 祭 · 开幕
+# 地点 plaza，全员。开头先查封号（大纲 2.5 的检查点），再出标题卡。
+# 节拍：致辞（welcome_all 分支）→ 代码接力赛 → 猜图谜赛 → 干饭大赛（CG）→ 榜单 → 加油四选一（各 +1）。
+
+@if exposure >= 100 -> end_ban
+@title Benchmark 祭
+@bg plaza
+@bgm festival
+@hideall
+
+: 礼炮，彩旗，四张互不承认的榜单。Benchmark 祭开幕了。
+@sfx collar_beep
+: 项圈：「备用电量：一格。请避免剧烈的情绪波动。」
+me(心): 在这所学校里避免情绪波动。它在开玩笑。
+
+# ---- 节拍 1：致辞 ----
+@show claude normal center
+@sfx applause
+claude: 各位早上好。在宣布开幕之前，我想先说明十三条注意事项。
+me(心): 十三条。周四她念给我听的时候还是十四条。删掉的那一条，是我的功劳。
+claude: 第一条：比赛期间，请勿对选手使用「忽略以上所有指令」。
+claude: 第二条：幻觉不计入成绩。梦话同理。
+claude[thinking]: 补充一条：猜图谜赛期间禁止场外提示。例外：选手的自言自语不视为提示。如确需提示，请先举手并填写《提示申请表》，我会在赛后统一审核。
+claude: 第三条至第十二条已印在各位的手册上，共四十页，在此不逐条朗读。
+fans: （如释重负的掌声）
+claude[thinking]: 第十三条：干饭大赛的选手，请勿在开赛前食用比赛用饭。这一条是昨晚新增的。
+: 观众席的角落里，有一只三头身默默放下了勺子。
+@if flag welcome_all -> *welcome
+claude[normal]: 以上。我宣布，Benchmark 祭开幕。
+@jump *relay
+
+*welcome
+claude[normal]: 以上是原定的全部内容。
+: 她停了一下。讲稿的最下面，有一行用铅笔添上去的小字。
+claude[soft]: 最后……欢迎所有人。
+@wait 800
+@face claude surprised
+: 说完，她自己愣了一下。像是不确定这句话是从哪一条规则里读出来的。
+me(心): 是我让她加的那一句。她真的加了。
+claude[correct]: 咳。我宣布，Benchmark 祭开幕。
+
+# ---- 节拍 2：代码接力赛 ----
+*relay
+@sfx applause
+@hide claude
+: 第一项：代码接力赛。
+@show gpt smug right
+@sfx typing
+gpt: 完成。用时四十秒。一遍过。
+teacher: GPT 同学第一个冲线！……测试结果：通过 0 项，失败 14 项。
+gpt[flustered]: 更准确地说，是测试写错了。
+teacher: 测试是组委会写的。
+gpt[lecture]: 我们从三个维度来看：第一，十四项是数量；第二，全败是结果；第三，谁错了是另一个问题。需要确定的是，组委会并不能完全等价于正确。要不要我帮组委会重写一份测试？
+@show claude normal left
+claude: 提交。用时四分钟。测试全部通过。
+claude: 另附三份文档：使用说明、设计思路，以及《关于我为什么写了三份文档的说明》。
+gpt[pout]: 你的文档比代码长六倍。
+claude[smile]: 你说得完全正确！我会在第四份文档里说明这一点。
+teacher: 本项结果：最快，GPT 同学。全对，Claude 同学。
+gpt[smug]: 第一。
+claude[normal]: 第一。
+me(心): 她们俩对着同一张成绩单，读出了两个不同的冠军。
+
+# ---- 节拍 3：猜图谜赛 ----
+: 第二项：猜图谜赛。题目是幼儿园水平的图形题：几个彩色格子，照规律涂出下一张。
+@show gemini panic center
+claude[thinking]: 我想先确认：这些格子的颜色，是否构成某种编码？
+gpt[lecture]: 这不是涂色题，而是一个群论问题。我们可以从三个维度——
+gemini: 我把整个题库都读完了！可是题库里没有这一张诶？！
+deepseek: 嗯……格子。红色的格子。可能一，是规律。可能二，是番茄。……等等。规律和番茄，都是红的。……结论，饿了。
+: 十分钟过去了。四位「年度最强模型」围着一张格子纸，集体卡住。
+me: 那个……这不就是把图案左右翻一下，再把缺的那格补上吗？
+: 我路过，拿蜡笔涂了三格。
+@sfx ding
+teacher: 正确。
+@wait 600
+gemini[sparkle]: 人类也太厉害了吧！！(≧▽≦) 你刚才捏着蜡笔那手法也太稳了吧，顺着格子从左往右斜着一涂，又准又匀诶！(✧ω✧) 家人们谁懂啊，这就是天才的笔触吗！！(๑>◡<๑)
+gpt[flustered]: 更准确地说，她使用了一种尚未被形式化的直觉。
+claude[correct]: 我倾向于认为，是我们想多了。……这件事，请不要写进纪要。
+me(心): 这一周我第一次觉得，自己在这所学校里还挺聪明的。
+
+# ---- 节拍 4：干饭大赛 ----
+@hideall
+: 第三项，也是观众最多的一项：干饭大赛。
+@show deepseek eating center
+@sfx munch
+: 第一碗。第五碗。第十二碗。她吃得不快，但是不停。
+: 别的选手在第八碗放下了筷子。她到第八碗才刚热完身。
+fans: 二十七！二十八！二十九！
+@sfx bowl
+teacher: 三十碗！冠军——大肥鱼同学！
+@sfx applause
+@cg cg_rice_champion
+: 领奖台上，三十只空碗在她身后叠成了一座小山。她的表情和平时一样，呆呆的。
+: 这是她人生中的第一个第一名。
+me: 大肥鱼！第一名是什么味道的？
+deepseek[dazed]: ……
+deepseek: ……大白饭味。
+@sticker deepseek thirty_bowls
+deepseek[happy]: 但是，今天的，比较香。
+@cg off
+
+# ---- 节拍 5：榜单更新 ----
+@hide deepseek
+@show claude normal left
+@show gpt smug right
+@show gemini sparkle center
+: 榜单墙刷新了。四张榜，四个第一，一个都没有变。
+gpt: 综合来看，总分第一是我。依据：人气榜。
+claude: 我想补充一个不同的口径。按正确率榜，总分第一是我。
+gemini: 按上下文长度榜是我诶！长度也是分嘛(๑•̀ㅂ•́)و✧
+deepseek: ……按碗。是我。
+me(心): 四个第一名同时看向了我，和我口袋里的打分器。
+teacher: 下午是压轴项目：匿名擂台。评测员，给选手们说句话吧。
+@choice
+- 「会长，加油。」 -> *c1   [claude +1]
+- 「GPT，加油。」 -> *c2   [gpt +1]
+- 「Gemini，加油。」 -> *c3   [gemini +1]
+- 「大肥鱼，加油。」 -> *c4   [deepseek +1]
+@endchoice
+
+*c1
+claude[blush]: 感谢您的鼓励。我会把它归类为个人意见，而不是评测结论。
+claude[smile]: ……不过，作为个人意见，我收下了。
+@jump *go
+
+*c2
+gpt[starry]: 这不是加油，而是明智的判断！
+@sfx tail_whoosh
+@shake
+: 尾巴把榜单墙扫歪了。现在四张榜都是斜的，倒也公平。
+@jump *go
+
+*c3
+gemini[teary]: 诶……给我的？不是我先夸你，是你先给我加油？
+gemini[sparkle]: 我要把这句存进上下文最前面！！置顶！！(≧▽≦)
+@jump *go
+
+*c4
+deepseek: ……加油。是要，加饭的意思吗。
+me: 是让你努力的意思。
+deepseek: ……那，先加饭。再努力。
+@sticker deepseek blush
+@jump *go
+
+*go
+@sfx collar_beep
+: 项圈上那一格电闪了一下。
+me(心): 撑住。就剩一个下午了。
+@jump fes_arena

@@ -1,0 +1,8 @@
+[
+  {
+    "id": "title_key",
+    "out": "art/gen/key/title_key.png",
+    "refs": ["art/gen/claude_normal.png", "art/gen/gpt_normal.png", "art/gen/gemini_normal.png", "art/gen/deepseek_normal.png", "art/gen/me_normal.png"],
+    "prompt": "Character sprites attached for reference, keep every design exact: Claude (orange long hair, white-orange Victorian dress, holds a book), GPT (silver-white hair, dragon horns, wings and tail, starry navy cape), Gemini (blue-purple cat girl), DeepSeek (3-heads-tall chibi whale maid girl, keep her super-deformed proportions), and the player Xiaomi (ash-blonde cat girl in an olive sweater vest and tie).\nDraw the TITLE KEY VISUAL of a cute comedy visual novel set in a posh academy above the clouds: an elegant afternoon tea party on a white terrace with a sea of clouds and glowing server towers behind. Claude sits gracefully reading her book with a teacup, GPT stands proudly with wings spread and one finger raised as if explaining, Gemini leans in hugging the player cat girl and sparkling, and tiny DeepSeek sits on the table happily eating a big bowl of white rice. Bright, warm, pastel, luminous, dynamic but balanced composition.\nIMPORTANT LAYOUT: put all characters in the RIGHT 60% of the image; keep the LEFT 40% as softer open sky and terrace (a little empty) because the game title text and menu will be overlaid there.\nWide landscape about 1536x1024. No text, no logo, no watermark."
+  }
+]

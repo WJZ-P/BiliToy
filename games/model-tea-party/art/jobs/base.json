@@ -1,0 +1,26 @@
+[
+  {
+    "id": "gpt_normal",
+    "out": "art/gen/gpt_normal.png",
+    "refs": ["art/ref/gpt.png"],
+    "prompt": "Reference image attached: the character \"GPT\", a dragon girl. Silver-white long wavy hair, white curved dragon horns, spiral hair ornament, crescent moon ornament, white bat-like dragon wings, long white scaled dragon tail, white dress with a navy starry cape/outer robe with gold trim, white ankle boots, lavender eyes.\n\nGenerate a visual-novel standing sprite of this same character, matching the reference's refined Japanese anime illustration style, colours and details closely (horns, wings and tail must be clearly visible).\n- Full body from horns to feet, standing, facing slightly to the viewer's right, centred, the whole figure including wings and tail visible with a small margin.\n- Expression: confident, cheerful, a small knowing smile, one hand raised as if about to explain something (\"normal\").\n- Pure flat chroma-green background (#00FF00), no planet, no sparkles, no floor reflection, no shadow on the background.\n- Portrait orientation, about 1024x1536."
+  },
+  {
+    "id": "gemini_normal",
+    "out": "art/gen/gemini_normal.png",
+    "refs": ["art/ref/gemini.png"],
+    "prompt": "Reference image attached: the character \"Gemini\", a cat girl. Long wavy blue-to-purple gradient hair with two small buns, purple cat ears, purple cat tail, golden eyes, cropped white-and-navy top with navy jacket and wide sleeves, white frilly skirt, leg warmers, purple platform shoes.\n\nGenerate a visual-novel standing sprite of this same character, matching the reference's refined Japanese anime illustration style and colours closely.\n- Full body from ears to feet, standing, centred, the whole figure visible with a small margin.\n- Expression: bright, friendly, eager smile, hands clasped near her chest, leaning slightly forward like she is excited to see you (\"normal\").\n- Do NOT draw the floating star gems. Pure flat chroma-green background (#00FF00), no shadow on the background.\n- Portrait orientation, about 1024x1536."
+  },
+  {
+    "id": "deepseek_normal",
+    "out": "art/gen/deepseek_normal.png",
+    "refs": ["art/ref/deepseek.png"],
+    "prompt": "Reference image attached: a small figure of the character \"DeepSeek\" (nickname 大肥鱼, big fat fish). She is a 3-heads-tall super-deformed chibi: deep blue wavy long hair fading to lighter blue at the tips, an ahoge, small whale fins instead of ears, a little whale tail, maid outfit (black dress, white frilled apron with a small whale emblem, maid headdress, blue ribbons), big round blue eyes.\n\nGenerate a 2D anime illustration (NOT a photo, NOT a 3D figure) visual-novel standing sprite of this same character, keeping her exactly 3 heads tall, round, soft and cute.\n- Full body, standing, centred, whole figure visible with a small margin.\n- Expression: blank, dazed, slightly vacant stare, mouth a small dot, holding a big bowl of plain white rice with chopsticks (\"normal\").\n- Clean line art, soft cel shading, same palette as the reference.\n- Pure flat chroma-green background (#00FF00), no shadow on the background.\n- Portrait orientation, about 1024x1536."
+  },
+  {
+    "id": "me_normal",
+    "out": "art/gen/me_normal.png",
+    "refs": ["art/ref/player.jpg"],
+    "prompt": "Reference image attached (a cartoony chibi; use it only for character design and colours). The character is the player, a cat girl: long light ash-blonde hair with a few hair clips and a black ribbon, cream cat ears with a small white flower, olive-green knitted sweater vest over a white shirt, black necktie.\n\nGenerate a beautiful visual-novel standing sprite of this character in a refined Japanese anime illustration style (normal proportions, about 7 heads tall, NOT chibi), matching the polish of a modern galgame. Add a pleated dark skirt, black thigh-high socks and loafers to complete a school uniform, and a cream cat tail.\n- Full body from ears to feet, standing, centred, whole figure visible with a small margin.\n- Expression: gentle, slightly shy smile, large amber eyes (\"normal\").\n- Pure flat chroma-green background (#00FF00), no shadow on the background.\n- Portrait orientation, about 1024x1536."
+  }
+]

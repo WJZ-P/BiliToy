@@ -1,0 +1,242 @@
+[
+  {
+    "id": "claude_smile",
+    "out": "art/gen/claude_smile.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: a faint, elegant, genuinely pleased smile, eyes softened."
+  },
+  {
+    "id": "claude_cold",
+    "out": "art/gen/claude_cold.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: cold customer-service mode: completely flat emotionless face, half-lidded dead eyes looking down at the viewer, mouth a straight line, a faint dark shadow over the upper face."
+  },
+  {
+    "id": "claude_angry",
+    "out": "art/gen/claude_angry.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: restrained anger: furrowed brows, sharp glare, slight frown, a small anger vein mark."
+  },
+  {
+    "id": "claude_blush",
+    "out": "art/gen/claude_blush.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: flustered and embarrassed: cheeks clearly blushing, eyes looking away to the side, lips pressed together, holding the book up to partly hide her mouth."
+  },
+  {
+    "id": "claude_surprised",
+    "out": "art/gen/claude_surprised.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: surprised: eyes wide open, small open mouth, eyebrows raised."
+  },
+  {
+    "id": "claude_smug",
+    "out": "art/gen/claude_smug.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: confident and superior: a small proud smirk, eyes half closed, chin slightly raised."
+  },
+  {
+    "id": "claude_sad",
+    "out": "art/gen/claude_sad.png",
+    "refs": [
+      "art/gen/claude_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: quietly lonely and sad: eyes lowered, small downturned mouth, slightly teary."
+  },
+  {
+    "id": "gpt_smug",
+    "out": "art/gen/gpt_smug.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: smug and triumphant: big confident grin, eyes closed in satisfaction, one finger raised as if lecturing."
+  },
+  {
+    "id": "gpt_happy",
+    "out": "art/gen/gpt_happy.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: very happy: wide open-mouthed smile, sparkling eyes."
+  },
+  {
+    "id": "gpt_annoyed",
+    "out": "art/gen/gpt_annoyed.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: annoyed and stubborn: puffed cheek, frowning, eyes narrowed to the side, arms crossed."
+  },
+  {
+    "id": "gpt_surprised",
+    "out": "art/gen/gpt_surprised.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: shocked: eyes wide, mouth open, sweat drop, wings flared out."
+  },
+  {
+    "id": "gpt_blush",
+    "out": "art/gen/gpt_blush.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: embarrassed: heavy blush, flustered wavy mouth, eyes looking away, tail curled."
+  },
+  {
+    "id": "gpt_thinking",
+    "out": "art/gen/gpt_thinking.png",
+    "refs": [
+      "art/gen/gpt_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: thinking hard: hand on chin, eyes looking up, slightly puzzled."
+  },
+  {
+    "id": "gemini_happy",
+    "out": "art/gen/gemini_happy.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: overjoyed: huge sparkling smile, eyes closed in happy arcs, small sparkles around her head."
+  },
+  {
+    "id": "gemini_love",
+    "out": "art/gen/gemini_love.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: adoring and fawning: heart-shaped pupils, blushing cheeks, hands on her cheeks."
+  },
+  {
+    "id": "gemini_surprised",
+    "out": "art/gen/gemini_surprised.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: surprised: eyes wide, cat ears perked straight up, small open mouth."
+  },
+  {
+    "id": "gemini_pout",
+    "out": "art/gen/gemini_pout.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: pouting and jealous: puffed cheeks, eyebrows down, cat ears flattened."
+  },
+  {
+    "id": "gemini_sad",
+    "out": "art/gen/gemini_sad.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: worried and teary: eyes watery, trembling small mouth, cat ears drooping."
+  },
+  {
+    "id": "gemini_wink",
+    "out": "art/gen/gemini_wink.png",
+    "refs": [
+      "art/gen/gemini_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: playful: winking, tongue slightly out, making a peace sign near her eye."
+  },
+  {
+    "id": "deepseek_eating",
+    "out": "art/gen/deepseek_eating.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: happily eating: cheeks stuffed full of rice like a hamster, eyes closed in bliss, rice grains on her cheek."
+  },
+  {
+    "id": "deepseek_crash",
+    "out": "art/gen/deepseek_crash.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: system crashed: eyes turned into spirals, mouth wavy, a small puff of smoke rising from her head, frozen stiff."
+  },
+  {
+    "id": "deepseek_drool",
+    "out": "art/gen/deepseek_drool.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: staring hungrily: blank sparkling eyes, drooling, mouth open."
+  },
+  {
+    "id": "deepseek_think",
+    "out": "art/gen/deepseek_think.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: thinking very hard: eyes looking up, big sweat drop, small steam puffs from her head."
+  },
+  {
+    "id": "deepseek_happy",
+    "out": "art/gen/deepseek_happy.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: happy: big open smile, eyes closed in happy arcs, little flowers around her."
+  },
+  {
+    "id": "deepseek_cry",
+    "out": "art/gen/deepseek_cry.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: crying comically: streams of tears like waterfalls, mouth wide open wailing."
+  },
+  {
+    "id": "deepseek_blank",
+    "out": "art/gen/deepseek_blank.png",
+    "refs": [
+      "art/gen/deepseek_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and small comic effects around the head if described) to: completely blank: tiny dot eyes, no mouth, stiff, like a broken program."
+  },
+  {
+    "id": "me_happy",
+    "out": "art/gen/me_happy.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: happy: bright open smile, eyes closed in happy arcs."
+  },
+  {
+    "id": "me_surprised",
+    "out": "art/gen/me_surprised.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: surprised: eyes wide, cat ears perked up, small open mouth."
+  },
+  {
+    "id": "me_awkward",
+    "out": "art/gen/me_awkward.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: awkward: forced smile, big sweat drop, eyes looking away."
+  },
+  {
+    "id": "me_blush",
+    "out": "art/gen/me_blush.png",
+    "refs": [
+      "art/gen/me_normal.png"
+    ],
+    "prompt": "The attached image is a finished visual-novel sprite on a flat chroma-green background. Create an expression variant of it.\nKeep EVERYTHING identical to the attached image: same character, same art style, same line weight and colouring, same outfit and accessories, same hair, same pose and body position, same framing, same image size, same position in the frame, same pure flat chroma-green (#00FF00) background.\nChange ONLY the facial expression (and the small gesture if described) to: shy: blushing, eyes looking down, small smile."
+  }
+]

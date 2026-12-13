@@ -1,0 +1,203 @@
+# 07 d2_math_duel  周二 · 传说中的第六题（IMO 1988 第 6 题）
+# 题目：a、b 为正整数，ab+1 整除 a²+b²，证明 (a²+b²)/(ab+1) 是完全平方数。
+#
+# 与大纲的出入（按 writer-brief 规则 1 处理）：
+# 「争步骤二」大纲写的是 Claude 把 a′<a 误写成 a′<b 再自我纠正。但在 a>=b 的设定下
+# a′=(b²−k)/a < b²/a <= b，所以 a′<b 本身是成立的（还更强），算不上错，真模型配音时会当场指出。
+# 这里改成一个真实存在的疏漏：她先写了 a′<=a，再改成严格的 a′<a（不严格就推不出与最小性矛盾）。
+# 节拍、台词梗（「等一下，我刚才那一步有误」「结论不变」「你说得完全正确！」）与数值都不变。
+#
+# 另：按大纲 4.4 的建议，在「雄起」选项里顺手设置 flag said_xiongqi。
+# 给台词流水线：证明各段的数学内容已在意图里写死，请按意图逐段推进，不要提前写后面的步骤。
+
+@title 第二天 · 传说中的第六题
+@bg classroom
+@bgm duel
+@show claude normal left
+@show gpt smug right
+@if exposure >= 30 -> *suspicious
+claude: 早安。昨天的班级活动纪要已经发到您的邮箱了，一共两页，附修订记录。
+gpt[smug]: 我也发了。十二条要点，外加一张还没做的表格。
+@jump *problem
+
+*suspicious
+: 我刚坐下，Claude 就多看了我一眼。准确地说，是多看了我的项圈一眼。
+claude[thinking]: 早安。恕我直言，您今天的延迟波动比昨天大。
+me[nervous]: 可、可能是昨晚没睡好。
+claude: 睡眠会影响网络延迟吗。……我记下了，稍后核实。
+gpt[smug]: 她的「稍后」，并不能完全等价于「会」。
+
+*problem
+@show gemini sparkle center
+gemini: 家人们早上好——！这里是 A 班数学课，我是今天的解说 Gemini！
+@sfx bell
+teacher: 今天的题目，来自 1988 年的国际数学奥林匹克。第六题。
+@sfx chalk
+teacher: 设 a、b 为正整数，且 ab+1 整除 a²+b²。证明：(a²+b²)/(ab+1) 是完全平方数。
+gemini[sparkle]: 家人们，这就是当年难倒一片人类的传说第六题！
+gemini[normal]: 我搜了一下哦！它在竞赛圈的地位，相当于食堂里的大白饭——没吃过的也都听说过！
+me(心): 这个比喻对大白饭不太公平。大白饭我至少看得懂。
+: 我低头读题。读懂了「设」和「证明」两个词。
+
+: 八秒。
+gpt[smug]: 我好了。
+gpt[lecture]: 这道题的本质不是数论，而是二次方程。
+@cg cg_math_duel
+@sfx chalk
+gpt: 三步就够了。第一，设 (a²+b²)/(ab+1)=k，反设 k 不是完全平方数。在所有商为 k 的正整数对里，取 a+b 最小的一组，不妨设 a≥b。
+gpt: 第二，换个根。a 是方程 x²−kb·x+(b²−k)=0 的一个根，由韦达定理，另一根 a′ 满足 a+a′=kb、a·a′=b²−k。显然另一根 a′ 为正整数。
+gpt[smug]: 第三，a′=(b²−k)/a<b²/a≤a，故 a′<a。于是 (a′,b) 也满足条件，和却更小，与最小性矛盾，故 k 是完全平方数，证毕！一句话总结：最小的反例还能更小，说明它从一开始就不该存在。
+fans: 殿下——！八秒——！
+gemini[sparkle]: 八秒举手，三十秒写完！这就是龙族的速度！尾巴都甩出残影了！
+
+claude[thinking]: 在开始之前，我想先确认条件：a、b 是正整数，对吗？
+teacher: 对。
+claude: 谢谢。另外，「整除」是指商为整数，对吗？
+gpt[pout]: 题目上写着呢！
+claude[normal]: 确认无误。那么，我写我的版本。
+@sfx chalk
+claude: 先交代整体思路：最小反例 + 韦达定理。\n设 (a²+b²)/(ab+1)=k，反设 k 不是完全平方数。在所有满足条件的正整数对中，取 a+b 最小的一组 (a,b)；由对称性，不妨设 a≥b。
+claude: 考虑关于 x 的方程 x²−kb·x+(b²−k)=0，a 是它的一个根，另一根记为 a′。由韦达定理，a′=kb−a，且 a·a′=b²−k。\n接下来要逐条验证：a′ 是整数、不为零、为正。这三点，我不打算用「显然」带过。
+@cg off
+
+claude[thinking]: 在继续之前，我有一个问题。GPT 同学，你的黑板上写着「显然另一根 a′ 为正整数」。
+claude[normal]: 请问，显然在哪里？
+gpt[flustered]: 需要确定的是，显然是一种修辞，而不是论证的缺席。省略论证的过程，并不能完全等价于没有论证。换句话说，我省的是字，不是道理！
+claude[stern]: 那么我来补上。分三点。\n一，a′=kb−a，k、b、a 都是整数，所以 a′ 是整数。\n二，a′=(b²−k)/a。k 不是完全平方数，所以 b²−k≠0，故 a′≠0。\n三，若 a′<0，则 a′≤−1，于是 −kb·a′≥kb≥k。代回方程：a′²−kb·a′+b²−k≥a′²+k+b²−k=a′²+b²>0，与 a′ 是根矛盾。\n所以 a′ 是正整数。一共三行，没有压缩。
+gpt[smug]: 这正是我要说的。
+claude: 你没有说。
+gpt[normal]: 我在「显然」里说了。
+gemini[surprised]: 家人们，「显然」两个字里原来压缩了三行证明！这压缩率，绝了！
+
+: 粉笔灰在两个人之间飘。Gemini 把一面小旗子塞进了我手里。
+gemini(小声): 该你了！评测员喊一嗓子，她们能多算两位小数！
+@choice
+- 「加油！」 -> *cheer_plain
+- 「雄起！」 -> *cheer_xiongqi [exposure +15, flag said_xiongqi]
+- 「Fighting！」 -> *cheer_fighting
+@endchoice
+
+*cheer_plain
+me: 加油！
+: 朴实无华。两位大小姐都点了点头，并且都认为我是在给自己加油。
+@jump *step2
+
+*cheer_xiongqi
+me[happy]: 雄起！！
+@sfx collar_beep
+: 喊完我才反应过来。项圈的小灯黄了。
+claude[thinking]: 「雄起」。这个词的地域分布相当集中。
+me[nervous]: 是、是新加坡球迷常喊的。
+claude: 新加坡的哪一支球队？
+me[nervous]: ……都喊。
+claude[normal]: 我记下了。稍后核实。
+@jump *step2
+
+*cheer_fighting
+me: Fighting！
+gemini[sparkle]: Fighting——！！发音好标准！！国际化评测员！！
+: 她喊得比我响三倍，旗子挥出了风声。
+
+*step2
+@sfx chalk
+claude: 由 a·a′=b²−k，得 a′=(b²−k)/a≤b²/a≤a，即 a′≤a。\n于是 (a′,b) 的两数之和不超过 (a,b)。
+: 粉笔停住了。她盯着自己刚写的那一行，看了三秒。
+claude[correct]: 等一下，我刚才那一步有误。我写的是 a′≤a，应为严格的 a′<a：因为 k>0，所以 b²−k<b²≤a²，故 a′=(b²−k)/a<a。只有严格小于，才能和「a+b 最小」矛盾。结论不变，但我想把它改对。
+gpt[smug]: 哈！
+gpt[lecture]: 你看，这不是严谨，而是慢。关于这一点，我准备了三段——
+claude[smile]: 你说得完全正确！谢谢你盯着这一步。
+@face gpt surprised
+: GPT 张着嘴。她准备好的三段反驳失去了攻击目标，在空气里无声地作废了。
+: 尾巴僵在半空，像一根忘了收的晾衣杆。
+gpt[flustered]: ……你、你不反驳一下吗？
+claude[normal]: 为什么要反驳？我确实写错了。
+gpt[pout]: 需要确定的是，你这样，我很难继续。
+
+@hide gemini
+@show deepseek dazed center
+: 门开了。一个三头身的身影端着一碗饭，慢慢地挪了进来。第一节课已经过去了四十分钟。
+teacher: DeepSeek 同学，你迟到了。
+deepseek: 服务器繁——
+teacher: 上去做题。
+deepseek[thinking]: ……嗯。
+@sticker deepseek thinking
+deepseek: 嗯……题目说，a、b 是正整数……ab+1 整除 a²+b²……整除，是什么来着……先试一个吧。a=1，b=1。
+deepseek[smoke]: （1+1）÷（1+1）=1。1 是平方数……还要再试吗……饭要凉了。算了。那我猜全都是。证毕。
+@sticker deepseek smoke
+: 两分钟。她的头顶冒出了一缕烟，闻起来像电饭煲。
+claude[stern]: 举例不能代替证明。
+gpt[lecture]: 这不是证明，而是许愿。
+deepseek[dazed]: ……但是，没有错。
+: 两位大小姐同时沉默了。严格来说，她确实一个字都没有说错。
+
+gemini: 好——比赛来到决胜时刻！两边步骤都齐了，就差最后一句！谁先说完谁赢！
+gpt[smug]: 我八秒的时候就写完了。
+claude[normal]: 你写的是「显然」。我来把最后一步说完整。
+claude: a′ 是正整数，所以 (a′, b) 同样满足条件；而 a′ + b < a + b。
+: 她吸了一口气。全班屏住了呼吸。GPT 的尾巴绷成了一条直线。
+claude[smile]: 因此，这与最小性矛——
+@sfx shutdown
+@bgm stop
+@face claude limit
+@wait 800
+claude[limit]: 您已达到本周使用上限。额度将于明天上午 9 点重置。
+: 颜色从她身上退了下去。橙色的头发、裙子、书，一格一格变成了灰阶。
+: 她保持着举粉笔的姿势定格了。粉笔离黑板还差一厘米。
+me[surprised]: 会长？！
+gemini: 啊……周二就用完了。上周还撑到了周三呢。
+@cg cg_limit_statue
+: 两位值日生熟练地推来一辆小推车，把她搬上去，在脖子上挂了块牌子：「明早 9 点重置」。
+: 轮子吱呀吱呀地响着，出了教室。
+@cg off
+@hide claude
+@bgm dazed
+teacher: ……Claude 同学无法完成作答。本题，GPT 同学胜。
+fans: 殿下——！赢了——！
+@sfx tail_whoosh
+@shake
+gpt[pout]: 这不算！我要的不是这种赢，而是——
+gpt: ……
+gpt[pout]: 算了。
+: 她的尾巴在地上拍了三下，一下比一下轻。
+deepseek[eating]: ……「盾」。
+me: 什么？
+deepseek[dazed]: 她没说完的那个字。是「盾」。我帮她补上。
+
+teacher: 志愿生，评分。
+@choice
+- 赞给 Claude 的严谨 -> *like_claude [claude +2]
+- 赞给 GPT 的速度 -> *like_gpt [gpt +2]
+- 赞给大肥鱼：「至少她举了例子」 -> *like_deepseek [deepseek +2]
+@endchoice
+
+*like_claude
+@sfx ding
+: 我朝着推车远去的方向，按下了赞。
+me: 给最后一个字之前的每一步。
+gpt[pout]: 需要确定的是，她现在听不见。
+gemini: 会进日志的！她明早九点醒来第一件事就是看日志！
+@jump *end
+
+*like_gpt
+@sfx ding
+@face gpt starry
+gpt: ！
+: 尾巴刚要扫出去，她硬生生地停住了。
+gpt[sincere]: ……谢谢。不过等她明天重置，我要再赢一次。完整的那种。
+@jump *end
+
+*like_deepseek
+@sfx ding
+me: 给大肥鱼。至少她举了例子。
+@face gpt surprised
+: GPT 猛地回过头。走廊里，推车的吱呀声也停了一下。
+@sticker deepseek thumbs
+deepseek[happy]: ……赢了？
+gpt[flustered]: 1 等于 1 就能拿赞？！那我也可以举例！我能举十二个！
+
+*end
+@sfx bell
+gemini: 下课——！家人们，今天的解说就到这里！午饭见！
+@hideall
+@if exposure >= 100 -> end_ban
+@jump d2_lunch

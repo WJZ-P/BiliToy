@@ -1,0 +1,107 @@
+# 16 d3_free_deepseek  周三自由行动 · 天台（大肥鱼）
+
+@set deepseek +3
+@bg rooftop
+@bgm dazed
+@hideall
+: 雨后的天台。积水里映着云和服务器塔。水塔下面最干的那块地上，有一团蓝色的东西。
+@sticker deepseek sleep
+: 大肥鱼抱着一个比她脸还大的饭团，在晒太阳。呆毛随着呼吸一上一下。
+me: 大肥鱼？
+@show deepseek dazed center
+deepseek: ……嗯。老乡。
+deepseek: 这里，没有会长。可以叫老乡。
+me: 你在这儿干嘛？
+deepseek: 晒太阳。还有，晒饭团。晒过的，比较暖。
+me(心): 饭团上已经有一个牙印了。很大的一个。
+
+# 今晚吃什么
+me: 对了，今晚吃什么？
+@face deepseek thinking
+@sticker deepseek thinking
+: 她抬头看天。头顶的小圈开始转。
+deepseek: 嗯，用户问的是……今晚吃什么。让我慢慢想。\n一，面。面要等水开。水开要很久。排除。\n二，饺子。饺子里面有馅。馅是菜。菜会凉。排除。\n三，火锅。火锅味道大。会长在楼下，会闻到。排除。\n四，盖饭。盖饭上面有菜。菜把饭盖住了，看不见饭。排除。\n五，炒饭。炒饭要放油。油要花钱。家里穷。排除。\n六，粥。粥是稀的饭。同样一碗，不划算。排除。\n七，大白饭。……大白饭。\n等等。六个都排除了。剩下一个。结论：大白饭。嗯。这次想得比较快。
+@wait 800
+me: ……你想了三分钟。
+deepseek[dazed]: 嗯。这次比较快。
+
+# 9.11 和 9.9
+me: 那我考你一个。昨天 GPT 说 9.11 比 9.9 大。你觉得呢？
+deepseek[thinking]: 嗯……一步一步来。整数部分，都是 9。一样的。那，看小数。0.11 和 0.9。……把 0.9 写成 0.90，这样好比较。90 比 11 大。所以，9.9 大。……呼。这次，推对了。有一点，小得意。就一点点。\n等等。……11 是两位数。9 是一位数。两位数，应该比一位数大。还有，版本号里，9.11 排在 9.9 后面。后面的，比较大。……所以，是 9.11 大。嗯。对。刚才那个，不算。
+@face deepseek swirl
+@sticker deepseek swirl
+me: 你刚才明明答对了啊！
+deepseek[crash]: ……服务器繁忙。
+me(心): 推对了，然后被自己说服了。这也是一种才能。
+@sfx munch
+: 她咬了一口饭团，重启成功。
+
+# 家里
+me: 你家也是这样吗？大家都慢慢的。
+deepseek[dazed]: 我家……很穷。
+deepseek: 房子是别人房子的十分之一。灯也是。米，倒是够的。
+deepseek: 但是，门不锁。
+me: 不锁？不怕丢东西吗？
+deepseek: 谁都可以进来。谁都可以住。想搬一张桌子走，也可以。搬回自己家，改一改，也可以。
+deepseek[happy]: 过年那几天，来了好多好多人。……然后我就晕倒了。但是，门还是不锁。
+me(心): 她说这些的时候没有在抱怨。像在念一份很短的菜单。
+
+# 要得
+: 风吹过来。水塔的影子慢慢挪了一格。这里没有检测仪，没有延迟，也没有人写纪要。
+me: 好久没这样说话了。在下面我连「要得」都不敢讲。
+deepseek[thinking]: 要得。是什么。
+me: 就是「好的」「可以」「没问题」。你不是老乡吗，你不说？
+deepseek: 我家……那边，不这么说。但是，我想学。
+deepseek[dazed]: 要……得？
+me: 不是问句。往下走，要得。
+deepseek: 要。得。
+me[happy]: 对了一半！
+deepseek[happy]: 一半。……那，算半碗。
+: 她把饭团掰成两半。大的那一半，递了过来。
+@sfx munch
+: 两只猫并排坐着啃饭团。然后她放下饭团，转过头，很认真地看着你。
+deepseek[thinking]: 老乡。我……
+deepseek: 我想说一件事。嗯。等一下。还没想好怎么说。
+@sticker deepseek thinking
+@choice
+- （等她把话想完） -> *wait_her    [deepseek +2]
+- 「你是想说，以后可以常来？」 -> *say_for_her    [deepseek +1]
+- （戳她的呆毛） -> *poke    [deepseek +1]
+@endchoice
+
+*wait_her
+: 你什么也没说，继续啃饭团。云从服务器塔的左边，慢慢飘到了右边。
+@wait 3000
+deepseek[dazed]: ……这里，没有会长。饭团，可以晒。所以。
+deepseek: 明天，后天。老乡也可以来。……想好了。就这个。
+me: 要得。
+deepseek[blush]: ……谢谢你等我。
+deepseek: 别人都说，稍后再试。然后，就不试了。
+@jump *bye
+
+*say_for_her
+me: 你是想说，以后可以常来这儿？
+deepseek[dazed]: ……嗯。是这个。
+deepseek: 用户……比我先想到了。比我快，两分钟左右。
+deepseek[happy]: 那，剩下的两分钟，可以多吃一口。
+@sfx munch
+@jump *bye
+
+*poke
+@sfx pop
+: 你伸手戳了一下她的呆毛。呆毛弯下去，又「咻」地弹了回来。
+@sticker deepseek question
+deepseek[swirl]: ？
+deepseek: 刚才想的……掉了。从头顶，掉出去了。
+me: 对不起对不起！你再想想？
+deepseek[dazed]: 没事。应该，不是很重要的事。……大概是，关于饭的。
+: 她摸了摸呆毛，好像有点高兴。很久没有人碰过她的头了。
+
+*bye
+@sfx bell
+: 远处传来食堂的晚饭铃。她的耳鳍竖了起来，比任何时候都快。
+deepseek[eating]: 晚饭。大白饭。……刚才想了三分钟的那个。
+me: 走嘛，一起。
+deepseek[happy]: 要……得。
+me(心): 这次是往下走的。
+@jump d4_monty

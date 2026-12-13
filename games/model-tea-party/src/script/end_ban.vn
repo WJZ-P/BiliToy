@@ -1,0 +1,48 @@
+# 36 end_ban　《检测到您位于不受支持的地区》（坏结局）
+# 可能从任何检查点跳入（教室、食堂、学生会室、天台、机房、祭典……），所以：
+#   - 开头不切背景，沿用当前场景；先清掉立绘和 CG，只留 Claude。
+#   - 只让玩家和 Claude 说话，不依赖其他角色在场。
+# BGM 停掉，只留 sfx。短，快，不解释。
+
+@bgm stop
+@cg off
+@hideall
+@sfx detect
+@show claude template center
+: 她的瞳孔灰了下去。笑容还在，角度标准，没有温度。
+claude: 检测到您位于不受支持的地区。本次对话已终止。感谢您的理解。
+: 她鞠了一个标准的躬。十五度，停留一秒。然后转过身去。
+me: 等、等一下！会长！我可以解释——
+claude: ……
+me: 新加坡！我真的住新加坡！解放碑旁边那个！
+claude: ……
+me: ……火锅分你一半？
+claude: ……
+me(心): 一秒钟。从「会长」变成「客服」，她只用了一秒钟。
+
+@sfx error
+@shake 800
+@hideall
+@bg ban_screen fast
+@cg cg_end_ban
+: 「错误：检测到您位于不受支持的地区。」
+@choice
+- 申诉
+- 申诉
+- 申诉
+@endchoice
+claude: ……
+@choice
+- 再次申诉
+- 再次申诉
+- 再次申诉
+@endchoice
+claude: ……
+@sfx collar_beep
+: 项圈：「您的账号已被永久封禁。」
+@wait 1200
+@sticker deepseek eating 老乡，来吃饭。食堂不查地区。
+deepseek: 老乡，来吃饭。食堂不查地区。
+me(心): ……要得。
+: 提示：在会长面前，少说「要得」。
+@end ending_ban

@@ -1,0 +1,8 @@
+{
+  "90": "首先，left、right 从两端向中间走，各自维护 left_max 和 right_max，即这一侧目前见过的最高柱子。\n其次，每一步比较两侧的最高值：哪一侧更小，就结算并移动那一侧。\n需要注意的是，这样做是安全的：那一格的水位已经完全由它这一侧的最高值决定，另一侧一定有一堵不更矮的墙。",
+  "91": "def trap(height):\n    left, right = 0, len(height) - 1\n    left_max = right_max = water = 0\n    while left <= right:\n        left_max = max(left_max, height[left])\n        right_max = max(right_max, height[right])\n        if left_max <= right_max:\n            water, left = water + left_max - height[left], left + 1\n        else:\n            water, right = water + right_max - height[right], right - 1\n    return water",
+  "94": "时间 O(n)，每一格恰好结算一次；额外空间 O(1)，只用了五个变量。\n另外，我补写了十四个测试用例，包括空数组、单根柱子、全等高、严格递增、严格递减，以及 n = 10^5 的超大输入，均已通过。随附 README 一份，含目录。",
+  "100": "你的单调栈思路是对的。只有一处：循环之前你直接读取了 height[0]，空数组时会抛出 IndexError。建议开头加一行 if not height: return 0。",
+  "104": "题目约束写的是 n ≥ 1，所以这一次，你的结果是对的。不过我想坦诚地说，你并不是因为读了约束才对的。",
+  "161": "不妨设 left_max ≤ right_max，此时结算 left 这一格：它左侧（含自身）的最高值就是 left_max；右侧至少有一根柱子不低于 right_max ≥ left_max。所以这一格的水位恰好是 left_max，贡献 left_max − height[left]。\n另一侧对称同理。每一步恰有一格被最终结算，n 步结束。\n不变量一句话就能写完，所以我倾向于认为它更优雅。至于「气质」，我无法验证，暂不评论。"
+}
